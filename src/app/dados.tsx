@@ -1,0 +1,93 @@
+// Lê o que está no aparelho e entrega às telas já calculado pelo motor.
+import { useEffect, useMemo, useState } from "react";
+import { useSessao } from "./sessao";
+import type { Linha } from "../dados/tabelas";
+import { TABELAS_LOCAIS, type TabelaLocal } from "../dados/local";
+import {
+  diaLocal, marcosDoPasse, nivel, ouroDaTemporada, resultadosDaTemporada, rodadaDoDia, rodadasVencidas,
+  statusDoDia, xpDoDia, xpDosDias, somarDias, diasEntre,
+  type Bau, type Marco, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
+} from "../jogo";
+import { MARCOS_PADRAO, T1_PADRAO } from "./padroes";
+
+type Tabelas = Record<TabelaLocal, Linha[]>;
+const vazio = () => Object.fromEntries(TABELAS_LOCAIS.map((t) => [t, []])) as unknown as Tabelas;
+
+/** Todas as tabelas do aparelho, relidas a cada mudança. */
+export function useTabelas(): Tabelas | null {
+  const { sync } = useSessao();
+  const [tabelas, setTabelas] = useState<Tabelas | null>(null);
+  useEffect(() => {
+    if (!sync) return;
+    let vivo = true;
+    const ler = async () => {
+      const t = vazio();
+      for (const nome of TABELAS_LOCAIS) t[nome] = await sync.listar(nome);
+      if (vivo) setTabelas(t);
+    };
+    void ler();
+    const parar = sync.assinar(() => void ler());
+    return () => {
+      vivo = false;
+      parar();
+    };
+  }, [sync]);
+  return tabelas;
+}
+
+/** O dia de hoje em São Paulo; muda sozinho à meia-noite. */
+export function useHoje() {
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return { agora, hoje: diaLocal(agora) };
+}
+
+export function useJogo() {
+  const tabelas = useTabelas();
+  const { agora, hoje } = useHoje();
+  return useMemo(() => {
+    if (!tabelas) return null;
+    const temporada = (tabelas.temporadas[0] as unknown as Temporada | undefined) ?? T1_PADRAO;
+    const marcos = tabelas.marcos.length ? (tabelas.marcos as unknown as Marco[]) : MARCOS_PADRAO;
+    const r: Registros = {
+      rotinas: tabelas.rotinas as never,
+      registros: tabelas.rotinas_registro as never,
+      missoes: tabelas.missoes as never,
+      projetos: tabelas.projetos as never,
+      fases: tabelas.fases as never,
+      blocos: tabelas.blocos_foco as never,
+      paginas: tabelas.paginas as never,
+      coringas: tabelas.coringas as never,
+    };
+    const preTemporada = hoje < temporada.inicio;
+    const rodada = rodadaDoDia(temporada, hoje);
+    const resultados = resultadosDaTemporada(temporada, r, hoje);
+    const vencidas = rodadasVencidas(resultados);
+    const passe = marcosDoPasse(marcos, vencidas);
+    const ate = hoje < temporada.fim ? hoje : temporada.fim;
+    const diasTemporada = preTemporada ? [] : Array.from({ length: diasEntre(temporada.inicio, ate) + 1 }, (_, i) => somarDias(temporada.inicio, i));
+    const xpTemporada = xpDosDias(r, diasTemporada);
+    const ouro = ouroDaTemporada({
+      temporada, registros: r, rodadasVencidas: vencidas,
+      marcosLiberados: passe.filter((m) => m.liberado).map((m) => m.semana),
+      baus: tabelas.baus as unknown as Bau[], resgates: tabelas.resgates as unknown as Resgate[], hoje,
+    });
+    return {
+      agora, hoje, temporada, preTemporada, rodada, resultados, vencidas, passe, ouro,
+      registros: r,
+      tabelas,
+      status: statusDoDia(r, hoje),
+      xpHoje: xpDoDia(r, hoje),
+      xpTemporada,
+      nivel: nivel(xpTemporada.total),
+      missoes: tabelas.missoes as unknown as (Missao & Linha & { titulo: string; notas?: string; origem?: string })[],
+      projetos: tabelas.projetos as unknown as (Projeto & Linha & { nome: string; objetivo?: string; data_fim?: string; entrega_minima?: string; aprendizado?: string })[],
+      fases: tabelas.fases as unknown as (Linha & { projeto_id: string; ordem: number; titulo: string; concluida_em?: string | null })[],
+    };
+  }, [tabelas, hoje, agora]);
+}
+
+export type Jogo = NonNullable<ReturnType<typeof useJogo>>;

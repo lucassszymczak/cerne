@@ -42,6 +42,7 @@ export interface Missao {
   posicao_top3?: number | null;
   projeto_id?: string | null;
   feita_em?: string | null;
+  titulo?: string;
 }
 
 export interface Projeto {
@@ -49,6 +50,7 @@ export interface Projeto {
   area?: Area | null;
   status: "ativo" | "fila" | "concluido" | "arquivado";
   concluido_em?: string | null;
+  nome?: string;
 }
 
 export interface Fase {

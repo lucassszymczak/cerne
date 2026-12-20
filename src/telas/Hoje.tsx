@@ -1,0 +1,288 @@
+// Hoje: "o que fazer agora", em cartões, na ordem fixa do CLAUDE.md.
+import { Link } from "react-router-dom";
+import { IconTrendingUp } from "@tabler/icons-react";
+import { useSessao } from "../app/sessao";
+import { concluirMissao } from "../app/acoes";
+import { Topo } from "../app/Casca";
+import { NOME } from "../app/padroes";
+import type { Jogo } from "../app/dados";
+import { IconeBrilho, Moeda } from "../ui/Icones";
+import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
+import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
+import { NOME_AREA } from "../ui/textos";
+import { XP, diaDaTemporada, ehSemanaLeve, somarDias, top3 } from "../jogo";
+
+export function Hoje({ jogo }: { jogo: Jogo }) {
+  const r = jogo.rodada;
+  return (
+    <main className="conteudo" aria-labelledby="titulo-hoje">
+      <Topo sub={`Temporada ${jogo.temporada.numero}`} />
+      <Saudacao jogo={jogo} />
+      <div className="hoje-grade computador">
+        <div className="col c5"><Top3 jogo={jogo} /></div>
+        <div className="col c4"><SeuDia jogo={jogo} /></div>
+        <div className="col c3"><Placar jogo={jogo} /></div>
+        <div className="col c7 ordem-primeiro"><Consistencia jogo={jogo} /></div>
+        <div className="col c5"><Projetos jogo={jogo} /></div>
+      </div>
+      <span className="so-leitor">{r ? `Rodada ${r}` : "Pré-temporada"}</span>
+    </main>
+  );
+}
+
+function Saudacao({ jogo }: { jogo: Jogo }) {
+  const { temporada: t, hoje, rodada } = jogo;
+  const leve = rodada != null && ehSemanaLeve(t, rodada);
+  return (
+    <div className="saudacao">
+      <span className="data">{dataLonga(hoje)}</span>
+      <h1 id="titulo-hoje">{saudacao(jogo.agora)}, {NOME}</h1>
+      {jogo.preTemporada ? (
+        <span className="linha">Pré-temporada · a Temporada {t.numero} começa {dataCurta(t.inicio)}</span>
+      ) : rodada ? (
+        <span className="linha">Rodada {rodada} de 12 · dia {diaDaTemporada(t, hoje).dia} de {diaDaTemporada(t, hoje).total} da temporada</span>
+      ) : (
+        <span className="linha">Temporada {t.numero} encerrada</span>
+      )}
+      {(jogo.preTemporada || leve) && (
+        <div className="etiquetas" style={{ marginTop: 6 }}>
+          {jogo.preTemporada && <span className="pilula">Pré-temporada</span>}
+          {leve && <span className="pilula ativa">Semana leve · vence com 3</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Consistencia({ jogo }: { jogo: Jogo }) {
+  const { resultados, hoje, temporada: t } = jogo;
+  const semanas: EstadoQuadrado[][] = resultados.map((res) =>
+    res.dias.map((d) => (d.dia === hoje ? (d.estado === "vencido" ? "vencido" : "hoje") : d.estado === "vencido" ? "vencido" : d.estado === "nao_vencido" ? "nao" : "futuro")),
+  );
+  // dias que já contam: os que passaram, mais hoje se já vencido
+  const todos = resultados.flatMap((x) => x.dias);
+  const contam = todos.filter((d) => d.dia < hoje || (d.dia === hoje && d.estado === "vencido"));
+  const vencidos = contam.filter((d) => d.estado === "vencido").length;
+  const pct = contam.length ? Math.round((vencidos / contam.length) * 100) : 0;
+  const atual = jogo.rodada ? resultados[jogo.rodada - 1] : null;
+  return (
+    <section className="cartao" aria-labelledby="t-consist">
+      <div className="cartao-cab">
+        <h2 id="t-consist">Consistência</h2>
+        <span className="pilula">{jogo.preTemporada ? `começa ${diaMes(t.inicio)}` : `${vencidos} de ${contam.length} dias`}</span>
+      </div>
+      <GradeConsistencia semanas={semanas} leves={t.semanas_leves} />
+      <div className="numeros">
+        <div><span className="numero-painel">{pct}<sup>%</sup></span><span className="legenda">dias vencidos</span></div>
+        <div>
+          <span className="numero-painel">{atual?.diasVencidos ?? 0}<sup>/{atual?.meta ?? 5}</sup></span>
+          <span className="legenda">{atual ? `rodada ${atual.rodada}` : "rodada"}</span>
+        </div>
+        <div><span className="numero-painel">{jogo.vencidas}<sup>/12</sup></span><span className="legenda">rodadas vencidas</span></div>
+      </div>
+      <span className="legenda">Colunas: semanas; linhas: dom a sáb. Cheio: vencido. Tracejado: hoje e semanas leves {t.semanas_leves.join(" e ")}.</span>
+    </section>
+  );
+}
+
+function Top3({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  const [p, m2, m3] = top3(jogo.missoes, jogo.hoje) as Array<Jogo["missoes"][number] | null>;
+  const area = (a?: string | null) => (a ? NOME_AREA[a as keyof typeof NOME_AREA] : "Sem área");
+  return (
+    <section className="cartao" aria-labelledby="t-top3">
+      <div className="cartao-cab">
+        <div><IconeBrilho nome="alvo" tamanho={28} /><h2 id="t-top3">Top 3 de hoje</h2></div>
+        {p && <span className="pilula">comece pelo 1</span>}
+      </div>
+      <Explica termo="top3" />
+      {p ? (
+        <div className="interno destaque">
+          <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+            <span className="num-circulo" aria-hidden="true">1</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+              <span className="top-titulo" style={p.status === "feita" ? { textDecoration: "line-through", color: "var(--tx2)" } : undefined}>
+                <span className="so-leitor">1. </span>{p.titulo}
+              </span>
+              <div className="etiquetas">
+                <span className="pilula ativa">Missão principal</span>
+                <span className="pilula">{area(p.area)}</span>
+                <span className="pilula">{p.status === "feita" ? "feita" : `+${XP.missaoPrincipal} XP`}</span>
+              </div>
+            </div>
+          </div>
+          {p.status !== "feita" && (
+            <div className="botoes">
+              <Link to={`/foco?missao=${p.id}&min=90`} className="botao botao-principal crescer">Começar foco · 90 min</Link>
+              <Link to={`/foco?missao=${p.id}&min=45`} className="botao">45 min</Link>
+            </div>
+          )}
+        </div>
+      ) : (
+        <Link to="/missoes?ver=hoje" className="botao tracejado">Escolha o Top 3 de hoje</Link>
+      )}
+      {[m2, m3].map((m, i) =>
+        m ? (
+          <div key={m.id} className={`linha-item${m.status === "feita" ? " feita" : ""}`}>
+            <div>
+              <button type="button" className="marcar" aria-pressed={m.status === "feita"}
+                aria-label={`${m.status === "feita" ? "Desfazer" : "Concluir"} ${m.titulo}`}
+                onClick={() => sync && concluirMissao(sync, m.id, m.status !== "feita")}>
+                <span><Check /></span>
+              </button>
+              <Link to={`/missoes/${m.id}`} className="titulo" style={{ color: "inherit", textDecoration: "none" }}>
+                <span className="so-leitor">{i + 2}. </span>{m.titulo}
+              </Link>
+            </div>
+            <span className="lado">{area(m.area)} · +{XP.missao}</span>
+          </div>
+        ) : p ? (
+          <Link key={i} to="/missoes?ver=hoje" className="linha-item" style={{ color: "var(--tx3)", textDecoration: "none", minHeight: 44 }}>
+            <div><span className="num-circulo" style={{ background: "transparent", border: "1.5px dashed rgba(255,255,255,.3)", color: "var(--tx3)" }}>{i + 2}</span>
+              <span style={{ marginLeft: 8 }}>Escolher a missão {i + 2}</span></div>
+          </Link>
+        ) : null,
+      )}
+    </section>
+  );
+}
+
+function SeuDia({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  const { status, xpHoje, hoje } = jogo;
+  const principal = top3(jogo.missoes, hoje)[0];
+  const rm = status.rotinaMinima;
+  const faltas: string[] = [];
+  if (!status.principal) faltas.push("a missão principal");
+  if (rm.feitas < rm.total) faltas.push(rm.total - rm.feitas === 1 ? "1 rotina mínima" : `${rm.total - rm.feitas} rotinas mínimas`);
+  const rodada = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
+  const fimDaSemana = rodada && rodada.faltam > 0 ? ` Faltam ${plural(rodada.faltam, "dia", "dias")} para vencer a rodada.` : rodada ? " A rodada já está vencida." : "";
+  return (
+    <section className="cartao" aria-labelledby="t-dia">
+      <div className="cartao-cab">
+        <div><IconeBrilho nome="sol" tamanho={28} /><h2 id="t-dia">Seu dia</h2></div>
+        <span className="pilula"><IconTrendingUp size={14} stroke={1.9} aria-hidden="true" />
+          {status.vencido ? "dia vencido" : xpHoje.tetoAtingido ? "teto atingido" : "em andamento"}</span>
+      </div>
+      <Medidor xp={xpHoje.xp} />
+      <div className="status">
+        <div className="status-linha">
+          <div><span className={`bolinha${status.principal ? " ok" : ""}`}><Check /></span><span>Missão principal</span></div>
+          <span className="lado">{status.principal ? "feita" : principal ? "a fazer" : "não escolhida"}</span>
+        </div>
+        <div className="status-linha">
+          <div><span className={`bolinha${rm.total > 0 && rm.feitas >= rm.total ? " ok" : ""}`}><Check /></span><span>Rotina mínima</span></div>
+          <span className="lado">{rm.total > 0 ? `${rm.feitas} de ${rm.total}` : "nenhuma ainda"}</span>
+        </div>
+      </div>
+      <Deslizar feito={!!principal && principal.status === "feita"} desabilitado={!principal}
+        texto={principal ? "Deslize para concluir a missão" : "Escolha a missão principal"}
+        onMudar={(f) => principal && sync && concluirMissao(sync, principal.id, f)} />
+      {status.vencido ? (
+        <div className="aviso-ouro" role="status">
+          <Moeda tamanho={30} />
+          <div>
+            <b>Dia vencido · +10 ouro</b>
+            <span className="apoio">{status.coringa && !status.vencidoPorMerito ? "Coberto pelo coringa." : `${capital(diaDaSemanaLongo(hoje))} entra na rodada.`}{fimDaSemana}</span>
+          </div>
+        </div>
+      ) : (
+        <span className="apoio">Falta {juntar(faltas)} para vencer o dia.</span>
+      )}
+      <Explica termo="diaVencido" />
+    </section>
+  );
+}
+
+function Placar({ jogo }: { jogo: Jogo }) {
+  const { nivel: nv, ouro, xpHoje, hoje, temporada: t } = jogo;
+  const rodada = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
+  const domingo = rodada?.domingo ?? (jogo.preTemporada ? t.inicio : null);
+  const coringas = new Set(jogo.registros.coringas.map((c) => c.data_coberta));
+  const pct = Math.round((nv.xpNoNivel / nv.custo) * 1000) / 10;
+  return (
+    <section className="cartao" aria-labelledby="t-placar">
+      <h2 id="t-placar" className="so-leitor">Placar</h2>
+      <div className="placar-topo">
+        <div>
+          <span className="legenda">Nível</span>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <span className="dot nivel-num">{nv.nivel}</span>
+            <span className="apoio">{numero(jogo.xpTemporada.total)} XP</span>
+          </div>
+        </div>
+        <Link to="/loja" className="placar-ouro" aria-label={`Ouro: ${numero(ouro.saldo)}. Abrir a Loja`}>
+          <span className="legenda">Ouro</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Moeda tamanho={30} /><span className="dot ouro-num">{numero(ouro.saldo)}</span>
+          </div>
+        </Link>
+      </div>
+      <div className="barra-xp" role="img" aria-label={`${nv.xpNoNivel} de ${nv.custo} XP no nível ${nv.nivel}`}><div style={{ width: `${pct}%` }} /></div>
+      <span className="legenda">Faltam {nv.faltam} XP para o nível {nv.nivel + 1} · hoje {xpHoje.xp} de 40</span>
+      {domingo && (
+        <div className="rodada">
+          <div className="status-linha">
+            <span style={{ fontWeight: 500 }}>{rodada ? `Rodada ${rodada.rodada}` : "Rodada 1"}</span>
+            <span className="legenda">{rodada ? `${rodada.diasVencidos} de ${rodada.meta} · ${rodada.faltam > 0 ? `faltam ${rodada.faltam}` : "vencida"}` : `começa ${diaMes(t.inicio)}`}</span>
+          </div>
+          <div className="semana">
+            {Array.from({ length: 7 }, (_, i) => {
+              const dia = somarDias(domingo, i);
+              const estado = rodada?.dias[i].estado ?? "futuro";
+              const ehHoje = dia === hoje;
+              const cls = coringas.has(dia) ? "coringa" : estado === "vencido" ? "vencido" : ehHoje ? "hoje" : estado === "nao_vencido" ? "nao" : "";
+              const palavra = coringas.has(dia) ? "coringa" : estado === "vencido" ? "vencido" : ehHoje ? "hoje" : estado === "nao_vencido" ? "não vencido" : "por vir";
+              return (
+                <div key={dia}>
+                  <span className={`c ${cls}`} role="img" aria-label={`${diaDaSemanaCurto(dia)}: ${palavra}`}>
+                    {cls === "vencido" ? <Check tamanho={17} /> : cls === "coringa" ? "C" : null}
+                  </span>
+                  <span className={ehHoje ? "hoje-rot" : undefined} aria-hidden="true">{diaDaSemanaCurto(dia)}</span>
+                </div>
+              );
+            })}
+          </div>
+          <Explica termo="rodada" />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Projetos({ jogo }: { jogo: Jogo }) {
+  const ativos = jogo.projetos.filter((p) => p.status === "ativo");
+  return (
+    <section className="cartao" aria-labelledby="t-proj">
+      <div className="cartao-cab">
+        <div><IconeBrilho nome="bandeira" tamanho={28} /><h2 id="t-proj">Projetos</h2></div>
+        <span className="pilula">{ativos.length} de 3 vagas</span>
+      </div>
+      {ativos.map((p) => {
+        const fases = jogo.fases.filter((f) => f.projeto_id === p.id);
+        const feitas = fases.filter((f) => f.concluida_em).length;
+        const atual = Math.min(fases.length, feitas + 1);
+        return (
+          <Link key={p.id} to={`/projetos/${p.id}`} className="projeto-linha">
+            <Anel valor={feitas} total={fases.length} />
+            <div>
+              <span className="nome">{p.nome}</span>
+              <span className="legenda">{p.area ? NOME_AREA[p.area] : ""} · fase {atual} de {fases.length}{p.data_fim ? ` · até ${diaMes(p.data_fim)}` : ""}</span>
+            </div>
+          </Link>
+        );
+      })}
+      {Array.from({ length: Math.max(0, 3 - ativos.length) }, (_, i) => (
+        <Link key={i} to="/largada" className="botao tracejado">Vaga livre · iniciar largada</Link>
+      ))}
+    </section>
+  );
+}
+
+const SEMANA_LONGA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function diaDaSemanaLongo(dia: string) {
+  const [a, m, d] = dia.split("-").map(Number);
+  return SEMANA_LONGA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+}
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const juntar = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);

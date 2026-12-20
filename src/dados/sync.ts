@@ -65,7 +65,16 @@ export class Sync {
 
   // ---- escrita (sempre no aparelho primeiro) ------------------------------
 
-  async gravar<T extends Partial<Linha> & { id: string }>(tabela: TabelaLocal, dados: T): Promise<Linha> {
+  /**
+   * Grava no aparelho e põe na fila. Com `passoIntermediario`, esta versão é
+   * enviada como está, antes das alterações seguintes da mesma linha (usado para
+   * trocar posições do Top 3 sem esbarrar na regra de posição única do banco).
+   */
+  async gravar<T extends Partial<Linha> & { id: string }>(
+    tabela: TabelaLocal,
+    dados: T,
+    opcoes: { passoIntermediario?: boolean } = {},
+  ): Promise<Linha> {
     const em = this.agora().toISOString();
     const tx = this.db.transaction([tabela, "fila"], "readwrite");
     const atual = await tx.objectStore(tabela).get(dados.id);
@@ -77,7 +86,9 @@ export class Sync {
       atualizado_em: em,
     };
     await tx.objectStore(tabela).put(linha);
-    await this.enfileirar(tx.objectStore("fila"), { tabela, id: linha.id, op: "gravar", em });
+    const item: ItemFila = { tabela, id: linha.id, op: "gravar", em };
+    if (opcoes.passoIntermediario) await tx.objectStore("fila").add({ ...item, linha });
+    else await this.enfileirar(tx.objectStore("fila"), item);
     await tx.done;
     await this.mudou();
     return linha;
@@ -92,10 +103,13 @@ export class Sync {
     await this.mudou();
   }
 
-  /** Uma linha tem no máximo um item na fila: o envio sempre lê a versão atual. */
+  /**
+   * Uma linha tem no máximo um item comum na fila: o envio sempre lê a versão
+   * atual. Passos intermediários ficam onde estão.
+   */
   private async enfileirar(fila: any, item: ItemFila) {
-    const antigo = await fila.index("porLinha").getKey([item.tabela, item.id]);
-    if (antigo !== undefined) await fila.delete(antigo);
+    const antigos: ItemFila[] = await fila.index("porLinha").getAll([item.tabela, item.id]);
+    for (const a of antigos) if (!a.linha) await fila.delete(a.seq);
     await fila.add(item);
   }
 
@@ -131,7 +145,7 @@ export class Sync {
     for (const item of itens) {
       try {
         if (item.op === "gravar") {
-          const linha = await this.db.get(item.tabela as TabelaLocal, item.id);
+          const linha = item.linha ?? (await this.db.get(item.tabela as TabelaLocal, item.id));
           if (linha) await this.remoto.gravar(item.tabela as TabelaLocal, [linha]);
         } else {
           await this.remoto.apagar(item.tabela as TabelaLocal, [item.id]);

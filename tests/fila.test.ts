@@ -239,3 +239,40 @@ describe("dois aparelhos", () => {
     expect((await sync.obter("missoes", "m1"))?.titulo).toBe("Nova");
   });
 });
+
+describe("Top 3: trocar posições", () => {
+  it("trocar a 1 com a 2, mesmo offline, chega ao servidor sem ser recusado", async () => {
+    const { moverNoTop3 } = await import("../src/app/acoes");
+    const { sync, conexao } = await aparelho(servidor);
+    const dia = "2027-01-04";
+    await sync.gravar("missoes", { id: "a", titulo: "A", status: "aberta", data_planejada: dia, posicao_top3: 1 });
+    await sync.gravar("missoes", { id: "b", titulo: "B", status: "aberta", data_planejada: dia, posicao_top3: 2 });
+    await sync.sincronizar();
+
+    conexao.online = false;
+    relogioAparelho += 1000;
+    await moverNoTop3(sync, (await sync.listar("missoes")) as any, "a", dia, 2);
+    const local = Object.fromEntries((await sync.listar("missoes")).map((m) => [m.id, m.posicao_top3]));
+    expect(local).toEqual({ a: 2, b: 1 });
+
+    conexao.online = true;
+    await sync.sincronizar();
+    expect(sync.estado.rejeitadas).toBe(0);
+    expect(servidor.tabela("missoes").get("a")?.posicao_top3).toBe(2);
+    expect(servidor.tabela("missoes").get("b")?.posicao_top3).toBe(1);
+  });
+
+  it("pôr no lugar de outra tira a outra do Top 3", async () => {
+    const { moverNoTop3 } = await import("../src/app/acoes");
+    const { sync } = await aparelho(servidor);
+    const dia = "2027-01-04";
+    await sync.gravar("missoes", { id: "a", titulo: "A", status: "aberta", data_planejada: dia, posicao_top3: 1 });
+    await sync.gravar("missoes", { id: "c", titulo: "C", status: "entrada" });
+    await sync.sincronizar();
+    await moverNoTop3(sync, (await sync.listar("missoes")) as any, "c", dia, 1);
+    await sync.sincronizar();
+    expect(sync.estado.rejeitadas).toBe(0);
+    expect(servidor.tabela("missoes").get("c")).toMatchObject({ posicao_top3: 1, status: "aberta" });
+    expect(servidor.tabela("missoes").get("a")?.posicao_top3).toBeNull();
+  });
+});

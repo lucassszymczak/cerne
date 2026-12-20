@@ -3,6 +3,7 @@
 @import "@fontsource/outfit/500.css";
 @import "@fontsource/outfit/600.css";
 @import "./temas.css";
+@import "./app.css";
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg0); color: var(--tx); }
@@ -14,7 +15,7 @@ button, input { font: inherit; color: inherit; }
 
 /* Fundo parado enquanto a tela rola: degradê e 4 brilhos. */
 .fundo {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--safe-bottom) - 40px); z-index: 0; pointer-events: none;
   background:
     radial-gradient(520px 420px at 92% -4%, var(--glowA), transparent 70%),
     radial-gradient(460px 460px at -14% 30%, var(--glowB), transparent 70%),

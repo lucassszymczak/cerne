@@ -15,6 +15,7 @@
     "db:push": "npx --yes supabase db push"
   },
   "dependencies": {
+    "@fontsource/doto": "^5.3.1",
     "@fontsource/outfit": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "@tabler/icons-react": "^3.60.0",

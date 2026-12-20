@@ -9,6 +9,8 @@ export interface ItemFila {
   id: string;
   op: "gravar" | "apagar";
   em: string;
+  /** Passo intermediário: envia esta versão exata da linha, e não a atual. */
+  linha?: Linha;
 }
 
 export interface Rejeitada extends ItemFila {

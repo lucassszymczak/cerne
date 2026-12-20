@@ -2,6 +2,8 @@
 import type { Sync } from "../dados/sync";
 import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina } from "../jogo";
 import { idDe } from "./ids";
+import { contarPalavras } from "../ui/maquina";
+export { contarPalavras };
 
 export const novoId = () => crypto.randomUUID();
 const agoraIso = () => new Date().toISOString();
@@ -184,7 +186,6 @@ export const gravarCheckin = (sync: Sync, dia: Dia, dados: { humor?: number | nu
 export const usarCoringa = (sync: Sync, dia: Dia) =>
   sync.gravar("coringas", { id: idDe(sync.userId, "coringa", dia), data_coberta: dia, usado_em: agoraIso() });
 
-export const contarPalavras = (texto: string) => (texto.trim() ? texto.trim().split(/\s+/).length : 0);
 
 /** As linhas do fechamento entram na página do dia (no fim do texto). */
 export async function anexarNaPagina(sync: Sync, dia: Dia, linhas: string[]) {

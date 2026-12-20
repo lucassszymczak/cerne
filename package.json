@@ -15,6 +15,7 @@
     "db:push": "npx --yes supabase db push"
   },
   "dependencies": {
+    "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/doto": "^5.3.1",
     "@fontsource/outfit": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",

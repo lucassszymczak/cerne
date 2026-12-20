@@ -1,5 +1,5 @@
 // Rituais: abertura (manhã), fechamento (a partir das 19h) e fim de rodada (sexta 12h a sábado).
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
@@ -12,6 +12,9 @@ import { IconeBrilho, Moeda } from "../ui/Icones";
 import { Check } from "../ui/Jogo";
 import { NOME_AREA, dataCurta, horaLocal, nomeDoMes } from "../ui/textos";
 import { Triagem } from "./Missoes";
+import { efeitosDe, linhasDoFechamento, textoFechamentoInicial } from "../ui/maquina";
+
+const MaquinaDeEscrever = lazy(() => import("../ui/MaquinaDeEscrever"));
 
 // ---------- Qual ritual é a vez ----------
 export type TipoRitual = "abertura" | "fechamento" | "rodada";
@@ -175,19 +178,19 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
   const navegar = useNavigate();
   const { hoje } = jogo;
   const check = jogo.checkins.find((c) => c.data === hoje);
-  const [linhas, setLinhas] = useState(["", "", ""]);
+  const [texto, setTexto] = useState(textoFechamentoInicial);
+  const linhas = linhasDoFechamento(texto);
   const [enviando, setEnviando] = useState(false);
   const ontem = somarDias(hoje, -1);
   const usados = 2 - coringasDisponiveis(jogo.registros.coringas, mesDe(hoje));
   const opcoes = [hoje, ontem].map((d) => ({ dia: d, ...podeUsarCoringa(jogo.registros, d, hoje) }));
   const humor = check?.humor ?? null;
   const energia = check?.energia ?? null;
-  const passo = 1 + Number(!!humor) + Number(!!energia) + Number(linhas.some((l) => l.trim()));
+  const passo = 1 + Number(!!humor) + Number(!!energia) + Number(linhas.length > 0);
   const concluir = async () => {
     if (!sync) return;
     setEnviando(true);
-    const rot = ["Funcionou: ", "Travou: ", "Amanhã começo por "];
-    await anexarNaPagina(sync, hoje, linhas.map((l, i) => (l.trim() ? rot[i] + l.trim() : "")));
+    await anexarNaPagina(sync, hoje, linhas);
     await concluirRitual(sync, "fechamento", hoje);
     navegar("/");
   };
@@ -216,11 +219,11 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
       </section>
       <section className="cartao" aria-labelledby="t-linhas">
         <h2 id="t-linhas">3 · Três linhas</h2>
-        {["O que funcionou", "O que travou", "Amanhã começo por"].map((r, i) => (
-          <div key={r}><label className="rotulo" htmlFor={`fl-${i}`}>{r}</label>
-            <input id={`fl-${i}`} className="campo" value={linhas[i]} maxLength={200} onChange={(e) => setLinhas(linhas.map((x, j) => (j === i ? e.target.value : x)))} /></div>
-        ))}
-        <span className="legenda">As linhas entram na página de hoje. A máquina de escrever chega na Etapa 4.</span>
+        <Suspense fallback={<div className="mq-espera" />}>
+          <MaquinaDeEscrever modo="fechamento" rotulo="Três linhas do fechamento" valor={texto} onChange={(t) => setTexto(t)}
+            efeitos={efeitosDe(jogo.preferencias.escrever_efeitos)} />
+        </Suspense>
+        <span className="legenda">Mesma máquina de escrever, com som e batida. As linhas entram na página de hoje.</span>
       </section>
       <section className="cartao" aria-labelledby="t-sd">
         <h2 id="t-sd">4 · Seu dia</h2>

@@ -1,0 +1,88 @@
+/* Máquina de escrever: carrega só com a tela Escrever e o fechamento. */
+.mq-painel { border-radius: 28px; padding: 14px; background: rgba(8,6,12,.55); border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 40px -24px rgba(0,0,0,.8); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  display: flex; flex-direction: column; gap: 12px; }
+.mq-painel-fechamento { border-radius: 20px; padding: 10px; }
+.mq-barra { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 0 0 6px; }
+.mq-titulo { font-weight: 500; }
+.mq-acoes { display: flex; gap: 6px; }
+.mq-acoes .pilula { gap: 5px; padding: 5px 11px; font-size: 13px; line-height: 16px; white-space: nowrap; }
+.mq-acoes .pilula svg { width: 16px; height: 16px; }
+
+.mq-folha { position: relative; border-radius: 14px; background: var(--papel); color: var(--tinta);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 14px 30px -14px rgba(0,0,0,.7); }
+.mq-folha:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.mq-textura { background-image:
+  radial-gradient(rgba(120,90,40,.07) 1px, transparent 1.2px),
+  radial-gradient(rgba(120,90,40,.05) 1px, transparent 1.4px),
+  linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.025));
+  background-size: 7px 7px, 11px 13px, 100% 100%; background-position: 0 0, 3px 5px, 0 0; }
+.mq-margem { position: absolute; left: 24px; top: 0; bottom: 0; width: 1px; background: rgba(163,69,42,.45); pointer-events: none; }
+
+/* O texto visível e o textarea por cima têm a mesma caixa, a mesma fonte e a mesma quebra. */
+.mq-texto, .mq-entrada {
+  font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; font-size: 19px; line-height: 30px;
+  letter-spacing: 0; font-variant-ligatures: none; tab-size: 4;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+  padding: 22px 20px 22px 36px; margin: 0; box-sizing: border-box;
+}
+.mq-texto { position: relative; min-height: 210px; }
+.mq-fechamento .mq-texto, .mq-fechamento .mq-entrada { font-size: 17px; line-height: 28px; padding: 16px 16px 16px 34px; }
+.mq-fechamento .mq-texto { min-height: 116px; }
+.mq-leitura .mq-texto { min-height: 0; }
+.mq-texto p { margin: 0; min-height: 30px; }
+.mq-fechamento .mq-texto p { min-height: 28px; }
+.mq-entrada { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: hidden; border: 0; outline: none; border-radius: 14px;
+  background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--tinta); -webkit-appearance: none; appearance: none; }
+.mq-com-bloco .mq-entrada { caret-color: transparent; }
+.mq-entrada::selection { background: rgba(163,69,42,.25); }
+.mq-medida { position: absolute; visibility: hidden; white-space: pre; left: 0; top: 0; pointer-events: none; }
+
+/* Cursor em bloco, sem ocupar espaço na linha. */
+.mq-cursor { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: -0.15em; }
+.mq-cursor::after { content: ""; position: absolute; left: 1px; top: 0; width: .6em; height: 1.05em; background: var(--tinta); opacity: .85;
+  animation: mq-piscar 1s steps(1) infinite; }
+@keyframes mq-piscar { 50% { opacity: 0; } }
+
+/* Batida da letra: 140 ms, de −3 px a 0, com giro de até 1°. */
+.mq-bate { display: inline-block; white-space: pre; animation: mq-bater 140ms ease-out both; }
+@keyframes mq-bater { from { transform: translateY(-3px) rotate(var(--giro, 0deg)); opacity: .55; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-bate { animation: none; display: inline; }
+  .mq-cursor::after { animation: none; }
+}
+[data-reduzir="sim"] .mq-bate { display: inline; }
+
+/* Medidas embaixo da folha */
+.mq-medidas { display: flex; flex-direction: column; gap: 8px; padding: 2px 4px; }
+.mq-meta { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; }
+.mq-meta span { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); }
+.mq-meta span.aceso { background: var(--acc); box-shadow: 0 0 8px -1px var(--acc); }
+.mq-numeros { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.mq-numeros .xp { color: var(--acc); }
+
+/* Tela cheia: só a folha */
+.mq-cheia { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--bg0);
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 12px); }
+.mq-cheia .mq-painel { max-width: 860px; margin: 0 auto; min-height: 100%; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+.mq-cheia .mq-texto { min-height: calc(100dvh - 140px); }
+@media (min-width: 1024px) {
+  .mq-pagina .mq-texto, .mq-pagina .mq-entrada { padding: 32px 40px 32px 52px; }
+  .mq-pagina .mq-margem { left: 36px; }
+}
+
+/* Tela Escrever */
+.escrever .legenda.centro { text-align: center; }
+.escrever .voltar { align-self: flex-start; padding-left: 14px; }
+.abrir-secao { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; background: none; border: 0; padding: 0; color: inherit; font: inherit; font-size: 17px; font-weight: 500; cursor: pointer; }
+.abrir-secao > span { display: inline-flex; align-items: center; gap: 10px; }
+.abrir-secao svg { transition: transform .2s ease; }
+.lista-interruptores { display: flex; flex-direction: column; }
+.lista-interruptores > * + * { border-top: 1px solid rgba(255,255,255,.08); }
+.lista-interruptores .legenda { padding-top: 10px; }
+.campo-curto { width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+.linha-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; color: inherit; text-decoration: none; }
+.linha-link:hover { color: var(--acc); }
+.fp-resultado { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 6px 0; }
+.fp-xp { font-size: 44px; line-height: 48px; color: var(--dot); text-shadow: 0 0 14px var(--dot); }

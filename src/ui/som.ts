@@ -35,3 +35,43 @@ export function sinoDoFim() {
 
 /** Desbloqueia o áudio no primeiro toque (o iPhone exige um gesto). */
 export const prepararAudio = () => void audio();
+
+// ---------- Máquina de escrever ----------
+let ruido: AudioBuffer | null = null;
+function estalo(freq: number, dur: number, vol: number, inicio = 0) {
+  const a = audio();
+  if (!a) return;
+  if (!ruido) {
+    ruido = a.createBuffer(1, Math.floor(a.sampleRate * 0.25), a.sampleRate);
+    const d = ruido.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = a.createBufferSource();
+  s.buffer = ruido;
+  const f = a.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = freq;
+  f.Q.value = 1.2;
+  const g = a.createGain();
+  const t = a.currentTime + inicio;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(a.destination);
+  s.start(t);
+  s.stop(t + dur + 0.02);
+}
+
+/** Tecla: ruído curto filtrado, com leve variação. */
+export const tecla = () => estalo(2200 + Math.random() * 900, 0.045, 0.35);
+
+/** Sino de fim de linha. */
+export function sinoDaLinha() {
+  tom(2093, 0, 0.7, 0.09);
+  tom(4186, 0, 0.35, 0.03);
+}
+
+/** Retorno do carro no Enter: catraca curta e a batida no fim. */
+export function retorno() {
+  for (let i = 0; i < 5; i++) estalo(1400, 0.025, 0.18, i * 0.028);
+  estalo(500, 0.09, 0.5, 0.17);
+}

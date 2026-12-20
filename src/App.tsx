@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { ProvedorSessao, useSessao } from "./app/sessao";
 import { Login } from "./app/Login";
@@ -8,6 +9,10 @@ import { Missoes } from "./telas/Missoes";
 import { DetalheMissao, DetalheProjeto } from "./telas/Detalhes";
 import { Largada } from "./telas/Largada";
 import { EmObra } from "./telas/EmObra";
+
+// A máquina de escrever (e a Courier Prime) só carrega quando a tela abre.
+const Escrever = lazy(() => import("./telas/Escrever"));
+const Carregando = () => <main className="conteudo estreito" aria-busy="true" />;
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
@@ -33,7 +38,8 @@ function Telas() {
           <Route path="/ritual/fechamento" element={<Fechamento jogo={jogo} />} />
           <Route path="/ritual/rodada" element={<FimDeRodada jogo={jogo} />} />
           <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
-          <Route path="/escrever" element={<EmObra titulo="Escrever" etapa="Etapa 4" />} />
+          <Route path="/escrever" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
+          <Route path="/escrever/:dia" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
           <Route path="/temporada" element={<EmObra titulo="Temporada" etapa="Etapa 5" />} />
           <Route path="/loja" element={<EmObra titulo="Loja" etapa="Etapa 5" />} />
           <Route path="/aparencia" element={<EmObra titulo="Aparência" etapa="Etapa 5" />} />

@@ -90,6 +90,7 @@ export function useJogo() {
       combos: tabelas.combos as unknown as (Linha & { nome: string; periodo: "manha" | "noite" })[],
       blocos: tabelas.blocos_foco as unknown as BlocoApp[],
       rituais: tabelas.rituais as unknown as (Linha & { tipo: string; chave: string; concluido_em?: string | null; notas?: unknown })[],
+      paginas: tabelas.paginas as unknown as PaginaApp[],
       checkins: tabelas.checkins as unknown as (Linha & { data: string; humor?: number | null; energia?: number | null })[],
       preferencias: (tabelas.preferencias[0] ?? {}) as Partial<Preferencias>,
       configurado: tabelas.temporadas.length > 0,
@@ -104,6 +105,8 @@ export type BlocoApp = Linha & {
   inicio: string; termino_previsto: string; duracao: 45 | 90; area: Area; concluido: boolean; minutos_validos?: number | null;
   missao_id?: string | null; projeto_id?: string | null; rotina_id?: string | null;
 };
+export type PaginaApp = Linha & { data: string; texto: string; palavras: number; minutos_escrevendo?: number; area_xp?: Area | null };
 export interface Preferencias {
   som: boolean; tela_acesa_foco: boolean; som_fim_foco: boolean; duracao_foco: 45 | 90; meta_palavras: number; tema: string; reduzir_animacoes: boolean;
+  escrever_efeitos: Record<string, boolean>;
 }

@@ -17,3 +17,5 @@ Saíram desta lista em 18/12 porque viraram a Agenda da Janela 1: notas fixadas,
 ## Novas
 
 <!-- Anote aqui: data, a ideia em uma linha e o que ela resolve. -->
+
+- **20/12 · App para mais uma pessoa.** Nome de quem usa na saudação e primeiro acesso com a escolha "começar com a lista do Lucas" ou "começar em branco". Resolve: deixar outra pessoa usar o Cerne com a própria conta. O banco já separa os dados (RLS); o cadastro fica fechado, e a conta é criada à mão no painel do Supabase.

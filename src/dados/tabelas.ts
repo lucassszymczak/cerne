@@ -1,0 +1,39 @@
+// Tabelas do MVP, na ordem das chaves estrangeiras (quem é referenciado vem antes).
+// Essa ordem é usada para enviar a fila e para importar um backup.
+export const TABELAS = [
+  "temporadas",
+  "marcos",
+  "projetos",
+  "fases",
+  "missoes",
+  "combos",
+  "rotinas",
+  "rotinas_registro",
+  "blocos_foco",
+  "paginas",
+  "checkins",
+  "coringas",
+  "loja_itens",
+  "baus",
+  "resgates",
+  "cupons",
+  "conquistas",
+  "rituais",
+  "plantios",
+  "tokens_captura",
+  "preferencias",
+] as const;
+
+export type Tabela = (typeof TABELAS)[number];
+
+/** Tabelas que não vão para o aparelho nem para o Realtime. */
+export const SO_NO_SERVIDOR: ReadonlySet<Tabela> = new Set(["tokens_captura"]);
+
+/** Campos comuns a toda linha. */
+export interface Linha {
+  id: string;
+  user_id?: string;
+  criado_em?: string;
+  atualizado_em: string;
+  [campo: string]: unknown;
+}

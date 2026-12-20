@@ -1,0 +1,36 @@
+/* Tokens dos 5 temas (CLAUDE.md, Identidade visual). Brasa é o padrão.
+   Os componentes usam só as variáveis, nunca o hex solto. */
+:root,
+[data-tema="brasa"] {
+  --bg0: #120807; --bg1: #3B1610;
+  --glowA: rgba(163, 69, 42, .62); --glowB: rgba(234, 140, 70, .32);
+  --acc: #F4A27E; --acc2: #F6CD82; --dot: #FFB98A; --ink: #2A0F07;
+}
+[data-tema="ametista"] {
+  --bg0: #0E0820; --bg1: #2A1653;
+  --glowA: rgba(139, 92, 246, .55); --glowB: rgba(236, 72, 153, .38);
+  --acc: #F5A3D3; --acc2: #A5B8FF; --dot: #F4D66E; --ink: #1B0F2A;
+}
+[data-tema="meianoite"] {
+  --bg0: #060B19; --bg1: #0F2148;
+  --glowA: rgba(37, 99, 235, .55); --glowB: rgba(34, 211, 238, .30);
+  --acc: #7DD3FC; --acc2: #B4BCFF; --dot: #86F3FF; --ink: #06152B;
+}
+[data-tema="grafite"] {
+  --bg0: #0A0A0C; --bg1: #24252B;
+  --glowA: rgba(161, 161, 170, .28); --glowB: rgba(245, 158, 11, .26);
+  --acc: #FBC25E; --acc2: #E4E4E7; --dot: #FBC25E; --ink: #1C1405;
+}
+[data-tema="petroleo"] {
+  --bg0: #03110F; --bg1: #0A302B;
+  --glowA: rgba(13, 148, 136, .55); --glowB: rgba(74, 222, 128, .22);
+  --acc: #74EBCB; --acc2: #9CC9FF; --dot: #A8F5D8; --ink: #03211A;
+}
+:root {
+  --tx: #F7F4FB; --tx2: rgba(247, 244, 251, .80); --tx3: rgba(247, 244, 251, .70);
+  --gold: #F3CD6B; --papel: #F6F1E6; --tinta: #1D1C1A;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

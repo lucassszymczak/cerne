@@ -1,0 +1,21 @@
+# Configuração do projeto Supabase "cerne" (enviada com `supabase config push`).
+project_id = "cerne"
+
+[auth]
+site_url = "https://lucassszymczak.github.io/cerne/"
+additional_redirect_urls = ["http://localhost:5173"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 3600
+
+# O e-mail leva o código de 6 dígitos, não um link.
+[auth.email.template.magic_link]
+subject = "Seu código do Cerne"
+content_path = "./supabase/templates/codigo.html"
+
+[auth.email.template.confirmation]
+subject = "Seu código do Cerne"
+content_path = "./supabase/templates/codigo.html"

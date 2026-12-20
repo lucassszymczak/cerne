@@ -1,0 +1,69 @@
+@import "@fontsource/outfit/300.css";
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/600.css";
+@import "./temas.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg0); color: var(--tx); }
+body {
+  font-family: Outfit, system-ui, sans-serif; font-size: 15px; line-height: 21px;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+
+/* Fundo parado enquanto a tela rola: degradê e 4 brilhos. */
+.fundo {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 92% -4%, var(--glowA), transparent 70%),
+    radial-gradient(460px 460px at -14% 30%, var(--glowB), transparent 70%),
+    radial-gradient(520px 520px at 112% 65%, var(--glowA), transparent 70%),
+    radial-gradient(420px 420px at -10% 92%, var(--glowB), transparent 70%),
+    linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 46%, var(--bg0) 100%);
+}
+.tela {
+  position: relative; z-index: 1; max-width: 520px; margin: 0 auto;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 32px) calc(var(--safe-left) + 16px);
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+.cartao {
+  position: relative; border-radius: 26px; padding: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.045)), rgba(10,6,14,.45);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 24px 40px -28px rgba(0,0,0,.7);
+  backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cartao { background: rgba(30, 22, 40, .92); }
+}
+
+h1 { margin: 0; font-size: 32px; line-height: 38px; font-weight: 500; letter-spacing: -.01em; }
+h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
+.apoio { font-size: 13px; line-height: 17px; color: var(--tx2); }
+.legenda { font-size: 12px; line-height: 16px; color: var(--tx3); }
+
+.campo {
+  width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 16px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: var(--tx);
+}
+.campo::placeholder { color: var(--tx3); }
+.rotulo { display: block; font-size: 13px; line-height: 17px; color: var(--tx2); margin-bottom: 6px; }
+
+.botao {
+  min-height: 48px; padding: 0 20px; border-radius: 24px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08); color: var(--tx); font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.botao-principal {
+  border: 0; color: var(--ink); font-weight: 600;
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  box-shadow: 0 10px 28px -10px var(--acc);
+}
+.botao:disabled { opacity: .6; cursor: default; }
+.link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--acc); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

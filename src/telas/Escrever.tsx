@@ -115,7 +115,7 @@ function FecharPagina({ jogo, dia, palavras, area, escolher, fechar }: {
   );
 }
 
-function AjustesDaEscrita({ efeitos, meta, gravar }: { efeitos: Efeitos; meta: number; gravar: (d: Record<string, unknown>) => void }) {
+export function AjustesDaEscrita({ efeitos, meta, gravar }: { efeitos: Efeitos; meta: number; gravar: (d: Record<string, unknown>) => void }) {
   const [aberto, setAberto] = useState(false);
   const [metaTxt, setMetaTxt] = useState(String(meta));
   const muda = (k: keyof Efeitos) => (v: boolean) => gravar({ escrever_efeitos: { ...efeitos, [k]: v } });
@@ -139,7 +139,7 @@ function AjustesDaEscrita({ efeitos, meta, gravar }: { efeitos: Efeitos; meta: n
               onChange={(e) => setMetaTxt(e.target.value.replace(/\D/g, ""))}
               onBlur={() => { const n = Math.min(5000, Math.max(50, Number(metaTxt) || META_PADRAO)); setMetaTxt(String(n)); gravar({ meta_palavras: n }); }} />
           </div>
-          <span className="legenda">Também ficam em Ajustes, na Etapa 5. Com "Reduzir animações", a letra não bate e o cursor não pisca.</span>
+          <span className="legenda">Também ficam em Ajustes. Com "Reduzir animações", a letra não bate e o cursor não pisca.</span>
         </div>
       )}
     </section>

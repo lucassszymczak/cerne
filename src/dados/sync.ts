@@ -73,7 +73,7 @@ export class Sync {
   async gravar<T extends Partial<Linha> & { id: string }>(
     tabela: TabelaLocal,
     dados: T,
-    opcoes: { passoIntermediario?: boolean } = {},
+    opcoes: { passoIntermediario?: boolean; manterCriado?: boolean } = {},
   ): Promise<Linha> {
     const em = this.agora().toISOString();
     const tx = this.db.transaction([tabela, "fila"], "readwrite");
@@ -82,7 +82,7 @@ export class Sync {
       ...atual,
       ...dados,
       user_id: this.userId,
-      criado_em: atual?.criado_em ?? em,
+      criado_em: (opcoes.manterCriado && typeof dados.criado_em === "string" ? dados.criado_em : undefined) ?? atual?.criado_em ?? em,
       atualizado_em: em,
     };
     await tx.objectStore(tabela).put(linha);

@@ -326,3 +326,27 @@ select.campo option { color: #111; }
 .energia button { height: 44px; border-radius: 22px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,.10); transition: background .25s ease; }
 .energia button.aceso { background: linear-gradient(90deg, var(--acc2), var(--acc)); box-shadow: 0 0 12px -4px var(--acc); }
 .mq-espera { min-height: 150px; border-radius: 20px; background: rgba(8,6,12,.55); }
+
+/* ---------- Comuns da Etapa 5 ---------- */
+.linha-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; color: inherit; text-decoration: none; }
+.linha-link:hover { color: var(--acc); }
+@media (min-width: 1024px) { .so-celular { display: none !important; } }
+
+/* ---------- Aviso de conquista e confete ---------- */
+.aviso-area { position: fixed; left: 0; right: 0; top: 0; z-index: 60; pointer-events: none; display: flex; justify-content: center;
+  padding: calc(var(--safe-top) + 12px) 16px 0; }
+.aviso-conquista {
+  pointer-events: auto; max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 18px; border-radius: 22px; background: rgba(8,6,12,.88); border: 1.5px solid var(--acc);
+  box-shadow: 0 0 24px -8px var(--acc), 0 24px 40px -24px rgba(0,0,0,.8);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  animation: aviso-entra .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.aviso-conquista b { font-weight: 600; }
+@keyframes aviso-entra { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+.confete { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.confete span { position: absolute; top: -12px; border-radius: 2px; animation: confete-cai 1.2s cubic-bezier(.3,.6,.5,1) both; }
+@keyframes confete-cai {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to { transform: translate(var(--deriva), 100vh) rotate(calc(var(--giro) + 540deg)); opacity: .9; }
+}

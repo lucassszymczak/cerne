@@ -9,6 +9,7 @@ const CHAVE_PUBLICA_PADRAO = "sb_publishable_L5x4fpnw-PMUnmK4tm5zPg_2_oPytxO";
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || URL_PADRAO;
 const chave = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || CHAVE_PUBLICA_PADRAO;
 
+export const SUPABASE_URL = url;
 export const supabase: SupabaseClient | null = createClient(url, chave, {
   auth: { persistSession: true, autoRefreshToken: true },
 });

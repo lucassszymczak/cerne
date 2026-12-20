@@ -19,3 +19,7 @@ content_path = "./supabase/templates/codigo.html"
 [auth.email.template.confirmation]
 subject = "Seu código do Cerne"
 content_path = "./supabase/templates/codigo.html"
+
+[functions.captura]
+# o token do Atalho não é um JWT do Supabase: a própria função confere o hash
+verify_jwt = false

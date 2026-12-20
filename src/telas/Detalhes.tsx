@@ -1,4 +1,5 @@
 // Detalhe da missão e do projeto.
+import { useCelebrar } from "../ui/Celebrar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IconArrowLeft } from "@tabler/icons-react";
@@ -132,6 +133,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const navegar = useNavigate();
   const [concluindo, setConcluindo] = useState(false);
+  const celebrar = useCelebrar();
   const [aprendizado, setAprendizado] = useState("");
   const p = jogo.projetos.find((x) => x.id === id);
   if (!p || !sync) {
@@ -146,6 +148,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
     if (!aprendizado.trim()) return;
     await concluirProjeto(sync, p.id, aprendizado);
     setConcluindo(false);
+    celebrar({ titulo: "Projeto concluído", texto: `${p.nome} · +25 XP e +50 ouro.` });
   };
   return (
     <main className="conteudo estreito" aria-labelledby="t-proj">

@@ -82,7 +82,5 @@
 .lista-interruptores > * + * { border-top: 1px solid rgba(255,255,255,.08); }
 .lista-interruptores .legenda { padding-top: 10px; }
 .campo-curto { width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
-.linha-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; color: inherit; text-decoration: none; }
-.linha-link:hover { color: var(--acc); }
 .fp-resultado { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 6px 0; }
 .fp-xp { font-size: 44px; line-height: 48px; color: var(--dot); text-shadow: 0 0 14px var(--dot); }

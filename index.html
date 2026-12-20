@@ -14,7 +14,12 @@
       // Aplica o tema salvo antes de desenhar, para não piscar ao abrir.
       try {
         var t = localStorage.getItem("cerne.tema");
-        if (t) document.documentElement.setAttribute("data-tema", t);
+        var cores = { brasa: "#120807", ametista: "#0E0820", meianoite: "#060B19", grafite: "#0A0A0C", petroleo: "#03110F" };
+        if (t && cores[t]) {
+          document.documentElement.setAttribute("data-tema", t);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", cores[t]);
+        }
+        if (localStorage.getItem("cerne.reduzir") === "sim") document.documentElement.setAttribute("data-reduzir", "sim");
       } catch (e) {}
     </script>
   </head>

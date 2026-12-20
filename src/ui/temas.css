@@ -34,3 +34,16 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 }
+
+/* Troca de tema suave (700 ms): as cores do tema são registradas para poderem passar. */
+@property --bg0 { syntax: "<color>"; inherits: true; initial-value: #120807; }
+@property --bg1 { syntax: "<color>"; inherits: true; initial-value: #3B1610; }
+@property --glowA { syntax: "<color>"; inherits: true; initial-value: rgba(163, 69, 42, .62); }
+@property --glowB { syntax: "<color>"; inherits: true; initial-value: rgba(234, 140, 70, .32); }
+@property --acc { syntax: "<color>"; inherits: true; initial-value: #F4A27E; }
+@property --acc2 { syntax: "<color>"; inherits: true; initial-value: #F6CD82; }
+@property --dot { syntax: "<color>"; inherits: true; initial-value: #FFB98A; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #2A0F07; }
+:root { transition: --bg0 .7s ease, --bg1 .7s ease, --glowA .7s ease, --glowB .7s ease, --acc .7s ease, --acc2 .7s ease, --dot .7s ease, --ink .7s ease; }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+:root[data-reduzir="sim"] { transition: none; }

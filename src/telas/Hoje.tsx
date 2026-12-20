@@ -58,7 +58,7 @@ function Saudacao({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Consistencia({ jogo }: { jogo: Jogo }) {
+export function Consistencia({ jogo }: { jogo: Jogo }) {
   const { resultados, hoje, temporada: t } = jogo;
   const semanas: EstadoQuadrado[][] = resultados.map((res) =>
     res.dias.map((d) => (d.dia === hoje ? (d.estado === "vencido" ? "vencido" : "hoje") : d.estado === "vencido" ? "vencido" : d.estado === "nao_vencido" ? "nao" : "futuro")),

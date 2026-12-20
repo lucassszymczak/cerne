@@ -9,6 +9,7 @@ import {
   type Area, type Bau, type Marco, type Rotina, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
 } from "../jogo";
 import { MARCOS_PADRAO, T1_PADRAO } from "./padroes";
+import { arvoresDaTemporada, estacaoDaCena } from "../floresta/cena";
 
 type Tabelas = Record<TabelaLocal, Linha[]>;
 const vazio = () => Object.fromEntries(TABELAS_LOCAIS.map((t) => [t, []])) as unknown as Tabelas;
@@ -94,6 +95,17 @@ export function useJogo() {
       checkins: tabelas.checkins as unknown as (Linha & { data: string; humor?: number | null; energia?: number | null })[],
       preferencias: (tabelas.preferencias[0] ?? {}) as Partial<Preferencias>,
       configurado: tabelas.temporadas.length > 0,
+      temporadaId: (tabelas.temporadas[0]?.id as string | undefined) ?? null,
+      marcos: tabelas.marcos as unknown as MarcoApp[],
+      plantios: tabelas.plantios as unknown as PlantioApp[],
+      arvores: arvoresDaTemporada(resultados, tabelas.plantios as unknown as PlantioApp[], rodada),
+      estacao: estacaoDaCena(rodada),
+      baus: tabelas.baus as unknown as BauApp[],
+      cupons: tabelas.cupons as unknown as CupomApp[],
+      resgates: tabelas.resgates as unknown as ResgateApp[],
+      lojaItens: tabelas.loja_itens as unknown as ItemLoja[],
+      conquistas: tabelas.conquistas as unknown as (Linha & { chave: string; nome: string; ganha_em: string })[],
+      coringas: tabelas.coringas as unknown as (Linha & { data_coberta: string; usado_em?: string })[],
     };
   }, [tabelas, hoje, agora]);
 }
@@ -110,3 +122,9 @@ export interface Preferencias {
   som: boolean; tela_acesa_foco: boolean; som_fim_foco: boolean; duracao_foco: 45 | 90; meta_palavras: number; tema: string; reduzir_animacoes: boolean;
   escrever_efeitos: Record<string, boolean>;
 }
+export type MarcoApp = Linha & Marco & { temporada_id: string; recompensa: string; recompensa_minima?: string | null };
+export type PlantioApp = Linha & { temporada_id: string; rodada: string; especie: string; variacao: number; escolhida_em?: string };
+export type BauApp = Linha & Bau;
+export type CupomApp = Linha & { id: string; bau_id: string; desconto: number; valido_ate: string; usado_em?: string | null; resgate_id?: string | null };
+export type ResgateApp = Linha & Resgate & { item_id: string };
+export type ItemLoja = Linha & { nome: string; preco: number; ativo: boolean };

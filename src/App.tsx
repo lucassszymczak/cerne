@@ -8,14 +8,21 @@ import { Hoje } from "./telas/Hoje";
 import { Missoes } from "./telas/Missoes";
 import { DetalheMissao, DetalheProjeto } from "./telas/Detalhes";
 import { Largada } from "./telas/Largada";
-import { EmObra } from "./telas/EmObra";
+import { Temporada } from "./telas/Temporada";
+import { TelaBau } from "./telas/ArvoreEBau";
+import { VigiaConquistas } from "./app/conquistas";
+import { SincronizarAparencia } from "./app/SincronizarAparencia";
 
 // A máquina de escrever (e a Courier Prime) só carrega quando a tela abre.
 const Escrever = lazy(() => import("./telas/Escrever"));
+const Aparencia = lazy(() => import("./telas/Aparencia"));
+const Ajustes = lazy(() => import("./telas/Ajustes"));
+const FlorestaCheia = lazy(() => import("./telas/FlorestaCheia"));
 const Carregando = () => <main className="conteudo estreito" aria-busy="true" />;
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
+import { ProvedorCelebrar } from "./ui/Celebrar";
 import { useEstadoSync } from "./app/sessao";
 
 function Telas() {
@@ -26,6 +33,8 @@ function Telas() {
   if (jogo && !jogo.configurado && estado?.ultimaSync) return <PrimeiroAcesso />;
   return (
     <Casca jogo={jogo}>
+      {jogo && <VigiaConquistas jogo={jogo} />}
+      {jogo && <SincronizarAparencia jogo={jogo} />}
       {jogo && (
         <Routes>
           <Route path="/" element={<Hoje jogo={jogo} />} />
@@ -40,10 +49,12 @@ function Telas() {
           <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
           <Route path="/escrever" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
           <Route path="/escrever/:dia" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
-          <Route path="/temporada" element={<EmObra titulo="Temporada" etapa="Etapa 5" />} />
-          <Route path="/loja" element={<EmObra titulo="Loja" etapa="Etapa 5" />} />
-          <Route path="/aparencia" element={<EmObra titulo="Aparência" etapa="Etapa 5" />} />
-          <Route path="/ajustes" element={<EmObra titulo="Ajustes" etapa="Etapa 5" />} />
+          <Route path="/temporada" element={<Temporada jogo={jogo} aba="temporada" />} />
+          <Route path="/loja" element={<Temporada jogo={jogo} aba="loja" />} />
+          <Route path="/bau/:domingo" element={<TelaBau jogo={jogo} />} />
+          <Route path="/floresta" element={<Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense>} />
+          <Route path="/aparencia" element={<Suspense fallback={<Carregando />}><Aparencia jogo={jogo} /></Suspense>} />
+          <Route path="/ajustes" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />
           <Route path="*" element={<Hoje jogo={jogo} />} />
         </Routes>
       )}
@@ -62,8 +73,10 @@ export function App() {
   return (
     <HashRouter>
       <ProvedorSessao>
-        <div className="fundo" aria-hidden="true" />
-        <Rotas />
+        <ProvedorCelebrar>
+          <div className="fundo" aria-hidden="true" />
+          <Rotas />
+        </ProvedorCelebrar>
       </ProvedorSessao>
     </HashRouter>
   );

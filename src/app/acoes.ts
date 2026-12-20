@@ -207,3 +207,59 @@ export async function definirPrincipal(sync: Sync, missoes: Missao[], dia: Dia, 
   }
   if (id) await moverNoTop3(sync, missoes, id, dia, 1);
 }
+
+// ---------- Floresta, baú e conquistas (Etapa 5) ----------
+
+/** Planta a espécie na rodada do domingo. Replantar só troca a espécie; a variação fica. */
+export async function plantar(sync: Sync, temporadaId: string | null, domingo: Dia, especie: string) {
+  const id = idDe(sync.userId, "plantio", domingo);
+  const atual = await sync.obter("plantios", id);
+  return sync.gravar("plantios", {
+    id, temporada_id: temporadaId, rodada: domingo, especie,
+    variacao: (atual?.variacao as number | undefined) ?? Math.floor(Math.random() * 1000),
+    escolhida_em: agoraIso(),
+  });
+}
+
+/**
+ * Abre o baú da rodada vencida. O prêmio é o sorteio fixo da semana; abrir de
+ * novo não muda nada. O cupom vale até o fim da temporada.
+ */
+export async function abrirBau(sync: Sync, domingo: Dia, premio: "ouro20" | "ouro40" | "cupom", validoAte: Dia) {
+  const id = idDe(sync.userId, "bau", domingo);
+  const atual = await sync.obter("baus", id);
+  if (!atual?.aberto_em) await sync.gravar("baus", { id, rodada: domingo, premio, aberto_em: agoraIso() });
+  if (premio === "cupom") {
+    const cid = idDe(sync.userId, "cupom", domingo);
+    if (!(await sync.obter("cupons", cid))) await sync.gravar("cupons", { id: cid, bau_id: id, desconto: 50, valido_ate: validoAte });
+    return cid;
+  }
+  return null;
+}
+
+/** Registra uma conquista (nome e data). Devolve true se é nova. */
+export async function registrarConquista(sync: Sync, chave: string, nome: string) {
+  const id = idDe(sync.userId, "conquista", chave);
+  if (await sync.obter("conquistas", id)) return false;
+  await sync.gravar("conquistas", { id, chave, nome, ganha_em: agoraIso() });
+  return true;
+}
+
+// ---------- Loja ----------
+
+export async function resgatar(sync: Sync, itemId: string, preco: number, cupomId: string | null) {
+  const id = novoId();
+  const quando = agoraIso();
+  await sync.gravar("resgates", { id, item_id: itemId, preco_pago: preco, cupom_id: cupomId, resgatado_em: quando });
+  if (cupomId) await sync.gravar("cupons", { id: cupomId, usado_em: quando, resgate_id: id });
+  return id;
+}
+
+/** Desfaz em até 24 h: o ouro volta e o cupom usado também. */
+export async function desfazerResgate(sync: Sync, resgateId: string, cupomId: string | null | undefined) {
+  await sync.gravar("resgates", { id: resgateId, desfeito_em: agoraIso() });
+  if (cupomId) await sync.gravar("cupons", { id: cupomId, usado_em: null, resgate_id: null });
+}
+
+export const salvarItemLoja = (sync: Sync, item: { id?: string; nome: string; preco: number; ativo: boolean }) =>
+  sync.gravar("loja_itens", { id: item.id ?? novoId(), nome: item.nome.trim(), preco: Math.max(1, Math.round(item.preco)), ativo: item.ativo });

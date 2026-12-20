@@ -3,10 +3,13 @@ import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
-import { anexarNaPagina, concluirRitual, definirPrincipal, gravarCheckin, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
+import { ArvoreDaRodada, Bau, bausParaAbrir } from "./ArvoreEBau";
+import { NOME_ESTACAO } from "./Temporada";
+import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
+import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, gravarCheckin, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
 import type { Jogo } from "../app/dados";
 import {
-  AREAS, OURO, coringasDisponiveis, diasEntre, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
+  AREAS, OURO, coringasDisponiveis, diasEntre, ehSemanaLeve, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
 } from "../jogo";
 import { IconeBrilho, Moeda } from "../ui/Icones";
 import { Check } from "../ui/Jogo";
@@ -40,9 +43,24 @@ const INFO: Record<TipoRitual, { nome: string; sub: string; icone: "sol" | "lua"
 
 export function CartaoRitual({ jogo }: { jogo: Jogo }) {
   const lista = rituaisDaVez(jogo);
-  if (lista.length === 0) return null;
+  const baus = bausParaAbrir(jogo);
+  const r = jogo.rodada;
+  const novaEstacao = r && estacaoMudaNaRodada(r) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r)] : null;
+  if (lista.length === 0 && baus.length === 0 && !novaEstacao) return null;
   return (
     <section className="cartao" aria-label="Ritual da vez">
+      {novaEstacao && <span className="apoio">Chegou o {novaEstacao}. A floresta trocou de estação.</span>}
+      {baus.map((b) => (
+        <div key={b.domingo} className="cartao-cab">
+          <div><IconeBrilho nome="bandeira" tamanho={30} />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 500 }}>Baú da rodada {b.rodada}</span>
+              <span className="legenda">Rodada vencida. O baú está fechado.</span>
+            </div>
+          </div>
+          <Link to={`/bau/${b.domingo}`} className="botao" style={{ minHeight: 44, flexShrink: 0 }}>Abrir</Link>
+        </div>
+      ))}
       {lista.map(({ tipo, feito }) => (
         <div key={tipo} className="cartao-cab">
           <div>
@@ -79,7 +97,11 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const navegar = useNavigate();
   const entrada = jogo.missoes.filter((m) => m.status === "entrada").sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
-  const [passo, setPasso] = useState(entrada.length > 0 ? 1 : 2);
+  const domingo = jogo.rodada ? jogo.resultados[jogo.rodada - 1].domingo : null;
+  // no domingo, sem espécie escolhida para a rodada, a abertura começa pela árvore
+  const [precisaArvore] = useState(() => domingo === jogo.hoje && !jogo.plantios.some((p) => p.rodada === domingo));
+  const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, jogo.hoje) ?? ESPECIE_PADRAO);
+  const [passo, setPasso] = useState(precisaArvore ? 0 : entrada.length > 0 ? 1 : 2);
   const [t1, t2, t3] = top3(jogo.missoes, jogo.hoje);
   const noTop = new Set([t1, t2, t3].filter(Boolean).map((m) => m!.id));
   const candidatas = jogo.missoes
@@ -88,8 +110,18 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const livre = posicaoLivre(jogo.missoes, jogo.hoje);
   return (
     <main className="conteudo estreito" aria-label="Abertura">
-      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={passo} total={2} />
-      {passo === 1 ? (
+      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={passo + Number(precisaArvore)} total={2 + Number(precisaArvore)} />
+      {passo === 0 ? (
+        <>
+          <h2>Árvore da rodada {jogo.rodada}</h2>
+          <span className="apoio">{jogo.hoje === jogo.temporada.inicio ? "A primeira árvore da temporada. " : ""}Ela nasce hoje e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
+          <ArvoreDaRodada jogo={jogo} rodada={jogo.rodada ?? 1} escolha={especie} onEscolher={setEspecie} />
+          <button type="button" className="botao botao-principal" onClick={async () => {
+            if (sync && domingo) await plantar(sync, jogo.temporadaId, domingo, especie);
+            setPasso(entrada.length > 0 ? 1 : 2);
+          }}>Plantar {especiePorSlug(especie).nome.toLowerCase()} hoje</button>
+        </>
+      ) : passo === 1 ? (
         <>
           <h2>1 · Triar a caixa de entrada</h2>
           <Triagem jogo={jogo} itens={entrada} />
@@ -255,6 +287,8 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   const [escolha, setEscolha] = useState<string>(atual?.id ?? "");
   const [nova, setNova] = useState("");
   const [area, setArea] = useState<Area | null>(null);
+  const proximaRodada = res ? res.rodada + 1 : 0;
+  const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, proximo) ?? ESPECIE_PADRAO);
   if (!res || !sync) {
     return <main className="conteudo estreito"><Link to="/" className="botao"><IconArrowLeft size={20} stroke={1.8} aria-hidden="true" /> Hoje</Link>
       <div className="cartao vazio">O fim de rodada abre dentro da temporada.</div></main>;
@@ -264,16 +298,27 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   const vencida = res.status === "vencida";
   const ouro = res.diasVencidos * OURO.diaVencido + (vencida ? OURO.rodadaVencida : 0);
   const abertas = jogo.missoes.filter((m) => m.status === "aberta" || m.id === atual?.id);
-  const concluir = async () => {
+  const temArvore = proximaRodada <= 12;
+  const temBau = vencida;
+  const total = 4 + Number(temArvore) + Number(temBau);
+  const passoArvore = temArvore ? 5 : 0;
+  const passoBau = temBau ? 4 + Number(temArvore) + 1 : 0;
+  const nomeEsp = especiePorSlug(especie).nome;
+  const gravarTudo = async () => {
     if (escolha === "nova" ? nova.trim() && area : escolha) {
       await definirPrincipal(sync, jogo.missoes, proximo, escolha === "nova" ? null : escolha, nova, area);
     }
+    if (temArvore) await plantar(sync, jogo.temporadaId, proximo, especie);
     await concluirRitual(sync, "rodada", res.domingo, { funcionou: funcionou.trim(), travou: travou.trim() });
+  };
+  const concluir = async () => {
+    await gravarTudo();
     navegar("/");
   };
+  const ultimo = passo === total;
   return (
     <main className="conteudo estreito" aria-label="Fim de rodada">
-      <Cabeca titulo={`Fim da rodada ${res.rodada}`} sub={`${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={4} />
+      <Cabeca titulo={passo === passoArvore ? `Árvore da rodada ${proximaRodada}` : `Fim da rodada ${res.rodada}`} sub={`passo ${passo} de ${total} · ${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={total} />
       {passo === 1 && (
         <section className="cartao" aria-labelledby="t-r1">
           <h2 id="t-r1">1 · Placar da semana</h2>
@@ -327,15 +372,26 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
               {AREAS.map((a) => <button key={a} type="button" role="radio" aria-checked={area === a} className={`pilula${area === a ? " ativa" : ""}`} onClick={() => setArea(a)}>{NOME_AREA[a]}</button>)}
             </div>
           </>}
-          <span className="legenda">A árvore da próxima rodada e o baú entram na Etapa 5.</span>
         </section>
       )}
+      {passo === passoArvore && (
+        <>
+          <span className="apoio">Rodada {proximaRodada}, {NOME_ESTACAO[estacaoDaRodada(proximaRodada)]}{ehSemanaLeve(jogo.temporada, proximaRodada) ? " e semana leve" : ""}. Ela nasce no domingo e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
+          <ArvoreDaRodada jogo={jogo} rodada={proximaRodada} escolha={especie} onEscolher={setEspecie} />
+        </>
+      )}
+      {passo === passoBau && <Bau jogo={jogo} domingo={res.domingo} rodada={res.rodada} />}
       <div className="botoes">
         {passo > 1 && <button type="button" className="botao" onClick={() => setPasso(passo - 1)}>Voltar</button>}
-        {passo < 4
-          ? <button type="button" className="botao botao-principal crescer" onClick={() => setPasso(passo + 1)}>Próximo</button>
-          : <button type="button" className="botao botao-principal crescer" disabled={escolha === "nova" && !(nova.trim() && area)} onClick={concluir}>Concluir fim de rodada</button>}
+        {passo === passoArvore && !ultimo
+          ? <button type="button" className="botao botao-principal crescer" onClick={async () => { await gravarTudo(); setPasso(passo + 1); }}>Plantar {nomeEsp.toLowerCase()} no domingo</button>
+          : passo === passoArvore
+            ? <button type="button" className="botao botao-principal crescer" onClick={concluir}>Plantar {nomeEsp.toLowerCase()} no domingo</button>
+            : !ultimo
+              ? <button type="button" className="botao botao-principal crescer" disabled={passo === 4 && escolha === "nova" && !(nova.trim() && area)} onClick={() => setPasso(passo + 1)}>Próximo</button>
+              : <button type="button" className="botao botao-principal crescer" disabled={passo === 4 && escolha === "nova" && !(nova.trim() && area)} onClick={concluir}>Concluir fim de rodada</button>}
       </div>
+      {passo === passoArvore && <span className="legenda" style={{ textAlign: "center" }}>Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada.</span>}
     </main>
   );
 }

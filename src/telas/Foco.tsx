@@ -83,7 +83,9 @@ export function Foco({ jogo }: { jogo: Jogo }) {
   const prefsGravar = (dados: Record<string, unknown>) => sync && sync.gravar("preferencias", { id: sync.userId, ...dados });
   const interruptores = (
     <section className="cartao" style={{ gap: 0 }} aria-label="Preferências do foco">
-      <Interruptor rotulo="Manter a tela acesa" ligado={telaAcesa} mudar={(v) => prefsGravar({ tela_acesa_foco: v })} />
+      {"wakeLock" in navigator
+        ? <Interruptor rotulo="Manter a tela acesa" ligado={telaAcesa} mudar={(v) => prefsGravar({ tela_acesa_foco: v })} />
+        : <span className="legenda" style={{ padding: "8px 0" }}>Manter a tela acesa: este navegador não deixa. No iPhone, funciona a partir do iOS 16.4 com o app instalado.</span>}
       <div style={{ borderTop: "1px solid rgba(255,255,255,.09)" }} />
       <Interruptor rotulo="Som no fim" ligado={somFim} mudar={(v) => prefsGravar({ som_fim_foco: v })} />
     </section>

@@ -1,0 +1,338 @@
+// Rituais: abertura (manhã), fechamento (a partir das 19h) e fim de rodada (sexta 12h a sábado).
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { IconArrowLeft, IconX } from "@tabler/icons-react";
+import { useSessao } from "../app/sessao";
+import { anexarNaPagina, concluirRitual, definirPrincipal, gravarCheckin, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
+import type { Jogo } from "../app/dados";
+import {
+  AREAS, OURO, coringasDisponiveis, diasEntre, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
+} from "../jogo";
+import { IconeBrilho, Moeda } from "../ui/Icones";
+import { Check } from "../ui/Jogo";
+import { NOME_AREA, dataCurta, horaLocal, nomeDoMes } from "../ui/textos";
+import { Triagem } from "./Missoes";
+
+// ---------- Qual ritual é a vez ----------
+export type TipoRitual = "abertura" | "fechamento" | "rodada";
+export function ritualFeito(jogo: Jogo, tipo: string, chave: string) {
+  return jogo.rituais.some((r) => r.tipo === tipo && r.chave === chave && r.concluido_em);
+}
+export function rituaisDaVez(jogo: Jogo) {
+  const h = horaLocal(jogo.agora);
+  const dow = new Date(jogo.hoje + "T12:00:00Z").getUTCDay();
+  const res = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
+  const lista: Array<{ tipo: TipoRitual; feito: boolean }> = [];
+  if (res && ((dow === 5 && h >= 12) || dow === 6)) lista.push({ tipo: "rodada", feito: ritualFeito(jogo, "rodada", res.domingo) });
+  if (h >= 19) lista.push({ tipo: "fechamento", feito: ritualFeito(jogo, "fechamento", jogo.hoje) });
+  else if (!ritualFeito(jogo, "abertura", jogo.hoje)) lista.push({ tipo: "abertura", feito: false });
+  return lista;
+}
+
+const INFO: Record<TipoRitual, { nome: string; sub: string; icone: "sol" | "lua" | "bandeira" }> = {
+  abertura: { nome: "Abertura", sub: "triar a caixa de entrada e montar o Top 3 · 2 min", icone: "sol" },
+  fechamento: { nome: "Fechamento do dia", sub: "humor, energia e 3 linhas · 1 a 3 min", icone: "lua" },
+  rodada: { nome: "Fim de rodada", sub: "placar, rotinas da semana e o domingo", icone: "bandeira" },
+};
+
+export function CartaoRitual({ jogo }: { jogo: Jogo }) {
+  const lista = rituaisDaVez(jogo);
+  if (lista.length === 0) return null;
+  return (
+    <section className="cartao" aria-label="Ritual da vez">
+      {lista.map(({ tipo, feito }) => (
+        <div key={tipo} className="cartao-cab">
+          <div>
+            <IconeBrilho nome={INFO[tipo].icone} tamanho={30} />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 500 }}>{INFO[tipo].nome}{feito ? " · feito" : ""}</span>
+              <span className="legenda">{INFO[tipo].sub}</span>
+            </div>
+          </div>
+          <Link to={`/ritual/${tipo}`} className="botao" style={{ minHeight: 44, flexShrink: 0 }}>{feito ? "Rever" : "Abrir"}</Link>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Cabeca({ titulo, sub, passo, total }: { titulo: string; sub: string; passo?: number; total?: number }) {
+  return (
+    <>
+      <div className="foco-cab">
+        <Link to="/" className="botao" style={{ paddingLeft: 14 }}><IconX size={20} stroke={1.8} aria-hidden="true" /> Fechar</Link>
+        <span className="legenda">{sub}</span>
+      </div>
+      <h1>{titulo}</h1>
+      {total && <div className="passos" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => <span key={i} className={i < (passo ?? 0) ? "feito" : undefined} />)}
+      </div>}
+    </>
+  );
+}
+
+// ---------- Abertura ----------
+export function Abertura({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  const navegar = useNavigate();
+  const entrada = jogo.missoes.filter((m) => m.status === "entrada").sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
+  const [passo, setPasso] = useState(entrada.length > 0 ? 1 : 2);
+  const [t1, t2, t3] = top3(jogo.missoes, jogo.hoje);
+  const noTop = new Set([t1, t2, t3].filter(Boolean).map((m) => m!.id));
+  const candidatas = jogo.missoes
+    .filter((m) => m.status === "aberta" && !noTop.has(m.id) && (!m.data_planejada || m.data_planejada <= jogo.hoje))
+    .sort((a, b) => Number(b.data_planejada === jogo.hoje) - Number(a.data_planejada === jogo.hoje) || (a.data_planejada ?? "9").localeCompare(b.data_planejada ?? "9"));
+  const livre = posicaoLivre(jogo.missoes, jogo.hoje);
+  return (
+    <main className="conteudo estreito" aria-label="Abertura">
+      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={passo} total={2} />
+      {passo === 1 ? (
+        <>
+          <h2>1 · Triar a caixa de entrada</h2>
+          <Triagem jogo={jogo} itens={entrada} />
+          <button type="button" className="botao botao-principal" onClick={() => setPasso(2)}>{entrada.length ? "Deixar o resto para depois" : "Próximo"}</button>
+        </>
+      ) : (
+        <>
+          <h2>2 · Montar o Top 3 de hoje</h2>
+          <section className="cartao" aria-label="Top 3 de hoje">
+            {[t1, t2, t3].map((m, i) => (
+              <div key={i} className="linha-item" style={{ minHeight: 48 }}>
+                <div>
+                  <span className="num-circulo" style={m ? undefined : { background: "transparent", border: "1.5px dashed rgba(255,255,255,.3)", color: "var(--tx3)" }}>{i + 1}</span>
+                  <span style={{ marginLeft: 10, color: m ? undefined : "var(--tx3)" }}>{m?.titulo ?? (i === 0 ? "Missão principal" : "Livre")}</span>
+                </div>
+                {m && sync && <button type="button" className="link" onClick={() => moverNoTop3(sync, jogo.missoes, m.id, jogo.hoje, null)}>Tirar</button>}
+              </div>
+            ))}
+          </section>
+          <section className="cartao" aria-labelledby="t-cand">
+            <h2 id="t-cand">Escolha das abertas</h2>
+            {candidatas.length === 0 ? <span className="apoio">Nenhuma missão aberta. Anote pelo + e trie no passo 1.</span> : (
+              <div className="lista">
+                {candidatas.map((m) => (
+                  <div key={m.id} className="item-missao">
+                    <span className="abrir" style={{ cursor: "default" }}><span>{m.titulo}</span>
+                      <span className="sub">{[m.area ? NOME_AREA[m.area] : "sem área", m.data_planejada ? (m.data_planejada === jogo.hoje ? "hoje" : `desde ${dataCurta(m.data_planejada)}`) : "sem data"].join(" · ")}</span></span>
+                    <button type="button" className="pilula" disabled={!livre || !sync} onClick={() => sync && moverNoTop3(sync, jogo.missoes, m.id, jogo.hoje, livre)}>
+                      {livre ? `Colocar no ${livre}` : "Top 3 cheio"}</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+          <div className="botoes">
+            {entrada.length > 0 && <button type="button" className="botao" onClick={() => setPasso(1)}>Voltar</button>}
+            <button type="button" className="botao botao-principal crescer" disabled={!t1} onClick={async () => {
+              if (!sync) return;
+              await concluirRitual(sync, "abertura", jogo.hoje);
+              navegar("/");
+            }}>{t1 ? "Concluir abertura" : "Escolha a missão principal"}</button>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+// ---------- Fechamento ----------
+const HUMORES = [
+  { nome: "Difícil", boca: <path d="M8.3 16.6c1.1-1.7 2.3-2.5 3.7-2.5s2.6.8 3.7 2.5" /> },
+  { nome: "Baixo", boca: <path d="M8.8 15.8c1-0.9 2-1.3 3.2-1.3s2.2 0.4 3.2 1.3" /> },
+  { nome: "Ok", boca: <path d="M8.8 15h6.4" /> },
+  { nome: "Bem", boca: <path d="M8.6 14.2c1 1.3 2.1 1.9 3.4 1.9s2.4-0.6 3.4-1.9" /> },
+  { nome: "Ótimo", boca: null },
+];
+const ENERGIAS = ["Muito baixa", "Baixa", "Média", "Boa", "Alta"];
+
+function Carinha({ i }: { i: number }) {
+  const h = HUMORES[i];
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" />
+      {h.boca ? (<><circle cx="9" cy="10" r="0.9" fill="currentColor" /><circle cx="15" cy="10" r="0.9" fill="currentColor" />{h.boca}</>) : (
+        <><path d="M7.8 10.2c0.5-0.9 1.9-0.9 2.4 0M13.8 10.2c0.5-0.9 1.9-0.9 2.4 0" /><path d="M7.8 13.4h8.4c-0.4 2.4-2.1 3.8-4.2 3.8s-3.8-1.4-4.2-3.8z" fill="currentColor" /></>
+      )}
+    </svg>
+  );
+}
+
+export function StatusDoDia({ jogo, dia }: { jogo: Jogo; dia: string }) {
+  const s = statusDoDia(jogo.registros, dia);
+  return (
+    <div className="status">
+      <div className="status-linha"><div><span className={`bolinha${s.principal ? " ok" : ""}`}><Check /></span><span>Missão principal</span></div>
+        <span className="lado">{s.principal ? "feita" : "a fazer"}</span></div>
+      <div className="status-linha"><div><span className={`bolinha${s.rotinaMinima.total > 0 && s.rotinaMinima.feitas >= s.rotinaMinima.total ? " ok" : ""}`}><Check /></span><span>Rotina mínima</span></div>
+        <span className="lado">{s.rotinaMinima.feitas} de {s.rotinaMinima.total}</span></div>
+      {s.vencido && <div className="aviso-ouro"><Moeda tamanho={30} /><div><b>Dia vencido · +10 ouro</b>{s.coringa && !s.vencidoPorMerito && <span className="apoio">Coberto pelo coringa.</span>}</div></div>}
+    </div>
+  );
+}
+
+export function Fechamento({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  const navegar = useNavigate();
+  const { hoje } = jogo;
+  const check = jogo.checkins.find((c) => c.data === hoje);
+  const [linhas, setLinhas] = useState(["", "", ""]);
+  const [enviando, setEnviando] = useState(false);
+  const ontem = somarDias(hoje, -1);
+  const usados = 2 - coringasDisponiveis(jogo.registros.coringas, mesDe(hoje));
+  const opcoes = [hoje, ontem].map((d) => ({ dia: d, ...podeUsarCoringa(jogo.registros, d, hoje) }));
+  const humor = check?.humor ?? null;
+  const energia = check?.energia ?? null;
+  const passo = 1 + Number(!!humor) + Number(!!energia) + Number(linhas.some((l) => l.trim()));
+  const concluir = async () => {
+    if (!sync) return;
+    setEnviando(true);
+    const rot = ["Funcionou: ", "Travou: ", "Amanhã começo por "];
+    await anexarNaPagina(sync, hoje, linhas.map((l, i) => (l.trim() ? rot[i] + l.trim() : "")));
+    await concluirRitual(sync, "fechamento", hoje);
+    navegar("/");
+  };
+  return (
+    <main className="conteudo estreito" aria-label="Fechamento do dia">
+      <Cabeca titulo="Fechamento do dia" sub={`${dataCurta(hoje)} · 1 a 3 minutos`} passo={passo} total={4} />
+      <section className="cartao" aria-labelledby="t-humor">
+        <h2 id="t-humor">1 · Como foi o dia?</h2>
+        <div className="humores" role="radiogroup" aria-labelledby="t-humor">
+          {HUMORES.map((h, i) => (
+            <button key={h.nome} type="button" role="radio" aria-checked={humor === i + 1} className="humor"
+              onClick={() => sync && gravarCheckin(sync, hoje, { humor: i + 1 })}>
+              <span><Carinha i={i} /></span><span>{h.nome}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="cartao" aria-labelledby="t-energia">
+        <div className="cartao-cab"><h2 id="t-energia">2 · Energia</h2><span className="apoio">{energia ? `${ENERGIAS[energia - 1]} · ${energia} de 5` : "toque para marcar"}</span></div>
+        <div className="energia" role="radiogroup" aria-labelledby="t-energia">
+          {ENERGIAS.map((nome, i) => (
+            <button key={nome} type="button" role="radio" aria-checked={energia === i + 1} aria-label={`Energia ${i + 1} de 5: ${nome}`}
+              className={energia && i < energia ? "aceso" : undefined} onClick={() => sync && gravarCheckin(sync, hoje, { energia: i + 1 })} />
+          ))}
+        </div>
+      </section>
+      <section className="cartao" aria-labelledby="t-linhas">
+        <h2 id="t-linhas">3 · Três linhas</h2>
+        {["O que funcionou", "O que travou", "Amanhã começo por"].map((r, i) => (
+          <div key={r}><label className="rotulo" htmlFor={`fl-${i}`}>{r}</label>
+            <input id={`fl-${i}`} className="campo" value={linhas[i]} maxLength={200} onChange={(e) => setLinhas(linhas.map((x, j) => (j === i ? e.target.value : x)))} /></div>
+        ))}
+        <span className="legenda">As linhas entram na página de hoje. A máquina de escrever chega na Etapa 4.</span>
+      </section>
+      <section className="cartao" aria-labelledby="t-sd">
+        <h2 id="t-sd">4 · Seu dia</h2>
+        <StatusDoDia jogo={jogo} dia={hoje} />
+        {opcoes.filter((o) => o.pode).map((o) => (
+          <div key={o.dia} className="cartao-cab">
+            <span className="apoio">Coringa para {o.dia === hoje ? "hoje" : "ontem"} · {usados} de 2 usados em {nomeDoMes(o.dia)}</span>
+            <button type="button" className="botao" onClick={() => sync && usarCoringa(sync, o.dia)}>Usar coringa</button>
+          </div>
+        ))}
+      </section>
+      <button type="button" className="botao botao-principal" disabled={enviando} onClick={concluir}>Concluir fechamento</button>
+    </main>
+  );
+}
+
+// ---------- Fim de rodada ----------
+export function FimDeRodada({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  const navegar = useNavigate();
+  const res = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
+  const ritual = res ? jogo.rituais.find((r) => r.tipo === "rodada" && r.chave === res.domingo) : undefined;
+  const notas = (ritual?.notas ?? {}) as { funcionou?: string; travou?: string };
+  const [passo, setPasso] = useState(1);
+  const [funcionou, setFuncionou] = useState(notas.funcionou ?? "");
+  const [travou, setTravou] = useState(notas.travou ?? "");
+  const proximo = res ? somarDias(res.sabado, 1) : jogo.hoje;
+  const atual = top3(jogo.missoes, proximo)[0];
+  const [escolha, setEscolha] = useState<string>(atual?.id ?? "");
+  const [nova, setNova] = useState("");
+  const [area, setArea] = useState<Area | null>(null);
+  if (!res || !sync) {
+    return <main className="conteudo estreito"><Link to="/" className="botao"><IconArrowLeft size={20} stroke={1.8} aria-hidden="true" /> Hoje</Link>
+      <div className="cartao vazio">O fim de rodada abre dentro da temporada.</div></main>;
+  }
+  const ateHoje = res.dias.filter((d) => d.dia <= jogo.hoje).map((d) => d.dia);
+  const xp = xpDosDias(jogo.registros, ateHoje).total;
+  const vencida = res.status === "vencida";
+  const ouro = res.diasVencidos * OURO.diaVencido + (vencida ? OURO.rodadaVencida : 0);
+  const abertas = jogo.missoes.filter((m) => m.status === "aberta" || m.id === atual?.id);
+  const concluir = async () => {
+    if (escolha === "nova" ? nova.trim() && area : escolha) {
+      await definirPrincipal(sync, jogo.missoes, proximo, escolha === "nova" ? null : escolha, nova, area);
+    }
+    await concluirRitual(sync, "rodada", res.domingo, { funcionou: funcionou.trim(), travou: travou.trim() });
+    navegar("/");
+  };
+  return (
+    <main className="conteudo estreito" aria-label="Fim de rodada">
+      <Cabeca titulo={`Fim da rodada ${res.rodada}`} sub={`${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={4} />
+      {passo === 1 && (
+        <section className="cartao" aria-labelledby="t-r1">
+          <h2 id="t-r1">1 · Placar da semana</h2>
+          <div className="numeros">
+            <div><span className="numero-painel">{res.diasVencidos}<sup>/{res.meta}</sup></span><span className="legenda">dias vencidos</span></div>
+            <div><span className="numero-painel">{xp}</span><span className="legenda">XP na semana</span></div>
+            <div><span className="numero-painel" style={{ color: "var(--gold)" }}>{ouro}</span><span className="legenda">ouro na semana</span></div>
+          </div>
+          <span className="apoio">{vencida ? `Rodada vencida · +${OURO.rodadaVencida} ouro.` : res.faltam > 0 && diasEntre(jogo.hoje, res.sabado) >= 0
+            ? `Faltam ${res.faltam} ${res.faltam === 1 ? "dia" : "dias"} para vencer. Ainda dá até sábado.` : "Esta rodada não foi vencida. A próxima começa no domingo."}</span>
+        </section>
+      )}
+      {passo === 2 && (
+        <section className="cartao" aria-labelledby="t-r2">
+          <h2 id="t-r2">2 · Rotinas na semana</h2>
+          {jogo.rotinas.map((r) => {
+            const s = rotinaNaSemana(jogo.registros, r, res.domingo);
+            return (
+              <div key={r.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div className="status-linha"><span>{r.nome}</span><span className="lado">{s.feitos} de 7 · {s.percentual}%</span></div>
+                <div className="barra-xp" role="img" aria-label={`${r.nome}: ${s.percentual}%`}><div style={{ width: `${s.percentual}%` }} /></div>
+              </div>
+            );
+          })}
+          <span className="legenda">A porcentagem só informa: não decide o dia vencido.</span>
+        </section>
+      )}
+      {passo === 3 && (
+        <section className="cartao" aria-labelledby="t-r3">
+          <h2 id="t-r3">3 · Olhando a semana</h2>
+          <div><label className="rotulo" htmlFor="r-func">O que funcionou?</label>
+            <textarea id="r-func" className="campo campo-area" value={funcionou} maxLength={500} onChange={(e) => setFuncionou(e.target.value)} /></div>
+          <div><label className="rotulo" htmlFor="r-trav">O que travou?</label>
+            <textarea id="r-trav" className="campo campo-area" value={travou} maxLength={500} onChange={(e) => setTravou(e.target.value)} /></div>
+        </section>
+      )}
+      {passo === 4 && (
+        <section className="cartao" aria-labelledby="t-r4">
+          <h2 id="t-r4">4 · Missão principal de domingo</h2>
+          <span className="apoio">{dataCurta(proximo)}</span>
+          <div><label className="rotulo" htmlFor="r-missao">Missão</label>
+            <select id="r-missao" className="campo" value={escolha} onChange={(e) => setEscolha(e.target.value)}>
+              <option value="">Escolher depois</option>
+              {abertas.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}
+              <option value="nova">Nova missão</option>
+            </select></div>
+          {escolha === "nova" && <>
+            <div><label className="rotulo" htmlFor="r-nova">Título</label>
+              <input id="r-nova" className="campo" value={nova} maxLength={200} onChange={(e) => setNova(e.target.value)} /></div>
+            <div className="chips-quebra" role="radiogroup" aria-label="Área">
+              {AREAS.map((a) => <button key={a} type="button" role="radio" aria-checked={area === a} className={`pilula${area === a ? " ativa" : ""}`} onClick={() => setArea(a)}>{NOME_AREA[a]}</button>)}
+            </div>
+          </>}
+          <span className="legenda">A árvore da próxima rodada e o baú entram na Etapa 5.</span>
+        </section>
+      )}
+      <div className="botoes">
+        {passo > 1 && <button type="button" className="botao" onClick={() => setPasso(passo - 1)}>Voltar</button>}
+        {passo < 4
+          ? <button type="button" className="botao botao-principal crescer" onClick={() => setPasso(passo + 1)}>Próximo</button>
+          : <button type="button" className="botao botao-principal crescer" disabled={escolha === "nova" && !(nova.trim() && area)} onClick={concluir}>Concluir fim de rodada</button>}
+      </div>
+    </main>
+  );
+}

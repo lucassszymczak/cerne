@@ -10,3 +10,4 @@ export * from "./passe";
 export * from "./ouro";
 export * from "./bau";
 export * from "./rotinas";
+export * from "./foco";

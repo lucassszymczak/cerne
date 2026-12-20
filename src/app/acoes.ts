@@ -1,6 +1,7 @@
 // Ações que gravam: sempre pelo Sync (aparelho primeiro, depois o servidor).
 import type { Sync } from "../dados/sync";
-import type { Area, Dia, Missao, Projeto } from "../jogo";
+import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina } from "../jogo";
+import { idDe } from "./ids";
 
 export const novoId = () => crypto.randomUUID();
 const agoraIso = () => new Date().toISOString();
@@ -120,3 +121,88 @@ export const arquivarProjeto = (sync: Sync, projetoId: string) => sync.gravar("p
 
 export const LIMITE_ATIVOS = 3;
 export const vagasLivres = (projetos: Projeto[]) => Math.max(0, LIMITE_ATIVOS - projetos.filter((p) => p.status === "ativo").length);
+
+// ---------- Rotinas ----------
+
+export const idRegistro = (sync: Sync, rotinaId: string, dia: Dia) => idDe(sync.userId, "registro", rotinaId, dia);
+
+/** Marca a rotina no dia (completa ou mínima) ou desmarca (null). */
+export function marcarRotina(sync: Sync, rotina: Rotina, dia: Dia, versao: "completa" | "minima" | null) {
+  const id = idRegistro(sync, rotina.id, dia);
+  if (!versao) return sync.apagar("rotinas_registro", id);
+  const quantidade = rotina.unidade ? (versao === "completa" ? rotina.quantidade_completa : rotina.quantidade_minima) ?? null : null;
+  return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade });
+}
+
+/** Soma (ou tira) quantidade numa rotina com meta: "+1 página", "+5 páginas", minutos do foco. */
+export function somarQuantidade(sync: Sync, rotina: Rotina, dia: Dia, atual: RegistroRotina | undefined, delta: number) {
+  const q = Math.max(0, (atual?.quantidade ?? 0) + delta);
+  const id = idRegistro(sync, rotina.id, dia);
+  if (q === 0) return sync.apagar("rotinas_registro", id);
+  const versao = rotina.quantidade_completa != null && q >= rotina.quantidade_completa ? "completa" : "minima";
+  return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade: q });
+}
+
+// ---------- Foco ----------
+export interface NovoBloco {
+  duracao: 45 | 90;
+  area: Area;
+  missao_id?: string | null;
+  projeto_id?: string | null;
+  rotina_id?: string | null;
+}
+
+export async function iniciarBloco(sync: Sync, b: NovoBloco, agora = new Date()) {
+  const id = novoId();
+  await sync.gravar("blocos_foco", {
+    id, ...b, inicio: agora.toISOString(), termino_previsto: new Date(agora.getTime() + b.duracao * 60_000).toISOString(),
+    concluido: false, minutos_validos: null,
+  });
+  return id;
+}
+
+/** Continuar depois da pausa: o término passa a ser agora + o que faltava. */
+export const continuarBloco = (sync: Sync, id: string, restante: number, agora = new Date()) =>
+  sync.gravar("blocos_foco", { id, termino_previsto: new Date(agora.getTime() + restante).toISOString() });
+
+/** Fecha o bloco com os minutos válidos; na rotina em minutos, soma na rotina. */
+export async function fecharBloco(sync: Sync, id: string, minutos: number, concluido: boolean,
+  rotina?: { rotina: Rotina; dia: Dia; registro?: RegistroRotina }) {
+  await sync.gravar("blocos_foco", { id, minutos_validos: minutos, concluido });
+  if (rotina && rotina.rotina.unidade === "min" && minutos > 0) await somarQuantidade(sync, rotina.rotina, rotina.dia, rotina.registro, minutos);
+}
+
+// ---------- Rituais, check-in, coringa ----------
+export const idRitual = (sync: Sync, tipo: string, chave: string) => idDe(sync.userId, "ritual", tipo, chave);
+
+export const concluirRitual = (sync: Sync, tipo: "abertura" | "fechamento" | "rodada" | "temporada", chave: string, notas?: unknown) =>
+  sync.gravar("rituais", { id: idRitual(sync, tipo, chave), tipo, chave, concluido_em: agoraIso(), ...(notas !== undefined ? { notas } : {}) });
+
+export const gravarCheckin = (sync: Sync, dia: Dia, dados: { humor?: number | null; energia?: number | null }) =>
+  sync.gravar("checkins", { id: idDe(sync.userId, "checkin", dia), data: dia, ...dados });
+
+export const usarCoringa = (sync: Sync, dia: Dia) =>
+  sync.gravar("coringas", { id: idDe(sync.userId, "coringa", dia), data_coberta: dia, usado_em: agoraIso() });
+
+export const contarPalavras = (texto: string) => (texto.trim() ? texto.trim().split(/\s+/).length : 0);
+
+/** As linhas do fechamento entram na página do dia (no fim do texto). */
+export async function anexarNaPagina(sync: Sync, dia: Dia, linhas: string[]) {
+  const id = idDe(sync.userId, "pagina", dia);
+  const atual = await sync.obter("paginas", id);
+  const novo = linhas.map((l) => l.trim()).filter(Boolean).join("\n");
+  if (!novo) return;
+  const texto = [String(atual?.texto ?? "").trimEnd(), novo].filter(Boolean).join("\n\n");
+  await sync.gravar("paginas", { id, data: dia, texto, palavras: contarPalavras(texto) });
+}
+
+/** Missão principal de um dia (fim de rodada: a de domingo). */
+export async function definirPrincipal(sync: Sync, missoes: Missao[], dia: Dia, missaoId: string | null, tituloNovo?: string, area?: Area | null) {
+  let id = missaoId;
+  if (!id && tituloNovo?.trim()) {
+    id = novoId();
+    await sync.gravar("missoes", { id, titulo: tituloNovo.trim(), status: "aberta", area: area ?? null, data_planejada: dia, origem: "manual" });
+    missoes = [...missoes, { id, status: "aberta", data_planejada: dia, area: area ?? null }];
+  }
+  if (id) await moverNoTop3(sync, missoes, id, dia, 1);
+}

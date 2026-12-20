@@ -77,7 +77,7 @@ function CartaoAnotar() {
 }
 
 // ---------- Triagem ----------
-function Triagem({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
+export function Triagem({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
   const { sync } = useSessao();
   const [escolhido, setEscolhido] = useState<string | null>(null);
   const atual = itens.find((m) => m.id === escolhido) ?? itens[0];

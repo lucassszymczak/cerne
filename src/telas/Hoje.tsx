@@ -4,6 +4,8 @@ import { IconTrendingUp } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { concluirMissao } from "../app/acoes";
 import { Topo } from "../app/Casca";
+import { CartaoRotinas } from "./Rotinas";
+import { CartaoRitual } from "./Rituais";
 import { NOME } from "../app/padroes";
 import type { Jogo } from "../app/dados";
 import { IconeBrilho, Moeda } from "../ui/Icones";
@@ -23,7 +25,9 @@ export function Hoje({ jogo }: { jogo: Jogo }) {
         <div className="col c4"><SeuDia jogo={jogo} /></div>
         <div className="col c3"><Placar jogo={jogo} /></div>
         <div className="col c7 ordem-primeiro"><Consistencia jogo={jogo} /></div>
-        <div className="col c5"><Projetos jogo={jogo} /></div>
+        <div className="col c5 rotinas-col"><CartaoRotinas jogo={jogo} /></div>
+        <div className="col c7"><Projetos jogo={jogo} /></div>
+        <div className="col c5"><CartaoRitual jogo={jogo} /></div>
       </div>
       <span className="so-leitor">{r ? `Rodada ${r}` : "Pré-temporada"}</span>
     </main>
@@ -119,7 +123,7 @@ function Top3({ jogo }: { jogo: Jogo }) {
           )}
         </div>
       ) : (
-        <Link to="/missoes?ver=hoje" className="botao tracejado">Escolha o Top 3 de hoje</Link>
+        <Link to="/ritual/abertura" className="botao tracejado">Escolha o Top 3 de hoje</Link>
       )}
       {[m2, m3].map((m, i) =>
         m ? (

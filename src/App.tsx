@@ -8,9 +8,17 @@ import { Missoes } from "./telas/Missoes";
 import { DetalheMissao, DetalheProjeto } from "./telas/Detalhes";
 import { Largada } from "./telas/Largada";
 import { EmObra } from "./telas/EmObra";
+import { Foco } from "./telas/Foco";
+import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
+import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
+import { useEstadoSync } from "./app/sessao";
 
 function Telas() {
   const jogo = useJogo();
+  const { sync } = useSessao();
+  const estado = useEstadoSync(sync);
+  // só depois de ouvir o servidor uma vez: num aparelho novo, a lista pode estar a caminho
+  if (jogo && !jogo.configurado && estado?.ultimaSync) return <PrimeiroAcesso />;
   return (
     <Casca jogo={jogo}>
       {jogo && (
@@ -20,7 +28,11 @@ function Telas() {
           <Route path="/missoes/:id" element={<DetalheMissao jogo={jogo} />} />
           <Route path="/projetos/:id" element={<DetalheProjeto jogo={jogo} />} />
           <Route path="/largada" element={<Largada jogo={jogo} />} />
-          <Route path="/foco" element={<EmObra titulo="Foco" etapa="Etapa 3" />} />
+          <Route path="/foco" element={<Foco jogo={jogo} />} />
+          <Route path="/ritual/abertura" element={<Abertura jogo={jogo} />} />
+          <Route path="/ritual/fechamento" element={<Fechamento jogo={jogo} />} />
+          <Route path="/ritual/rodada" element={<FimDeRodada jogo={jogo} />} />
+          <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
           <Route path="/escrever" element={<EmObra titulo="Escrever" etapa="Etapa 4" />} />
           <Route path="/temporada" element={<EmObra titulo="Temporada" etapa="Etapa 5" />} />
           <Route path="/loja" element={<EmObra titulo="Loja" etapa="Etapa 5" />} />

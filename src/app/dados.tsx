@@ -6,7 +6,7 @@ import { TABELAS_LOCAIS, type TabelaLocal } from "../dados/local";
 import {
   diaLocal, marcosDoPasse, nivel, ouroDaTemporada, resultadosDaTemporada, rodadaDoDia, rodadasVencidas,
   statusDoDia, xpDoDia, xpDosDias, somarDias, diasEntre,
-  type Bau, type Marco, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
+  type Area, type Bau, type Marco, type Rotina, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
 } from "../jogo";
 import { MARCOS_PADRAO, T1_PADRAO } from "./padroes";
 
@@ -86,8 +86,24 @@ export function useJogo() {
       missoes: tabelas.missoes as unknown as (Missao & Linha & { titulo: string; notas?: string; origem?: string })[],
       projetos: tabelas.projetos as unknown as (Projeto & Linha & { nome: string; objetivo?: string; data_fim?: string; entrega_minima?: string; aprendizado?: string })[],
       fases: tabelas.fases as unknown as (Linha & { projeto_id: string; ordem: number; titulo: string; concluida_em?: string | null })[],
+      rotinas: (tabelas.rotinas as unknown as RotinaApp[]).filter((x) => x.ativa),
+      combos: tabelas.combos as unknown as (Linha & { nome: string; periodo: "manha" | "noite" })[],
+      blocos: tabelas.blocos_foco as unknown as BlocoApp[],
+      rituais: tabelas.rituais as unknown as (Linha & { tipo: string; chave: string; concluido_em?: string | null; notas?: unknown })[],
+      checkins: tabelas.checkins as unknown as (Linha & { data: string; humor?: number | null; energia?: number | null })[],
+      preferencias: (tabelas.preferencias[0] ?? {}) as Partial<Preferencias>,
+      configurado: tabelas.temporadas.length > 0,
     };
   }, [tabelas, hoje, agora]);
 }
 
 export type Jogo = NonNullable<ReturnType<typeof useJogo>>;
+
+export type RotinaApp = Rotina & Linha & { nome: string; versao_completa: string; versao_minima: string };
+export type BlocoApp = Linha & {
+  inicio: string; termino_previsto: string; duracao: 45 | 90; area: Area; concluido: boolean; minutos_validos?: number | null;
+  missao_id?: string | null; projeto_id?: string | null; rotina_id?: string | null;
+};
+export interface Preferencias {
+  som: boolean; tela_acesa_foco: boolean; som_fim_foco: boolean; duracao_foco: 45 | 90; meta_palavras: number; tema: string; reduzir_animacoes: boolean;
+}

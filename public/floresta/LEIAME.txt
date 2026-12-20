@@ -1,0 +1,24 @@
+Cerne · arte da floresta (18/12/2026) · ano completo da araucária
+
+Copie esta pasta para public/floresta/ no repositório cerne.
+
+<estacao>/cena-<luz>.webp   cenário, 756 x 1344, uma imagem por luz
+                            estações: verao, outono, inverno, primavera
+                            luzes: por (Brasa), amanhecer (Ametista), noite (Meia-noite),
+                            neblina (Petróleo), chuva (Grafite)
+                            Os 20 cenários têm o mesmo enquadramento (horizonte a 33,5%).
+
+araucaria/<fase>-cena.webp      planta com a base escura, para a cena da Floresta
+araucaria/<fase>-canteiro.webp  planta com o canteiro inteiro, para cartões e a escolha
+fases: semente, broto, muda, arvore
+
+araucaria/arvore-pinhas-cena.webp e -canteiro.webp
+                            variante da árvore adulta no outono e no inverno
+                            (rodadas 4 a 9); mesmo enquadramento da arvore,
+                            é só trocar o arquivo
+
+Estação por rodada: verão 1-3, outono 4-6, inverno 7-9, primavera 10-12.
+As outras 5 espécies foram adiadas e chegam depois, no mesmo formato.
+
+Imagens geradas pelo Lucas no Gemini e tratadas pelo estúdio Vértice.
+Regras de montagem e de luz: seção "Floresta (arte realista)" do CLAUDE.md.

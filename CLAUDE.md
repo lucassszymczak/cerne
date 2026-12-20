@@ -1,0 +1,654 @@
+# Cerne (ex-Planner) — regras do projeto (versão jogo, dez/2026)
+
+App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 12 semanas**: missões, rotinas, blocos de foco, escrita e projetos rendem XP e ouro, e a semana é uma rodada que se vence. **Cada rodada planta uma árvore**, e a temporada vira uma floresta. Celular primeiro, também no computador. Publicado no GitHub Pages em `https://lucassszymczak.github.io/cerne/`; conta e sincronização no Supabase.
+
+- **Este app substitui o Planner desenhado em nov/2026**, que não chegou a ser construído. Os documentos `Planner_*_2026-11` servem só de referência (login por código).
+- **Roteiro aprovado:** `docs/roteiro.md` (cópia de `PlannerJogo_Decisoes-e-roteiro_2026-12`).
+- **Revisões:**
+  - 17/12 (noite): entraram as escolhas feitas sobre um vídeo de referência (organização, efeitos, máquina de escrever).
+  - **18/12: o visual mudou para vidro escuro com 5 temas**, a partir de um segundo vídeo. Brasa é o tema padrão. Entrou a tela Aparência. A seção Identidade visual abaixo substitui a anterior (tema claro, Newsreader e Inter, cantos de 4 px).
+  - **18/12: o Lucas definiu pelo Duet** as recompensas da loja, as dos marcos 4 e 8 e o baú a cada rodada vencida, que passou da Janela 2 para o MVP.
+  - **18/12 (manhã): entrou o menu Agenda** (Mês, Folha do dia, Semana e Mural, com lembretes que avisam no celular), a partir de um terceiro vídeo. Vai na Janela 1. O Foco do MVP trocou o anel pelo timer de cozinha.
+  - **18/12 (tarde): o app passou a se chamar Cerne.** Mudanças:
+    - o cume virou uma **floresta realista**: cada rodada planta uma árvore escolhida pelo Lucas, que cresce a cada dia vencido;
+    - a Ficha virou a **Roda da vida** em forma de corte de tronco;
+    - cada tema passou a ser também a **luz da cena**;
+    - entrou a **estação**, e as árvores florescem e dão frutos na época delas (no fim da tarde, a estação passou a ser simulada dentro da temporada; veja abaixo).
+
+    Veja as seções Floresta (regras) e Floresta (arte realista). Repositório, endereço e projeto do Supabase passam a se chamar `cerne`.
+  - **18/12 (fim da tarde):**
+    - **a semana passou a ir de domingo a sábado**, e a T1 começa no domingo, 03/01;
+    - as estações passaram a ser **simuladas dentro de cada temporada**: verão, outono, inverno e primavera, com 3 rodadas cada.
+
+Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
+
+## Fases e janelas de obra
+
+- **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a data de 03/01 não muda.
+- **Temporada 1:** de domingo, 03/01, a sábado, 27/03/2027. Durante a temporada, só correção de erro e arte nova (arquivos).
+- **Janela 1 (semana leve 4, de 24 a 30/01):**
+  - **Agenda:** Mês, Folha do dia, Semana e Mural (veja a seção Agenda);
+  - **lembretes com notificação no celular** (push do próprio app);
+  - treinos do Apex viram XP;
+  - contas recorrentes;
+  - agenda .ics dos blocos de foco.
+- **Janela 2 (semana leve 8, de 21 a 27/02):**
+  - Duet (só leitura);
+  - widgets na Tela de Início (Hoje e bloco de foco);
+  - álbum de conquistas (as conquistas já são registradas desde o MVP);
+  - Biblioteca;
+  - PDF datilografado e "Levar ao mentor de escrita";
+  - **loja de sementes**: espécies novas por 150 ouro cada, à medida que a arte delas fica pronta.
+- **Arte das estações:** entregue em 18/12, antes da obra: as 4 estações nas 5 luzes e a araucária com pinhas. Já vale para todas as temporadas. As outras 5 espécies, adiadas, entram como arquivo quando ficarem prontas.
+- **Fim da T1 (27/03):** balanceador, brasão e retrospectiva.
+- **Ideias novas não viram código:** vão para `docs/proxima-temporada.md`. Ela já contém:
+  - personalizar os cartões do Hoje;
+  - metas que contam sozinhas;
+  - sono, respiração e mural de visão;
+  - tela que muda com a hora;
+  - linha do tempo do dia com o sol;
+  - desafios de 5 a 30 dias, com coringa (do segundo vídeo);
+  - foto de fundo e ajuste do desfoque em Aparência.
+
+  Notas fixadas, calendário da semana e agenda do dia com horários saíram desta lista: viraram a Agenda da Janela 1.
+- **Recusados pelo Lucas (não entram):** treinador com IA em cada área, "me conte seu dia" e horóscopo.
+
+## Stack e hospedagem
+
+- **Vite + React 18 + TypeScript**, a mesma do Apex Performance. `HashRouter`, para o GitHub Pages não dar 404 ao recarregar. Repositório próprio `cerne`, deploy pelo GitHub Actions, `base: '/cerne/'`.
+- **Supabase**, projeto próprio `cerne`, região `sa-east-1`, plano gratuito.
+  - Em 17/12 a conta tinha só o projeto `apexrun`; o `cerne` é o segundo e último projeto gratuito ativo.
+  - Auth por e-mail com código de 6 dígitos. No iPhone, o app instalado abre links no Safari, que guarda outra sessão; o código evita isso.
+  - Postgres com RLS em todas as tabelas.
+  - Edge Function `captura` (MVP). As demais entram nas janelas.
+  - O plano gratuito pausa o projeto após 7 dias sem uso. O uso diário evita a pausa; se pausar, retomar pelo painel.
+- **Chaves:** o app leva só a URL e a chave pública (anon). Toda proteção está no RLS. Nenhuma chave secreta no front, no repositório ou no chat.
+- **Offline primeiro:**
+  - IndexedDB (`idb`) como cache e fila de alterações, sincronizada ao reconectar;
+  - em conflito, vence o `atualizado_em` mais recente;
+  - o texto da máquina de escrever também é salvo primeiro no aparelho.
+- **PWA** (`vite-plugin-pwa`): instalável no iPhone e no computador, abre offline.
+- **Fontes servidas pelo app (licença OFL, gratuitas):**
+  - `@fontsource/outfit` (300, 400, 500 e 600);
+  - Doto 800, só para números grandes: `@fontsource/doto` se o pacote existir; senão, o arquivo do Google Fonts em `public/fonts`, só com algarismos, `:`, `%` e `/`;
+  - `@fontsource/courier-prime` (400 e 700), só na máquina de escrever.
+- **Ícones:** `@tabler/icons-react`, contorno, traço 1,8, de 20 a 21 px. Os ícones com brilho são desenhos próprios em SVG (veja Identidade visual).
+- **Datas:** `date-fns` com `pt-BR`, fuso America/Sao_Paulo, semana de domingo a sábado (`weekStartsOn: 0`; nunca a semana ISO).
+- **Som:** Web Audio API, gerado no aparelho. Nenhum arquivo de áudio e nenhuma biblioteca.
+- **Testes:** Vitest + Testing Library. RLS testado com dois usuários sintéticos.
+
+## Regras do jogo (preset Equilibrado, aprovado pelo Lucas em 17/12)
+
+Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras em `src/jogo/`, com um teste para cada uma. **Placar, XP, níveis e ouro são calculados a partir dos registros**: nunca são digitados nem guardados em duplicidade.
+
+- **Dia vencido:** a missão principal do dia está concluída **e** toda a rotina mínima do dia foi feita (versão completa ou mínima).
+  - **Rotina mínima:** de 1 a 3 rotinas marcadas como "contam para o dia".
+  - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
+- **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
+- **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves (4 e 8 da temporada)**, com 3.
+- **Temporada:** 12 rodadas. T1 de 03/01 a 27/03/2027, com as semanas leves 4 (24 a 30/01) e 8 (21 a 27/02).
+- **Pré-temporada:** antes de 03/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 03/01 o placar começa do zero; o histórico fica guardado.
+- **Passe:** marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas. Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
+  - marco da semana 4: **+100 ouro e uma conquista**;
+  - marco da semana 8: **+150 ouro e uma conquista**;
+  - marco da semana 12, o prêmio da temporada: **viagem em família**, para lazer ou para uma prova de corrida de rua, **em duas versões** (decisão de 18/12):
+    - com 9 rodadas vencidas ou mais, a versão completa: a viagem com a prova de corrida e mais dias;
+    - com menos, a versão mínima: um fim de semana perto de casa.
+    - A viagem acontece de qualquer jeito; o jogo decide o tamanho. O destino é escolhido até a semana 8, para dar tempo de reservar. Se for prova, uma em abril ou maio, e o treino da temporada vira preparação.
+- **Baú:** cada rodada vencida abre um baú com 1 de 3 prêmios: **+20 ouro**, **+40 ouro** ou **cupom de metade do preço de um item da loja**.
+  - O sorteio é fixo por semana (a semente é o usuário e a semana): recarregar ou abrir de novo mostra o mesmo prêmio.
+  - O cupom vale para um resgate até o fim da temporada; o preço cai pela metade, arredondado para cima. Cupom não vira ouro.
+  - O baú abre no fim de rodada, ou no domingo seguinte se o ritual não for feito.
+- **Conquista:** registro com nome e data, mostrado no aviso de conquista. O álbum que reúne todas chega na Janela 2.
+- **XP** (nunca cai):
+  - rotina feita: +1 (versão completa ou mínima);
+  - combo completo no dia: +50% sobre o XP das rotinas do combo, arredondado para cima;
+  - missão concluída: +3; missão principal concluída: +5, no lugar dos +3;
+  - foco: +1 a cada 10 minutos concluídos de um bloco (90 min = +9; 45 min = +4);
+  - escrita: +1 a cada 100 palavras da página do dia, na área escolhida ao salvar;
+  - fase de projeto concluída: +10; projeto concluído: +25;
+  - **teto de 40 XP por dia**: o excedente não conta, e o Hoje mostra "Teto do dia atingido".
+- **Áreas:** todo XP cai em uma das 8 áreas da roda e soma no total.
+- **Nível:** subir do nível n para o n+1 custa `100 + 20 × n` XP. Vale para o total e para cada área. Começa no nível 1.
+- **Ouro:** +10 por dia vencido, +30 por rodada vencida, +50 por projeto concluído, +100 no marco da semana 4, +150 no da semana 8 e o que sair do baú. Gasto na Loja. O saldo nunca fica negativo, e o resgate só pode ser desfeito em até 24 h (desfazer devolve também o cupom usado).
+- **Rotina mínima da T1** ("base saudável", definida em 18/12; editável em Ajustes): 3 rotinas que contam para o dia.
+  - Treino (Corpo): completa, o treino; mínima, 15 min de caminhada ou alongamento.
+  - Oração (Fé): completa, a oração; mínima, 5 minutos de oração ou silêncio.
+  - Leitura (Conhecimento): completa, 20 páginas; mínima, 2 páginas (unidade `paginas`).
+  - A porcentagem de compromissos feitos aparece só como informação (fim de rodada e Agenda › Semana), nunca como condição do dia vencido: pela porcentagem, anotar menos seria o jeito mais fácil de vencer.
+- **Combos da T1:** dão constância; o avanço numa área específica fica com projetos e missões.
+  - Manhã: Treino → Oração → Leitura (as 3 da rotina mínima).
+  - Noite: Conversa sem tela (Marido; completa 30 min, mínima 10 min) e Brincar com os filhos (Pai; completa 30 min, mínima 10 min). Não contam para o dia vencido.
+- **Loja inicial da T1** (editável pelo Lucas): Café especial 50 · 1 hora de videogame 80 · Livro novo 200 · Acessório de treino 300 · Tarde livre 400 · Jogo novo 500.
+- **Projetos:** no máximo **3 ativos**.
+  - Um projeto só nasce pelo **ritual de largada**: objetivo, data de fim, entrega mínima, primeira ação de até 2 minutos e área.
+  - Tem de 2 a 6 fases.
+  - Ideias sem largada ficam na **fila de ideias**, sem limite.
+  - Arquivar libera a vaga, sem XP.
+- **Sem punição:** nada se perde por falhar. Não há sequência de dias, vida, dívida nem mensagem de cobrança. Decisão de 17/12: **nenhum contador de dias seguidos**.
+- **Semana leve:** as rotinas aparecem com a versão mínima em destaque.
+- **Confete:** só em rodada vencida (junto com o baú), marco do passe liberado e projeto concluído. Nos demais casos, microanimação.
+
+## Floresta (regras, decididas em 18/12)
+
+- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 03/01; na pré-temporada não se planta.
+- **Fase da árvore** (calculada pelos dias vencidos da rodada; nunca guardada):
+
+  | Dias vencidos | Fase | Semana leve (meta 3) |
+  |---|---|---|
+  | 0 | semente | 0 |
+  | 1 a 2 | broto | 1 |
+  | 3 a 4 | muda | 2 |
+  | rodada vencida (5 ou mais) | árvore adulta | 3 |
+
+  - O coringa conta como dia vencido também aqui.
+  - Rodada que termina sem vencer fica na floresta como **muda**, para sempre. Nada morre, seca ou some.
+- **Espécies:** 6 livres desde o início: araucária, ipê-amarelo, jabuticabeira, oliveira, jequitibá-rosa e pau-brasil. Outras chegam pela loja de sementes (Janela 2, 150 ouro cada).
+  - **No lançamento, só a araucária tem arte** (decisão de 18/12). As outras 5 aparecem na escolha com "arte em produção" e não podem ser escolhidas; ficam disponíveis sozinhas quando a arte chegar, só como arquivo.
+- **Estações simuladas (decisão de 18/12):**
+  - cada temporada passa pelas 4 estações, com 3 rodadas cada: verão (rodadas 1 a 3), outono (4 a 6), inverno (7 a 9) e primavera (10 a 12);
+  - a estação muda no domingo das rodadas 4, 7 e 10; a abertura do dia avisa ("Chegou o outono") e a cena troca suavemente;
+  - toda temporada recomeça no verão;
+  - a estação muda o cenário e o aspecto de **todas** as árvores da floresta, conforme a tabela da seção Floresta (arte realista). Não tem relação com o calendário real.
+- **A floresta continua:** as árvores das temporadas anteriores ficam ao fundo, menores e com bruma. No MVP só existe a T1.
+- **Exemplo do fim da T1:** 9 rodadas vencidas e 3 perdidas dão 9 árvores e 3 mudas.
+
+## Roda da vida
+
+- **8 áreas fixas, escolhidas pelo Lucas:** Trabalho, Conhecimento, Finanças, Corpo, Marido, Pai, Fé, Lazer.
+  - Slugs: `trabalho`, `conhecimento`, `financas`, `corpo`, `marido`, `pai`, `fe`, `lazer`.
+  - A ordem é sempre esta.
+- **Área automática:**
+  - missão de um projeto herda a área do projeto;
+  - rotina tem área fixa;
+  - bloco de foco herda a área da missão, do projeto ou da rotina (foco livre pede a área com 1 toque);
+  - item capturado entra sem área e ganha uma na triagem;
+  - a página escrita pede a área ao salvar (8 opções, 1 toque).
+- **Roda da vida (antes Ficha):**
+  - desenhada como o corte de um tronco: 8 fatias, uma por área, na ordem fixa a partir do topo;
+  - cada fatia vai do centro até o XP da área na temporada; cada anel são 40 XP; o miolo é o cerne;
+  - sempre acompanhada da tabela Área · XP · Nível (alternativa acessível).
+
+## Dados (modelo proposto; o SQL só é aplicado depois do OK do Lucas)
+
+Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O tipo `area` é um enum com os 8 slugs.
+
+**Tabelas do MVP:**
+- `temporadas`: número, início, fim, semanas leves (`int[]`), início da pré-temporada.
+- `marcos`: temporada, semana (4, 8, 12), rodadas necessárias (3, 6, 9), recompensa (texto), recompensa mínima (texto, só no marco 12), liberado em.
+- `missoes`:
+  - título, notas, área (nula na entrada);
+  - status (`entrada`, `aberta`, `feita`, `arquivada`);
+  - data planejada;
+  - posição no Top 3 (`1`, `2`, `3` ou nula; única por usuário, data e posição);
+  - projeto, fase;
+  - origem (`manual`, `atalho`; depois `duet`, `recorrente`);
+  - feita, criada e atualizada em.
+  - A missão principal é a posição 1.
+- `rotinas`:
+  - nome, área;
+  - versão completa e versão mínima (texto);
+  - meta numérica opcional: quantidade completa, quantidade mínima e unidade (`paginas`, `min`, `km`, `vezes`);
+  - conta para o dia, combo, ordem no combo, ativa.
+- `combos`: nome, período (`manha`, `noite`).
+- `rotinas_registro`: rotina, data, versão (`completa`, `minima`), quantidade.
+- `projetos`: nome, área, objetivo, data de fim, entrega mínima, primeira ação, status (`ativo`, `fila`, `concluido`, `arquivado`), aprendizado, concluído em.
+- `fases`: projeto, ordem, título, concluída em.
+- `blocos_foco`: início, término previsto, duração (90 ou 45), missão, projeto, rotina, área, concluído, minutos válidos.
+- `paginas` (diário): data (única por usuário), texto, palavras, minutos escrevendo, área do XP, atualizada em.
+- `checkins`: data, humor (1 a 5), energia (1 a 5).
+- `coringas`: data coberta, usado em.
+- `loja_itens`: nome, preço, ativo.
+- `resgates`: item, preço pago, cupom usado (opcional), resgatado em.
+- `baus`: rodada (a data do domingo que a abre), prêmio (`ouro20`, `ouro40`, `cupom`), aberto em. Um por rodada vencida.
+- `cupons`: baú de origem, desconto (50%), válido até, usado em, resgate.
+- `conquistas`: chave (por exemplo `marco-4-t1`), nome, ganha em.
+- `rituais`: tipo (`abertura`, `fechamento`, `rodada`, `temporada`), data ou chave da semana, concluído em, notas.
+- `plantios`:
+  - colunas: temporada, rodada (a data do domingo que a abre; única por usuário), espécie (slug), variação (`smallint` de 0 a 999, que decide espelho e tamanho), escolhida em;
+  - a fase não é guardada: sai dos dias vencidos da rodada.
+- **Catálogo de espécies:** fica no código, não no banco (`src/floresta/especies.ts`): slug, nome, nome científico, escala, arquivos por fase, as variantes de cada estação e se a arte já existe.
+- `tokens_captura`: hash do token, criado em, revogado em.
+- `preferencias`:
+  - som, tela acesa no foco, duração padrão do foco;
+  - interruptores da máquina de escrever;
+  - meta de palavras;
+  - **tema** (`brasa`, `ametista`, `meianoite`, `grafite`, `petroleo`; padrão `brasa`) e **reduzir animações**.
+
+**Tabelas e campos da Janela 1 (Agenda e lembretes):**
+- `missoes` ganha `hora` (opcional), `lembrar_em` (data e hora do aviso) e `antecedencia_min` (padrão 10).
+- `notas` (bilhetes): título, texto, cor (`amarelo`, `kraft`, `azul`, `salvia`), área (opcional), data e hora (opcionais), `lembrar_em`, fixada, posição no mural, missão ligada (opcional), arquivada, criada e atualizada em.
+- `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, criada em. As chaves VAPID ficam só como segredo do Supabase.
+
+**Tabelas da Janela 2:**
+- `livros`: título, autor, páginas, status (`lendo`, `lido`, `quero`), página atual, terminado em, ano;
+- `metas_leitura`: ano, livros;
+- `especies_liberadas` (loja de sementes): espécie, preço pago, liberada em.
+
+**Outras regras:**
+- Configurações › Dados: "Baixar meus dados" (JSON, com as páginas do diário) e "Importar backup", desde o MVP.
+- Nunca registrar em log o conteúdo de missões, notas, projetos ou páginas.
+
+## Captura pelo Atalho do iPhone (MVP)
+
+- **Edge Function `captura`:** `POST` com `Authorization: Bearer <token pessoal>` e corpo `{ "titulo": "..." }`. Cria uma missão com status `entrada` e origem `atalho`. Responde `201` sem devolver dados.
+- **Token:** gerado em Ajustes e mostrado uma única vez; guardado só como hash; pode ser revogado. Limite de 60 chamadas por hora.
+- **Ajustes › Captura:** passo a passo de uma tela para montar o Atalho, com o endereço e o token para copiar.
+- **Anotar rápido** existe em todas as telas: o botão `+` e, no computador, `⌘K` (`Ctrl+K` no Windows) e a tecla N.
+
+## Máquina de escrever
+
+É o componente `MaquinaDeEscrever`, reutilizado em três lugares:
+- **Escrever:** a página do dia (diário) e o histórico de páginas por data;
+- **Fechamento do dia:** três linhas livres;
+- **Tela cheia:** só a folha.
+
+**Folha**
+- Papel `--papel` (#F6F1E6) com textura sutil feita em CSS, sem imagem; raio 14 e sombra suave.
+- Margem vermelha a 24 px (rgba(163,69,42,.45)), em todos os temas.
+- Texto em Courier Prime 19/30, cor `--tinta` (#1D1C1A).
+- A folha fica num painel de vidro escuro (rgba(8,6,12,.55), raio 28) com a barra "Página do dia", "Som ligado" e "Tela cheia".
+
+**Digitação**
+- Um `textarea` invisível cobre a folha e capta o teclado, inclusive o do iPhone. O texto aparece letra por letra em `<span>`.
+- Autocorreção e acentos do iPhone são aceitos pelo evento `input`.
+
+**Efeitos.** Todos vêm ligados, e cada um tem um interruptor em Ajustes › Escrever:
+- som de tecla: ruído curto filtrado, gerado pela Web Audio;
+- sino quando faltam cerca de 5 caracteres para o fim da linha visível (a largura muda entre celular e computador) e som de retorno no Enter;
+- letra com batida: 140 ms, de −3 px a 0, rotação aleatória de até 1°;
+- cursor em bloco piscando a cada 1 s;
+- papel com textura;
+- tela cheia (Esc sai).
+
+**Apagar:** normal (escolha do Lucas).
+
+**Medidas embaixo da folha**
+- Contador de palavras.
+- Meta do dia: 300 palavras, ajustável, numa barra de 30 segmentos que acendem em `--acc`.
+- Tempo escrevendo: conta só os intervalos de até 60 s entre teclas.
+- XP da página: +1 a cada 100 palavras.
+
+**Salvar**
+- Salva sozinho a cada 5 s e ao sair, primeiro no aparelho e depois no Supabase.
+- Uma página por dia.
+- Ao tocar em "Fechar a página", o app pede a área do XP (8 opções) e mostra o XP ganho, que entra no teto diário.
+
+**Depois de escrever**
+- **MVP:** a página fica datada no Diário.
+- **Janela 2:**
+  - "PDF datilografado": impressão em CSS, A4, mesma folha e mesma fonte, sem serviço externo;
+  - "Levar ao mentor de escrita": botão "Copiar texto" mais um link para claude.ai. Sem nenhuma API dentro do app.
+
+**Movimento reduzido:** com `prefers-reduced-motion` ou "Reduzir animações", a letra não dá batida e o cursor não pisca.
+
+**Som:** o app não consegue saber se o iPhone está no silencioso. O interruptor de som fica sempre à vista na barra da folha.
+
+## Identidade visual
+
+Projeto pessoal, direção **vidro escuro + jogo**, aprovada pelo Lucas em 18/12 a partir de um segundo vídeo de referência: fundo escuro com brilho de cor, cartões de vidro fosco, números em pontos de luz, medidor e controles grandes. É a mesma linha do Liquid Glass da Apple (iOS 26). Sem emoji nem ícones de terceiros. **Imagens realistas só na Floresta:** árvores e cenários gerados pelo Lucas para o app e tratados pelo estúdio. Nada da Cresol nem da Oracle Capital.
+
+A referência visual são as telas do canvas "Telas do Cerne · MVP", página "MVP · telas finais" (inclui Floresta, Floresta no fim da temporada e Árvore da rodada). A página "Temas e estados" mostra os 5 temas. No repositório, as telas estão exportadas em `design/`: a imagem de cada uma e o HTML com os valores exatos (`design/<grupo>/html/`).
+
+### Temas
+
+São 5 temas, todos escuros. **Brasa é o padrão.** O Lucas troca em Aparência; a troca vale na hora, fica no aparelho (`localStorage`, para não piscar ao abrir) e em `preferencias`, para chegar ao outro aparelho.
+
+O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáveis. Os componentes usam só variáveis, nunca o hex solto.
+
+**Cada tema é também a luz da cena da Floresta:** Brasa = pôr do sol (padrão), Ametista = amanhecer, Meia-noite = noite, Petróleo = neblina, Grafite = chuva. Em Aparência a escolha aparece como "Luz da cena".
+
+| Token | Brasa (padrão) | Ametista | Meia-noite | Grafite | Petróleo | Uso |
+|---|---|---|---|---|---|---|
+| `--bg0` | #120807 | #0E0820 | #060B19 | #0A0A0C | #03110F | Fundo base |
+| `--bg1` | #3B1610 | #2A1653 | #0F2148 | #24252B | #0A302B | Topo do degradê do fundo |
+| `--glowA` | rgba(163,69,42,.62) | rgba(139,92,246,.55) | rgba(37,99,235,.55) | rgba(161,161,170,.28) | rgba(13,148,136,.55) | Brilho 1 do fundo |
+| `--glowB` | rgba(234,140,70,.32) | rgba(236,72,153,.38) | rgba(34,211,238,.30) | rgba(245,158,11,.26) | rgba(74,222,128,.22) | Brilho 2 do fundo |
+| `--acc` | #F4A27E | #F5A3D3 | #7DD3FC | #FBC25E | #74EBCB | Ação, XP, vencido, item ativo |
+| `--acc2` | #F6CD82 | #A5B8FF | #B4BCFF | #E4E4E7 | #9CC9FF | Par do degradê de ação; quantidades |
+| `--dot` | #FFB98A | #F4D66E | #86F3FF | #FBC25E | #A8F5D8 | Números em pontos de luz |
+| `--ink` | #2A0F07 | #1B0F2A | #06152B | #1C1405 | #03211A | Texto sobre `--acc` |
+
+**Comuns a todos os temas:**
+- `--tx` #F7F4FB: texto principal;
+- `--tx2` rgba(247,244,251,.80): apoio;
+- `--tx3` rgba(247,244,251,.70): legendas, com 12 px no mínimo;
+- `--gold` #F3CD6B: **só** o ouro, sempre com a palavra "ouro" ou a moeda;
+- `--papel` #F6F1E6 e `--tinta` #1D1C1A: folha da máquina de escrever.
+
+**Fundo:** `linear-gradient(180deg, var(--bg1), var(--bg0) 46%)` com 4 brilhos em `radial-gradient` de `--glowA` e `--glowB` (alto à direita, esquerda a 30%, direita a 65%, embaixo à esquerda). O fundo fica parado enquanto a tela rola (camada `position: fixed`).
+
+### Vidro
+
+- **Cartão:** `linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.045))` sobre uma base escura rgba(10,6,14,.45), que garante o contraste do texto mesmo sobre o brilho mais forte; borda de 1 px rgba(255,255,255,.14), reflexo `inset 0 1px 0 rgba(255,255,255,.16)`, sombra `0 24px 40px -28px rgba(0,0,0,.7)`, `backdrop-filter: blur(22px) saturate(150%)`, raio 26, padding 18.
+- **Cartão interno** (item 1 do Top 3, Leitura): rgba(255,255,255,.06), raio 20. Em destaque: borda `--acc` e brilho `0 0 24px -10px var(--acc)`.
+- **Vidro escuro** (painel da máquina de escrever, confirmações): rgba(8,6,12,.55), raio 28.
+- **Barra inferior flutuante:** rgba(16,12,28,.55), `blur(26px) saturate(170%)`, raio 33, a 14 px das laterais e 18 px do fundo, mais a área segura.
+- **Sem suporte a `backdrop-filter`:** o cartão vira opaco (rgba(30,22,40,.92)), e o texto continua legível.
+- **Limite:** desfoque só nos cartões de primeiro nível e na barra. Nunca vidro com desfoque dentro de vidro com desfoque.
+
+### Tipografia
+
+- **Outfit 300, 400, 500 e 600:** toda a interface.
+  - Título de tela 32/38 (500; 36/42 no computador).
+  - Título de cartão 18/24 (500).
+  - Corpo 15/21; apoio 13/17; legenda 12/16.
+  - Números de painel (81%, 2/5) em 300, 38/44, com o complemento menor em `--tx2`.
+- **Doto 800 (pontos de luz):** só números grandes de jogo, de 32 px para cima: XP do medidor (64), cronômetro (62), páginas (44), nível e ouro (40). Cor `--dot` (o ouro em `--gold`), com `text-shadow: 0 0 14px` da mesma cor.
+- **Courier Prime 400:** só na folha da máquina de escrever. Ela é o "papel", não a interface.
+- Mínimo de 12 px.
+
+### Espaço e forma
+
+- Múltiplos de 4. Entre cartões, 14; padding do cartão, 18; dentro do cartão, de 10 a 14 entre linhas.
+- **Raios:** cartão 26, cartão interno 20, campo 16, botão 24 (altura 48, nunca menos de 44), pílula 999, quadrado da grade 6.
+- **Botão principal:** degradê `linear-gradient(135deg, var(--acc), var(--acc2))`, texto `--ink` em 600, brilho `0 10px 28px -10px var(--acc)`. **Só um por tela.**
+- **Botão secundário:** vidro rgba(255,255,255,.08) com borda rgba(255,255,255,.18) e texto `--tx`.
+- **Pílula:** rgba(255,255,255,.08), borda .13, 13 px. Ativa: borda e texto `--acc`.
+
+### Ícones
+
+- **Interface:** Tabler, contorno, traço 1,8, de 20 a 21 px.
+- **Ícones com brilho:** desenhos próprios em SVG, de 28 a 36 px, com degradê `--acc` → `--acc2` e reflexo branco no topo. Mudam de cor com o tema.
+  - Livro (Leitura), halter (Treino), chama (Oração), pai e filho (Brincar com os filhos), balão de conversa (Conversa sem tela).
+  - Sol (Seu dia), alvo (Top 3), bandeira (Projetos), lua (Fechamento).
+  - **Marca do Cerne:** anéis de um tronco cortado (5 anéis irregulares, uma rachadura no topo e o miolo cheio), no degradê do tema. Também no título da Roda da vida.
+  - Moeda dourada para o ouro, em todos os temas.
+- **Aba Temporada:** araucária desenhada em contorno (tronco, galhos em candelabro e copa reta), no lugar do cume.
+- Nada de ícone 3D ou ilustração de terceiros.
+
+### Telas e organização
+
+- **Hoje em cartões**, nesta ordem fixa no MVP:
+  1. topo: marca, `+` (Anotar rápido), calendário (abre a Agenda; só aparece a partir da Janela 1) e paleta (Aparência);
+  2. saudação: data, "Bom dia, Lucas" e "Rodada 3 de 12 · dia 18 de 84 da temporada";
+  3. consistência: grade 12 × 7 (linhas de domingo a sábado) e 3 números (dias vencidos em %, dias da rodada, rodadas vencidas);
+  4. Top 3 de hoje;
+  5. Seu dia: medidor de XP, status e "Deslize para concluir a missão";
+  6. rotinas;
+  7. placar: nível, ouro, barra de XP e a rodada em 7 círculos;
+  8. projetos;
+  9. ritual da vez (abertura, fechamento ou fim de rodada).
+
+  No computador: menu lateral e grade de cartões, com Top 3, Seu dia e Placar em cima; Consistência, Rotinas, Projetos e ritual embaixo.
+- **Saudação:** "Bom dia" (das 5h às 12h), "Boa tarde" (das 12h às 18h) ou "Boa noite", seguida de ", Lucas".
+- **Navegação no celular:** barra flutuante de vidro com Hoje, Missões, Foco, Escrever e Temporada. O item ativo ganha pílula clara e cor `--acc`. A Loja é uma aba de Temporada (seletor de vidro; a aba ativa em degradê) e também abre pelo ouro do Hoje. A Temporada abre com a Floresta no topo; "Ver a floresta" leva à tela cheia.
+- **Navegação no computador (1024 px ou mais):** menu lateral de vidro com:
+  - a marca e o botão "Anotar rápido ⌘K";
+  - Hoje, Agenda (a partir da Janela 1), Missões, Foco, Escrever, Temporada e Loja;
+  - "Áreas da vida" com as 8 áreas e o nível de cada uma;
+  - Aparência e Ajustes no rodapé.
+- **Aparência** (abre pela paleta do Hoje, pelo sol da Floresta e pelo menu):
+  - "Luz da cena": 5 cartões com a miniatura do cenário, "Tema · luz" (por exemplo "Brasa · pôr do sol") e descrição; o escolhido tem borda `--acc` e check;
+  - "Estação": Verão (rodadas 1–3), Outono (4–6), Inverno (7–9) e Primavera (10–12), com a atual marcada; só informa, porque muda sozinha;
+  - interruptor "Reduzir animações".
+
+### Componentes
+
+- **Grade de consistência:** 12 colunas (semanas) × 7 linhas (dias, de domingo a sábado), quadrados de raio 6.
+  - Vencido: `--acc` cheio, com brilho.
+  - Não vencido: rgba(255,255,255,.11).
+  - Hoje: tracejado `--acc`.
+  - Futuro: rgba(255,255,255,.045); semanas leves 4 e 8 com borda tracejada fraca.
+  - Legenda escrita embaixo.
+- **Top 3 de hoje:**
+  - o item 1 fica num cartão interno com borda `--acc`, número em círculo `--acc`, pílulas "Missão principal", área e "+5 XP", botão principal "Começar foco · 90 min" e secundário "45 min";
+  - os itens 2 e 3 têm círculo de marcar (alvo de 44), título, área e "+3".
+- **Medidor do dia (Seu dia):**
+  - meia-lua de 41 tracinhos, um por XP, do 0 ao teto de 40, com tracinhos maiores a cada 10;
+  - acesos em `--acc`, com brilho, até o XP do dia;
+  - rótulos "ok", "bom" e "ótimo", e "0" e "teto 40" nas pontas;
+  - no centro, o XP em Doto e "XP hoje".
+- **Deslizar para concluir:**
+  - trilho de 58 px de altura com puxador branco e seta;
+  - ao concluir, o trilho se enche no degradê e o texto vira "Missão feita. Boa!";
+  - funciona por arraste, toque e teclado: é um `button` com `aria-pressed`, e tocar de novo desfaz.
+- **Status do dia:** "Missão principal" e "Rotina mínima (N de 3)", com círculos que viram check; abaixo, o que falta, por escrito. Ao vencer, aparece o aviso dourado "Dia vencido · +10 ouro", com a moeda.
+- **Rotina com quantidade (Leitura):**
+  - ícone, nome e pílula "4 de 7 na semana";
+  - número em Doto `--acc2`, "de 20 páginas" e uma barra de 20 segmentos que acendem em `--acc2`;
+  - a regra escrita ("Mínima: 2 páginas · completa: 20 páginas");
+  - pílulas "+1 página", "+5 páginas" e "Desfazer".
+- **Linha de rotina:** ícone com brilho, nome, "área · versão · N de 7" e, à direita, check `--acc` (feita), play com o tempo (rotina em minutos) ou círculo vazio.
+- **Placar:**
+  - nível em Doto `--dot`; ouro em Doto `--gold`, com a moeda;
+  - barra de XP de 10 px em degradê, com brilho, e "Faltam 62 XP para o nível 5";
+  - rodada em 7 círculos de 34 px (dom a sáb): vencido cheio `--acc` com check; não vencido rgba(255,255,255,.11); coringa com borda `--acc` e a letra C; hoje tracejado; futuro em vidro;
+  - sempre com o texto "2 de 5 · faltam 3".
+- **Anel de projeto:** 44 px, traço 5, `--acc` com brilho sobre rgba(255,255,255,.12), com "fase 2 de 4" ao lado.
+- **Floresta no topo da Temporada:**
+  - a cena ocupa os primeiros 600 px, atrás do título e das abas, e some em degradê embaixo;
+  - por cima, o cartão de vidro "Esta rodada": espécie e fase ("Araucária · broto"), "2 de 5 dias vencidos · faltam 3 para virar árvore", 5 segmentos, "2 árvores adultas" e o link "Ver a floresta";
+  - a árvore da rodada tem a etiqueta de vidro "Esta rodada".
+- **Floresta em tela cheia:**
+  - voltar para Temporada, título "Floresta" e "Temporada 1 · verão · pôr do sol";
+  - botão de sol (abre Aparência) e uma fileira com as 5 luzes para trocar na hora; a escolhida tem borda `--acc`;
+  - embaixo, o mesmo cartão "Esta rodada", com "N árvores adultas · N crescendo · N rodadas pela frente";
+  - no fim da temporada (primavera), o cartão vira o resumo: "9 árvores e 3 mudas", o prêmio liberado e "a Temporada 2 recomeça no verão, com esta floresta ao fundo".
+- **Árvore da rodada** (fim de rodada, passo 5):
+  - prévia grande da espécie escolhida (imagem com canteiro), nome, nome científico, como ela fica na estação da rodada ("No outono: …") e o que muda no ano;
+  - as 4 fases em miniatura, com a regra escrita (a da semana leve, quando for o caso);
+  - grade 2 × 3 das espécies livres, com a escolhida em borda `--acc`;
+  - linha bloqueada da loja de sementes;
+  - botão principal "Plantar araucária no domingo" e, embaixo, a regra de quando não se escolhe;
+  - sem a arte de uma espécie, mostra a silhueta tracejada da araucária e "arte em produção", sem poder ser escolhida (no lançamento, só a araucária tem arte).
+- **Passe:** 12 blocos (vencidas `--acc`, atual tracejada, marcos 4, 8 e 12 com borda dourada) e a lista dos marcos com a recompensa e o que falta.
+- **Rodadas:** lista com o número em círculo, dias vencidos, resultado e ouro em `--gold`.
+- **Roda da vida:**
+  - aro de casca rgba(255,255,255,.20) com 5 px de traço;
+  - fatias `--acc` a 38% com contorno `--acc`;
+  - anéis tracejados a cada 40 XP, raios finos entre as áreas e o miolo em `--acc2`;
+  - os nomes das áreas em volta, mais a tabela Área · XP · Nível.
+- **Timer de cozinha (Foco):** escolha do Lucas em 18/12, no lugar do anel.
+  - Mostrador de papel com escala de 0 a 90 minutos (números a cada 15, tracinhos a cada 5), aro claro e um setor em `--acc` que mostra o tempo restante.
+  - No centro, o botão no degradê `--acc` → `--acc2`, com a alça branca. Girar o botão escolhe o tempo, mas ele **encaixa só em 45 ou 90**, porque a regra do bloco não muda; as pílulas "45 min" e "90 min" fazem o mesmo com 1 toque.
+  - Enquanto corre, o botão volta girando até o zero. Embaixo: tempo em Doto 56, "termina às 10:25", cartões "Até agora" e "Ao concluir", "Pausar" (principal) e "Encerrar", e "Sessões da semana".
+  - O mesmo mostrador aparece pequeno (84 px) na Agenda do computador enquanto um bloco corre.
+  - Durante o foco, a navegação some.
+- **Fechamento do dia:**
+  - barra de 4 passos;
+  - humor: 5 carinhas desenhadas em SVG, em círculos de vidro, com as palavras Difícil, Baixo, Ok, Bem e Ótimo; a escolhida ganha borda e brilho `--acc`;
+  - energia: 5 segmentos de toque que acendem no degradê, com a palavra (Muito baixa, Baixa, Média, Boa, Alta);
+  - três linhas na máquina de escrever;
+  - resumo com o aviso de dia vencido ou o coringa.
+- **Fim de rodada (de sexta, 12h, a sábado):**
+  1. placar e ouro da semana;
+  2. % de cada rotina na semana, em barras de degradê;
+  3. "O que funcionou?" e "O que travou?";
+  4. missão principal de domingo;
+  5. árvore da próxima rodada (tela Árvore da rodada);
+  6. com a rodada vencida, o baú: a tampa abre, o prêmio sobe e o confete cai. Se sair cupom, o app pergunta se quer guardar ou usar já.
+- **Loja:** saldo em Doto dourado; prêmio da temporada num cartão de borda dourada com barra; recompensas com "Resgatar" ou "faltam N ouro"; cupons guardados no topo, com "Usar cupom" (o item mostra o preço cortado e a metade); confirmação em vidro escuro; histórico.
+- **Interruptor:** 52 × 32; ligado em degradê, com puxador branco.
+- **Aviso de conquista:** cartão de vidro escuro com borda `--acc` que desliza do topo em 400 ms e some em 3 s. Aparece nos mesmos 3 casos do confete.
+- **Confete:** partículas `--acc`, `--acc2`, `--gold` e branco, por 1,2 s, sem som.
+
+### Floresta (arte realista)
+
+**Origem da arte.**
+- O Lucas gera as imagens no Gemini grátis, com o kit de prompts do estúdio (`Cerne_Kit-prompts-arte_2026-12`); as imagens são dele.
+- O estúdio recorta, limpa a borda, funde o canteiro ao chão e comprime.
+- O Claude Code **só copia** os arquivos prontos para `public/floresta/`; não gera nem trata imagem.
+
+**Arquivos** (WebP, qualidade 84, lado maior de 768 px; cenários em 756 × 1344):
+- `public/floresta/<estacao>/cena-<luz>.webp`: 5 cenários por estação; luz = `por`, `amanhecer`, `noite`, `neblina` ou `chuva`.
+- `public/floresta/<especie>/<fase>-cena.webp`: a planta só com a base escura, para a cena.
+- `public/floresta/<especie>/<fase>-canteiro.webp`: com o canteiro inteiro, para cartões e a escolha da árvore.
+- `public/floresta/<especie>/arvore-<variante>-cena.webp` e `-canteiro.webp`: variantes de estação da árvore adulta.
+- Fases: `semente`, `broto`, `muda`, `arvore`.
+- Prontos em 18/12, no arquivo `Cerne_Arte-floresta_2026-12.zip` entregue pelo estúdio: as 4 estações nas 5 luzes (20 cenários, todos com o mesmo enquadramento) e a araucária nas 4 fases, mais `arvore-pinhas` (outono e inverno).
+
+**Árvore adulta em cada estação.** Muda, broto e semente não mudam com a estação.
+
+| Espécie | Verão (rodadas 1–3) | Outono (4–6) | Inverno (7–9) | Primavera (10–12) |
+|---|---|---|---|---|
+| Araucária | base | com pinhas | com pinhas | base |
+| Ipê-amarelo | base (verde) | base | florido, sem folhas | base |
+| Jabuticabeira | com frutos (safra menor) | base | flores brancas no tronco | com frutos |
+| Oliveira | com azeitonas | base | base | base |
+| Jequitibá-rosa | base | base | base | base |
+| Pau-brasil | base | base | base | florido |
+
+Arte que ainda não existe aparece como silhueta tracejada com "arte em produção" na escolha. Na cena, usa a fase sem a variante. Se faltar o cenário de uma estação, a floresta continua na estação anterior. O app nunca quebra por falta de imagem.
+
+**Montagem da cena** (componente `Floresta`; parâmetros iguais às telas do canvas):
+- **Cenário:** cobre a área com `object-fit: cover`, alinhado ao topo. O horizonte fica a 33,5% da altura da imagem.
+- **Posição e tamanho:** cada árvore fica num lugar fixo de uma grade de 12 posições por temporada, em 3 fileiras (fundo, meio, frente).
+  - Altura = 1,15 × (base − horizonte) × fator da fase × escala da espécie.
+  - Fator da fase: árvore 1, muda 0,45, broto 0,21, semente 0,12.
+  - Escala da espécie: araucária 1, ipê 0,9, jabuticabeira 0,7, oliveira 0,75, jequitibá 1,3, pau-brasil 0,85.
+  - As árvores são desenhadas de trás para a frente (pela base).
+- **Variação:** a coluna `variacao` decide se a árvore é espelhada e um ajuste de tamanho de ±8%, para a mesma espécie não parecer cópia.
+- **Luz sobre a árvore**, em quatro camadas com a máscara da própria imagem:
+  - `filter` na imagem;
+  - uma camada `soft-light` com a cor da luz;
+  - uma camada `screen` com o brilho da borda do lado do sol;
+  - uma camada de bruma com a cor do céu, que aumenta com a distância.
+- **Sombras:** sombra de contato sempre; sombra comprida para o lado oposto ao sol (pôr do sol, amanhecer e noite). Neblina e chuva só têm a de contato.
+- **Extras:** à noite, o chão escurece (camada `multiply`); na chuva, riscos finos de gotas por cima; no topo, uma sombra suave para o título ser lido.
+
+| Luz (tema) | Filtro da árvore | Cor da luz (`soft-light`) | Bruma | Sombra comprida |
+|---|---|---|---|---|
+| Pôr do sol (Brasa) | brightness .86, saturate .84, sepia .2, contrast 1.05 | de rgba(25,8,20,.7) à esquerda a rgba(255,160,90,.75) à direita | rgb(214,160,112) | para a esquerda, forte |
+| Amanhecer (Ametista) | brightness .92, saturate .78 | de rgba(255,180,205,.55) no alto a rgba(90,60,120,.55) embaixo | rgb(214,182,200) | curta e fraca |
+| Noite (Meia-noite) | brightness .5, saturate .5, contrast 1.05 | de rgba(10,20,50,.85) a rgba(150,180,255,.55) à direita | rgb(60,78,112) | para a esquerda, fraca |
+| Neblina (Petróleo) | brightness .98, saturate .62, contrast .84 | de rgba(220,225,230,.5) a rgba(150,155,160,.4) | rgb(212,215,219), forte | não |
+| Chuva (Grafite) | brightness .74, saturate .56, contrast .95 | de rgba(150,160,175,.55) a rgba(60,65,75,.5) | rgb(150,156,165) | não |
+
+Os valores exatos estão em `design/mvp/html/`: `07-floresta`, `08-floresta-fim-da-temporada` e `06-temporada`.
+
+**Desempenho:**
+- carrega só o cenário da luz em uso e as imagens das espécies plantadas; as outras luzes, só quando forem escolhidas;
+- um cenário pesa cerca de 175 KB; uma árvore, de 90 a 250 KB;
+- no máximo 12 árvores da temporada atual com luz completa; as de temporadas anteriores, sem a camada de brilho;
+- `decoding="async"` e `loading="lazy"` fora da primeira tela.
+
+### Agenda (Janela 1)
+
+A Agenda abre pelo botão de calendário no topo do Hoje (no computador, pelo menu). É uma tela à parte, sem a barra de baixo, com "Fechar", "+" (novo bilhete) e as abas Mês, Semana e Mural. Mostra o que já existe no app (missões com data e hora, blocos de foco, rituais) e os bilhetes.
+
+**Objetos de papel sobre o vidro.** Calendário, caderno e cortiça são objetos físicos, como a folha da máquina de escrever:
+- papel `--papel`; no papel, as cores são de caneta e não mudam com o tema: preto `--tinta`, vermelho #A3452A e azul #2B4C7E;
+- o tema aparece no céu ilustrado do calendário e nos alfinetes;
+- o texto dos bilhetes e das linhas sai datilografado (Courier Prime); números e rótulos em Outfit;
+- cores dos bilhetes, sóbrias e sem rosa: amarelo #F2D675, kraft #D9BD90, azul #BCCBDA e sálvia #C6D3B2.
+
+**Mês: calendário de parede de destacar**
+- Espiral no topo e ilustração própria: céu no degradê do tema, sol `--acc` e morros com araucárias em silhueta. Nada copiado do vídeo de referência.
+- Grade de domingo a sábado. Dia vencido: visto em caneta vermelha ao lado do número. Hoje: círculo de caneta vermelha. Semana leve: faixa levemente avermelhada.
+- Bilhetes nos dias. No celular, só a pontinha colorida (o texto aparece na folha do dia); no computador, o bilhete inteiro com o título.
+- Canto da folha dobrado com "puxe para arrancar": arrancar leva ao mês seguinte.
+- Abaixo, no celular, a folha do dia selecionado; no computador, uma coluna com a folha do dia, o timer de cozinha pequeno e os próximos lembretes.
+
+**Folha do dia (bloco de destacar)**
+- Número do dia grande (Outfit 600, 96 px), dia da semana, "rodada 3 · dia 18 de 84" e as folhas de baixo aparecendo.
+- Linhas com caixa de marcar, hora, título datilografado e o que é (missão principal, lembrete às 13:50, área). Sino vermelho nos itens com lembrete.
+- Bilhete fixado ao lado.
+
+**Novo bilhete** (pelo `+`): prévia do bilhete, 4 cores, dia, hora e os interruptores "Avisar no celular" (10 minutos antes, ajustável), "Fixar no mural" e "É uma tarefa" (vira missão, com caixa de marcar e XP). Botão principal "Colar o bilhete".
+
+**Semana: caderno de espiral**
+- Espiral à esquerda; um bloco por dia com o nome, o número (hoje circulado) e "vencido" em vermelho nos dias vencidos.
+- Linhas com caixa de marcar, hora e título; feitos ficam riscados em vermelho. O `+` abre uma linha nova no dia.
+- No fim, o anel da rodada ("Rodada 3: 2 de 5 dias vencidos") e "4 de 13 compromissos feitos nesta semana".
+
+**Mural: cortiça com bilhetes**
+- Moldura de madeira e cortiça feitas em CSS, sem imagem. Bilhetes em 2 colunas no celular, levemente tortos, com alfinete.
+- Filtros: Fixados, Todos, Concluídos, área e ordem ("Próximos").
+- **Regra:** bilhete é o que você quer ver na parede; o que precisa ser feito vira missão ("Virar missão"). Bilhete com caixa de marcar já é missão e conta XP.
+
+**Lembretes**
+- Missões e bilhetes podem ter `lembrar_em`. O aviso chega como notificação do Cerne (Web Push), com o app instalado na Tela de Início (iOS 16.4 ou mais novo).
+- Uma função agendada do Supabase roda a cada minuto, acha os lembretes vencidos e envia o aviso. Sem internet no aparelho, o aviso chega quando ele reconectar.
+- Na primeira vez, o app explica em uma linha e só então pede a permissão de notificação.
+
+### Efeitos e transições
+
+| Efeito | Como | Duração |
+|---|---|---|
+| Segmentos que acendem | Leitura, meta de palavras e energia acendem um a um | 30 ms cada |
+| Check ao concluir | círculo vira check (escala 0,3 → 1) | 300 ms |
+| Medidor do dia | tracinhos acendem em sequência até o XP | 12 ms cada |
+| Deslizar para concluir | o puxador corre e o trilho se enche | 500 ms, `cubic-bezier(.2,.8,.2,1)` |
+| Aviso de conquista | desliza do topo e some | 400 ms / 3 s |
+| Anéis de progresso | `stroke-dashoffset` animado ao abrir a tela | 900 ms |
+| Cartão que reage ao toque | sobe 2 px e a borda clareia | 150 ms |
+| Grade de consistência | quadrados vencidos acendem em sequência ao abrir | 40 ms cada |
+| Árvore que cresce | no dia vencido, a árvore da rodada troca de fase com fade e escala de 0,96 a 1 | 600 ms |
+| Troca de tema e luz | fundo, cores, cenário e luz das árvores passam suavemente | 700 ms |
+| Chuva | as gotas descem devagar (só na luz de chuva) | contínuo |
+| Transição entre telas | deslize horizontal de 24 px com fade (View Transitions onde houver; fade no resto) | 220 ms |
+| Número que sobe | XP e ouro contam até o novo valor | 400 ms |
+| Baú | a tampa abre, o prêmio sobe e o confete cai | 900 ms |
+| Timer de cozinha | o botão volta girando até o zero; ao encaixar em 45 ou 90, um clique de som | contínuo / 150 ms |
+| Arrancar a folha (Janela 1) | a folha do mês se solta pelo canto, gira e cai, mostrando o mês seguinte | 600 ms |
+| Colar o bilhete (Janela 1) | o bilhete desce, gira 2° e o alfinete crava | 300 ms |
+
+O brilho é fixo: nada pisca nem pulsa sozinho. Com `prefers-reduced-motion` ou "Reduzir animações" ligado, tudo aparece no estado final, sem animação e sem confete.
+
+### Nome e ícone
+
+- **"Cerne"** em Outfit 600, escolhido pelo Lucas em 18/12: o miolo do tronco e "o essencial", que liga a floresta à Roda da vida.
+- **Ícone:** os anéis do tronco (a marca), no degradê do Brasa, sobre #120807. Título do app instalado: "Cerne".
+- **`theme-color`:** o `--bg0` do tema em uso (#120807 no Brasa).
+
+## Área segura do iPhone
+
+- Use `viewport-fit=cover` e as variáveis `--safe-*`; nunca `env()` direto no componente.
+- **Topo:** `padding-top: calc(var(--safe-top) + 12px)`.
+- **Barra inferior flutuante:** 66 px de altura, a `calc(var(--safe-bottom) + 18px)` do fundo. O conteúdo termina 120 px acima do fundo, para não ficar sob a barra.
+
+## Acessibilidade
+
+- Contraste de 4,5:1 ou mais em todo texto, **nos 5 temas**. Teste `--tx2`, `--tx3` e `--acc` sobre o cartão no ponto mais forte do brilho. Na conta do estúdio (18/12), o pior caso ficou em 4,9:1 (legenda no Petróleo; `--acc` no Brasa e no Ametista). Bordas de controle com 3:1.
+- Alvos de toque de 44 × 44 px. Botões e links de verdade, `<label>` em todo campo e `aria-label` em botão só de ícone.
+- Nunca só a cor: placar, passe, consistência e status sempre com palavras.
+- Anel de foco: 2 px `--acc`, afastado 2 px.
+- O cronômetro anuncia o tempo a cada minuto (`aria-live="polite"`).
+- O `textarea` da máquina de escrever tem `<label>` ("Escrever a página de hoje"), e o texto fica legível pelo leitor de tela.
+- Números em Doto são texto de verdade; quando o contexto não disser o que são, levam `aria-label` ("18 XP hoje").
+- `prefers-reduced-motion` e o interruptor "Reduzir animações": veja a tabela de efeitos.
+
+## Voz e texto
+
+- "Você", frases curtas, sem cobrança. A única exclamação permitida é a do deslizar ("Missão feita. Boa!").
+- **Formatos:** "qua, 20 jan"; 09:00; 1.250; 62%.
+- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete.
+- Na primeira vez que um termo aparece, o app explica em uma linha. Exemplo: "Rodada: a semana. Você vence com 5 dias vencidos."
+
+## Integrações das janelas (não implementar no MVP)
+
+**Janela 1**
+- **Agenda e lembretes:** veja a seção Agenda.
+- **`apex-xp`:** função agendada que lê, só para leitura, os treinos do projeto `apexrun`, com a chave guardada como segredo do Supabase. Cada treino vira um registro na área Corpo (+3 XP).
+- **Contas recorrentes:** missões mensais na área Finanças, nos dias definidos pelo Lucas.
+- **Push no iPhone:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). É o que entrega os lembretes da Agenda.
+- **Agenda .ics:** feed dos blocos de foco, por link com token.
+
+**Janela 2**
+- **Biblioteca:**
+  - lista com "Lendo agora", "Lidos" e "Quero ler";
+  - meta de livros do ano;
+  - a rotina Leitura (unidade `paginas`) avança a página atual do livro em leitura;
+  - terminar um livro move para "Lidos" e dispara o aviso de conquista;
+  - sem estante desenhada.
+- **PDF datilografado e "Levar ao mentor de escrita":** veja a máquina de escrever.
+- Leitura pelo Duet: papel do Postgres somente leitura e uma visão `resumo_hoje`, sem escrita.
+- Endpoint JSON do resumo do dia para os widgets do Claude (Hoje e bloco de foco).
+- Álbum de conquistas (as conquistas já são registradas desde o MVP).
+
+**Fim da T1:** balanceador (revisão dos pesos com os dados) e brasão.
+
+## O que não fazer
+
+- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta, com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
+- Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
+- Não contar dias seguidos, não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
+- Não mudar as regras do jogo sem o OK do Lucas.
+- Não criar tabelas nem migrações sem o SQL aprovado pelo Lucas.
+- Não implementar funções fora das janelas de obra. Ideias vão para `docs/proxima-temporada.md`.
+- Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. Na Janela 1, só leitura, com o OK do Lucas.
+- Não colocar chave secreta no front, no repositório ou no chat, e não guardar o token de captura em texto puro.
+- Não usar serviço pago nem API de IA dentro do app. O "Levar ao mentor" é copiar e abrir um link.
+- Não registrar em log o conteúdo do Lucas, principalmente as páginas escritas.
+- Não fazer commit ou push sem o Lucas pedir. Trabalhe em branch.

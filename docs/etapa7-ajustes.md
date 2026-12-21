@@ -213,7 +213,7 @@ A mesma regra serve às travas abaixo e à tela Corrigir ontem (parte 7b).
 
 | Grupo | Linha | Resumo à direita (exemplo) | Abre |
 |---|---|---|---|
-| Jogo | Temporada | T1 · 03/01 a 27/03 · leves 4 e 8 | `/ajustes/temporada` |
+| Jogo | Temporada e prêmios | T1 · 03/01 a 27/03 · viagem em família | `/ajustes/temporada` |
 | | Rotinas e combos | 3 contam para o dia · 2 combos | `/ajustes/rotinas` |
 | | Corrigir ontem | sáb, 19 dez | `/ajustes/corrigir/<ontem>` |
 | | Coringas | 0 de 2 usados em dezembro | `/ajustes/coringas` |
@@ -260,7 +260,22 @@ A mesma regra serve às travas abaixo e à tela Corrigir ontem (parte 7b).
     - reordenar com "Subir" e "Descer" (botões, sem arrastar). O `aria-label` traz o nome da rotina, por exemplo "Subir Treino".
   - Ao salvar uma mudança que conta no placar, aparece a linha "Vale a partir de hoje. Os dias anteriores contam pela regra antiga."
   - Validação: de 1 a 3 rotinas que contam para o dia hoje.
-- **Temporada:** a tela da parte 7a. As recompensas dos marcos e o prêmio continuam editáveis.
+- **Temporada e prêmios** (pedido do Lucas: mudar a data da temporada e os prêmios), com as travas da parte 7a:
+  - **Datas:**
+    - o início é um campo de data e só aceita um domingo, de hoje em diante;
+    - o início muda até a temporada começar e depois fica travado;
+    - ao mudar o início, a tela mostra na hora, já recalculados:
+      - o fim;
+      - as datas das semanas leves;
+      - as datas dos marcos 4, 8 e 12;
+      - o prazo para escolher o destino da viagem: o sábado da semana 8 ("Escolha o destino até sáb, 27 fev").
+  - **Semanas leves:** pílulas de 1 a 12, marcadas ou não. As que já começaram ficam travadas.
+  - **Prêmios:** editáveis a qualquer momento, inclusive durante a temporada:
+    - marco da semana 4: o texto da recompensa, com "+100 ouro" fixo ao lado;
+    - marco da semana 8: o texto da recompensa, com "+150 ouro" fixo ao lado;
+    - prêmio da temporada: versão completa (com 9 rodadas ou mais) e versão mínima.
+  - **Recompensas da loja:** um link que abre o editor da Loja, para nomes e preços.
+  - **Rodapé:** "O ouro dos marcos, as rodadas necessárias e os prêmios do baú são regras do jogo. Veja Como o jogo conta."
 - **Árvore da rodada:**
   - mostra a espécie da rodada atual e a da próxima;
   - trocar a espécie da rodada atual usa `plantar`: muda a espécie e mantém a variação;
@@ -358,7 +373,12 @@ Voz do `CLAUDE.md`: "você", frases curtas, nenhuma exclamação e nenhuma cobra
 8. Rotina com registros: só Desativar. Sem registros: pode apagar.
 9. Projeto: campos editáveis; fases de 2 a 6; fase concluída não sai nem muda de ordem; área travada depois da primeira fase concluída; reativar respeita as 3 vagas.
 10. Item da loja com resgate: só sai da loja.
-11. Temporada: fim calculado; início travado depois de começar; semana leve que já começou, travada.
+11. Temporada e prêmios:
+    - o início só aceita domingo, de hoje em diante;
+    - ao mudar o início, o fim, as semanas leves, os marcos e o prazo do destino se recalculam na tela;
+    - o início fica travado depois que a temporada começa;
+    - uma semana leve que já começou fica travada;
+    - os prêmios dos marcos e da temporada são editáveis durante a temporada.
 12. "Como o jogo conta" mostra os valores das constantes. Um teste compara a tela com `XP`, `OURO` e as funções de nível e rodada.
 13. Missões: abas Feitas e Arquivadas, Restaurar e Buscar funcionando.
 14. Backup: baixar e importar incluem `rotinas_versoes`. Backup antigo importa sem mudar o placar.
@@ -377,7 +397,7 @@ Voz do `CLAUDE.md`: "você", frases curtas, nenhuma exclamação e nenhuma cobra
    - Mostre o SQL e espere o OK antes de aplicar.
    - Pausa com os testes e os 3 prints.
 2. **7b: a tela Ajustes.**
-   - Pausa com prints no celular e no computador, no Brasa e em mais um tema: lista de Ajustes, Corrigir ontem, Rotinas e combos e Como o jogo conta.
+   - Pausa com prints no celular e no computador, no Brasa e em mais um tema, destas telas: lista de Ajustes, Temporada e prêmios, Corrigir ontem, Rotinas e combos e Como o jogo conta.
 3. **7c: editar onde se vê.**
    - Pausa com prints do projeto em edição e das abas Feitas e Arquivadas.
 

@@ -403,7 +403,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 - **Ajustes** (Etapa 7, detalhes em `docs/etapa7-ajustes.md`):
   - abre pela engrenagem do topo no celular e pelo menu lateral no computador;
   - no celular, é uma lista de grupos que abre subtelas; no computador, a lista fica à esquerda e a subtela à direita;
-  - **Jogo:** Temporada, Rotinas e combos, Corrigir ontem, Coringas, Árvore da rodada, Loja e Como o jogo conta;
+  - **Jogo:** Temporada e prêmios, Rotinas e combos, Corrigir ontem, Coringas, Árvore da rodada, Loja e Como o jogo conta;
   - **Seu conteúdo:** Missões, Projetos e Páginas do diário;
   - **Aparelho:** Aparência, Foco e som, Escrever, Captura pelo Atalho, Dados, e Conta e sobre;
   - as regras de pontuação aparecem só para leitura em "Como o jogo conta", geradas das constantes de `src/jogo/`;

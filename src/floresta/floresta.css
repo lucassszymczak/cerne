@@ -1,5 +1,6 @@
 /* Cena da Floresta. Parâmetros: CLAUDE.md, Floresta (arte realista). */
-.floresta { position: relative; overflow: hidden; isolation: isolate; background: var(--bg0); }
+/* céu do tema enquanto o cenário carrega: as árvores não flutuam no preto */
+.floresta { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 75%); }
 .fl-camada { position: absolute; inset: 0; transition: opacity .7s ease; }
 .fl-cenario { position: absolute; max-width: none; user-select: none; }
 .fl-arvore { position: absolute; pointer-events: none; }
@@ -22,7 +23,7 @@
   background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 70%, rgba(0,0,0,.9) 100%);
 }
 .fl-etiqueta {
-  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, var(--desce, 0px));
   white-space: nowrap; font-size: 12px; line-height: 14px; font-weight: 500; color: var(--tx);
   padding: 6px 10px; border-radius: 999px; background: rgba(10,6,14,.74); border: 1px solid rgba(255,255,255,.2);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);

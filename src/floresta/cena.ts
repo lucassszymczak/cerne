@@ -66,7 +66,7 @@ export const LUZES: Record<Luz, ParametrosLuz> = {
     // Etapa 6b: árvores molhadas (brilho −4% e contraste +5%) e o brilho frio de folha molhada
     filtro: "brightness(.71) saturate(.56) contrast(1)",
     luz: "linear-gradient(180deg, rgba(150,160,175,.55) 0%, rgba(60,65,75,.5) 100%)",
-    brilho: "linear-gradient(135deg, rgba(200,215,235,.25) 0%, rgba(200,215,235,0) 60%)",
+    brilho: "linear-gradient(135deg, rgba(200,215,235,.15) 0%, rgba(200,215,235,0) 60%)",
     bruma: "rgb(150,156,165)", brumaForca: 1.2,
     sombra: null,
   },
@@ -169,8 +169,19 @@ export interface Enquadramento {
  * `alvo` × altura; em áreas largas e baixas, o chão se comprime para todas as
  * fileiras caberem.
  */
-export function enquadrar(L: number, A: number, alvo = HORIZONTE): Enquadramento {
-  const escala = Math.max(L / CENA_L, A / CENA_A);
+/**
+ * `desce`: px a mais para o horizonte descer (tela cheia, para a etiqueta da
+ * rodada caber abaixo da fileira de luzes). A imagem amplia o mínimo para
+ * continuar cobrindo a área inteira.
+ */
+export function enquadrar(L: number, A: number, alvo = HORIZONTE, desce = 0): Enquadramento {
+  let escala = Math.max(L / CENA_L, A / CENA_A);
+  if (desce > 0) {
+    const h0 = Math.min(0, Math.max(A - CENA_A * escala, alvo * A - HORIZONTE * CENA_A * escala)) + HORIZONTE * CENA_A * escala;
+    const h = h0 + desce;
+    escala = Math.max(escala, h / (HORIZONTE * CENA_A), (A - h) / ((1 - HORIZONTE) * CENA_A));
+    alvo = h / A;
+  }
   const iw = CENA_L * escala;
   const ih = CENA_A * escala;
   const topo = Math.min(0, Math.max(A - ih, alvo * A - HORIZONTE * ih));

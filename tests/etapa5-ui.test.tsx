@@ -54,6 +54,7 @@ describe("Floresta", () => {
     movimento(false);
     render(<Floresta arvores={arvores} luz="por" estacao="verao" descricao="Floresta" />);
     expect(cenarios()).toEqual(["/floresta/verao/cena-por.webp"]);
+    act(() => document.querySelector<HTMLImageElement>("img.fl-cenario")!.dispatchEvent(new Event("load")));
     expect(document.body.textContent).toContain("Esta rodada");
   });
 

@@ -199,6 +199,8 @@ function Camada({ luz, estacao, en, L, A, postas, visivel, onPronta, mudancas, c
   const faixas = luz === "neblina"
     ? [{ y: en.horizonte + chao * 0.1, opacidade: 0.3, dur: 60, sentido: 1 as const }, { y: en.horizonte + chao * 0.36, opacidade: 0.45, dur: 90, sentido: -1 as const }]
     : [];
+  // árvores e clima só entram depois do cenário; até lá, fica o céu do tema
+  const [cenarioOk, setCenarioOk] = useState(false);
   const desenhadas = new Set<number>();
   const faixasAntes = (base: number) => faixas.map((f, i) => {
     if (desenhadas.has(i) || f.y > base - 4) return null;
@@ -208,7 +210,9 @@ function Camada({ luz, estacao, en, L, A, postas, visivel, onPronta, mudancas, c
   return (
     <div className={`fl-camada${classe ? ` ${classe}` : ""}`} style={{ opacity: visivel ? 1 : 0 }}>
       <ImagemComReserva className="fl-cenario" fontes={cenariosDaEstacao(estacao, luz)} alt=""
-        style={{ width: en.iw, height: en.ih, left: en.esquerda, top: en.topo }} onCarregar={onPronta} />
+        style={{ width: en.iw, height: en.ih, left: en.esquerda, top: en.topo }}
+        onCarregar={() => { setCenarioOk(true); onPronta?.(); }} />
+      {cenarioOk && (<>
       {luz === "noite" && <span className="fl-noite" style={{ top: en.horizonte - 20 }} />}
       {(luz === "por" || luz === "amanhecer") && <Poeira luz={luz} en={en} L={L} />}
       {postas.map((a) => (
@@ -226,9 +230,15 @@ function Camada({ luz, estacao, en, L, A, postas, visivel, onPronta, mudancas, c
           <Chuva perto />
         </>
       )}
+      </>)}
     </div>
   );
 }
+
+/** Folga mínima entre a etiqueta "Esta rodada" e a fileira de luzes. */
+export const DISTANCIA_DAS_LUZES = 12;
+/** Quanto a cena pode descer para isso (fração da altura). */
+const DESCIDA_MAXIMA = 0.2;
 
 export interface PropsFloresta {
   arvores: ArvoreDaCena[];
@@ -305,8 +315,28 @@ export function Floresta({ arvores, luz, estacao, alvoHorizonte, className, desc
     if (!reduzir()) setTimeout(() => setCamadas((c) => (c.at(-1)?.luz === l ? c.filter((x) => x.luz === l) : c)), 760);
   };
 
+  // etiqueta "Esta rodada": logo acima da copa e a 12 px ou mais da fileira de luzes.
+  // Se não couber, a cena desce o mínimo; passando do limite, só a etiqueta desce.
+  const [desceCena, setDesceCena] = useState(0);
+  useLayoutEffect(() => setDesceCena(0), [tam.L, tam.A]);
+  useLayoutEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const ajustar = () => {
+      const luzes = el.parentElement?.querySelector(".luzes");
+      const et = el.querySelector<HTMLElement>(".fl-camada:not(.fl-estacao-sai) .fl-etiqueta");
+      if (!et) return;
+      const atual = parseFloat(et.style.getPropertyValue("--desce")) || 0;
+      const falta = luzes ? luzes.getBoundingClientRect().bottom + DISTANCIA_DAS_LUZES - (et.getBoundingClientRect().top - atual) : 0;
+      if (falta > 0.5 && desceCena + falta <= tam.A * DESCIDA_MAXIMA) { et.style.setProperty("--desce", "0px"); setDesceCena((d) => d + falta); return; }
+      et.style.setProperty("--desce", `${Math.max(0, Math.ceil(falta))}px`);
+    };
+    ajustar();
+    document.fonts?.ready.then(ajustar);
+  });
+
   const { L, A } = tam;
-  const en = L && A ? enquadrar(L, A, alvoHorizonte) : null;
+  const en = L && A ? enquadrar(L, A, alvoHorizonte, desceCena) : null;
   return (
     <div ref={caixa} className={`floresta${pausada ? " pausada" : ""} ${className ?? ""}`} role="img" aria-label={descricao}>
       {en && camadas.map((c) => (

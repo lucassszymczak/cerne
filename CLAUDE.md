@@ -19,12 +19,14 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
   - **18/12 (fim da tarde):**
     - **a semana passou a ir de domingo a sábado**, e a T1 começa no domingo, 03/01;
     - as estações passaram a ser **simuladas dentro de cada temporada**: verão, outono, inverno e primavera, com 3 rodadas cada.
+  - **20/12: objetos realistas e movimento** (Etapa 6, `docs/etapa6-cerne-vivo.md`): baú de pinho com cobre, moeda com anéis de tronco e cupom de papel kraft, no estilo da floresta; árvores balançando, mudança de fase animada, chuva com sensação de molhado, neblina, vaga-lumes e poeira de luz.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
 ## Fases e janelas de obra
 
 - **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a data de 03/01 não muda.
+- **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 03/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 02/01, o app estreia com a 6a e a 6b entra logo depois.
 - **Temporada 1:** de domingo, 03/01, a sábado, 27/03/2027. Durante a temporada, só correção de erro e arte nova (arquivos).
 - **Janela 1 (semana leve 4, de 24 a 30/01):**
   - **Agenda:** Mês, Folha do dia, Semana e Mural (veja a seção Agenda);
@@ -286,7 +288,7 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 
 ## Identidade visual
 
-Projeto pessoal, direção **vidro escuro + jogo**, aprovada pelo Lucas em 18/12 a partir de um segundo vídeo de referência: fundo escuro com brilho de cor, cartões de vidro fosco, números em pontos de luz, medidor e controles grandes. É a mesma linha do Liquid Glass da Apple (iOS 26). Sem emoji nem ícones de terceiros. **Imagens realistas só na Floresta:** árvores e cenários gerados pelo Lucas para o app e tratados pelo estúdio. Nada da Cresol nem da Oracle Capital.
+Projeto pessoal, direção **vidro escuro + jogo**, aprovada pelo Lucas em 18/12 a partir de um segundo vídeo de referência: fundo escuro com brilho de cor, cartões de vidro fosco, números em pontos de luz, medidor e controles grandes. É a mesma linha do Liquid Glass da Apple (iOS 26). Sem emoji nem ícones de terceiros. **Imagens realistas na Floresta e nos objetos do jogo** (baú, moedas e cupom; decisão de 20/12): árvores, cenários e objetos gerados pelo Lucas para o app e tratados pelo estúdio. Abaixo de 24 px, a moeda continua desenhada em SVG. Nada da Cresol nem da Oracle Capital.
 
 A referência visual são as telas do canvas "Telas do Cerne · MVP", página "MVP · telas finais" (inclui Floresta, Floresta no fim da temporada e Árvore da rodada). A página "Temas e estados" mostra os 5 temas. No repositório, as telas estão exportadas em `design/`: a imagem de cada uma e o HTML com os valores exatos (`design/<grupo>/html/`).
 
@@ -584,7 +586,7 @@ A Agenda abre pelo botão de calendário no topo do Hoje (no computador, pelo me
 | Arrancar a folha (Janela 1) | a folha do mês se solta pelo canto, gira e cai, mostrando o mês seguinte | 600 ms |
 | Colar o bilhete (Janela 1) | o bilhete desce, gira 2° e o alfinete crava | 300 ms |
 
-O brilho é fixo: nada pisca nem pulsa sozinho. Com `prefers-reduced-motion` ou "Reduzir animações" ligado, tudo aparece no estado final, sem animação e sem confete.
+Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos momentos de prêmio há movimento lento (balanço das árvores, mudança de fase, chuva, neblina, vaga-lumes, poeira, baú e moedas), descrito em `docs/etapa6-cerne-vivo.md` (decisão de 20/12). Com `prefers-reduced-motion` ou "Reduzir animações" ligado, tudo aparece no estado final, sem animação e sem confete.
 
 ### Nome e ícone
 
@@ -641,7 +643,7 @@ O brilho é fixo: nada pisca nem pulsa sozinho. Com `prefers-reduced-motion` ou 
 
 ## O que não fazer
 
-- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta, com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
+- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
 - Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
 - Não contar dias seguidos, não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
 - Não mudar as regras do jogo sem o OK do Lucas.

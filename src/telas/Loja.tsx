@@ -8,6 +8,8 @@ import type { ItemLoja, Jogo } from "../app/dados";
 import { useSessao } from "../app/sessao";
 import { desfazerResgate, resgatar, salvarItemLoja } from "../app/acoes";
 import { Moeda } from "../ui/Icones";
+import { NumeroQueSobe } from "../ui/ouro";
+import { Cupom } from "../ui/Cupom";
 import {
   OURO, RODADAS_PREMIO_COMPLETO, cupomDisponivel, diaLocal, podeDesfazer, podeResgatar, precoComCupom, versaoDoPremio,
 } from "../jogo";
@@ -40,8 +42,8 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
           <button type="button" className="link" onClick={() => setEditando(true)}>Editar loja</button>
         </div>
         <div className="loja-saldo">
-          <Moeda tamanho={40} />
-          <span className="dot ouro-num" aria-label={`${saldo} ouro`}>{numero(saldo)}</span>
+          <span data-saldo-ouro style={{ display: "inline-flex" }}><Moeda tamanho={40} reflexo /></span>
+          <span className="dot ouro-num" aria-label={`${saldo} ouro`}><NumeroQueSobe valor={saldo} /></span>
           <span className="apoio">ouro</span>
         </div>
         <span className="legenda">Dia vencido +{OURO.diaVencido} · rodada vencida +{OURO.rodadaVencida} · projeto concluído +{OURO.projetoConcluido} · marcos e baús.</span>
@@ -63,8 +65,9 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
         <section className="cartao" aria-labelledby="t-cupons">
           <h2 id="t-cupons">Cupons</h2>
           {cupons.map((c) => (
-            <div key={c.id} className="cartao-cab">
-              <div style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+            <div key={c.id} className="loja-cupom">
+              <Cupom largura={120} />
+              <div className="loja-cupom-texto">
                 <span className="peso-500">Metade do preço de um item</span>
                 <span className="legenda">do baú · vale até {dataCurta(c.valido_ate)}</span>
               </div>

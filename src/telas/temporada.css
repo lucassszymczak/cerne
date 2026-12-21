@@ -126,21 +126,61 @@
 .ar-bloqueada { display: flex; gap: 10px; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.09); color: var(--tx2); }
 .silhueta { display: inline-block; width: 40px; height: 56px; border: 1.5px dashed rgba(255,255,255,.3); border-radius: 50% 50% 8px 8px; }
 
-/* ---------- Baú ---------- */
+/* ---------- Baú (Etapa 6): 3 quadros realistas empilhados ---------- */
 .bau-cartao { align-items: center; text-align: center; }
-.bau { position: relative; width: 200px; height: 230px; display: flex; align-items: flex-end; justify-content: center; }
-.bau svg { position: relative; z-index: 1; }
-.bau-madeira { fill: #5A3422; }
-.bau-aro { fill: none; stroke: rgba(255,236,214,.7); stroke-width: 3; }
-.bau-faixa { fill: rgba(255,236,214,.45); }
-.bau-fecho { fill: #2B1A10; stroke: rgba(255,236,214,.7); stroke-width: 2; }
-.bau-tampa { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
-.bau.aberto .bau-tampa { transform: translate(18px, -6px) rotate(24deg); }
-.bau-premio { position: absolute; left: 50%; top: 110px; transform: translate(-50%, 0) scale(.6); opacity: 0; z-index: 0;
-  transition: transform .45s cubic-bezier(.2,.8,.2,1) .45s, opacity .3s ease .45s; }
-.bau.aberto .bau-premio { transform: translate(-50%, -100px) scale(1); opacity: 1; z-index: 2; }
-.bau-cupom { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 44px; border-radius: 10px;
-  background: var(--acc); color: var(--ink); font-weight: 700; border: 2px dashed var(--ink); }
+.bau-palco { --bw: 230px; --acima: 56px; position: relative; width: var(--bw); height: calc(var(--bw) * 636 / 768 + var(--acima)); }
+.bau-palco.com-cupom { --acima: 64px; }
+@media (min-width: 1024px) { .bau-palco { --bw: 260px; } }
+.bau-caixa { position: absolute; left: 0; bottom: 0; width: var(--bw); height: calc(var(--bw) * 636 / 768); }
+.bau-corpo { position: absolute; inset: 0; z-index: 2; transform-origin: 50% 100%; }
+.bau-quadro { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .12s ease .14s; }
+.bau-quadro.vis { opacity: 1; transition: opacity .12s ease 0s; z-index: 1; }
+.bau-quadro:last-child.vis { transition-duration: .1s; }
+/* sombra de contato, como a das árvores, e o brilho dourado atrás (só com a tampa erguida) */
+.bau-sombra { position: absolute; left: 6%; right: 6%; bottom: 1%; height: 12%; z-index: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+.bau-brilho { position: absolute; left: -30%; right: -30%; top: -45%; bottom: 0; z-index: 0; opacity: 0; transition: opacity .24s ease;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc2) 70%, transparent), transparent); }
+.bau-palco:is(.e2, .e3, .e4, .e5) .bau-brilho { opacity: .8; }
+.bau-clarao { position: absolute; left: 50%; top: 38%; width: 70%; aspect-ratio: 1; margin-left: -35%; margin-top: -35%; z-index: 3;
+  border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgba(255,240,200,.95), color-mix(in srgb, var(--acc2) 55%, transparent) 55%, transparent); }
+.bau-palco.animar.e1 .bau-corpo { animation: bau-treme .36s ease-in-out both; }
+.bau-palco.animar.e2 .bau-corpo { animation: bau-treme-leve .24s ease-in-out both; }
+.bau-palco.animar.e3 .bau-clarao, .bau-palco.animar.e4 .bau-clarao { animation: bau-clarao .3s ease-out both; }
+.bau-palco.animar.e4 .bau-corpo { animation: bau-pulo .28s ease-out both; }
+@keyframes bau-treme { 0%, 100% { transform: rotate(0); } 16% { transform: rotate(-2.5deg); } 33% { transform: rotate(2.5deg); } 50% { transform: rotate(-2.5deg); } 66% { transform: rotate(2.5deg); } 83% { transform: rotate(-2.5deg); } }
+@keyframes bau-treme-leve { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1deg); } 75% { transform: rotate(1deg); } }
+@keyframes bau-clarao { 0% { transform: scale(.6); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes bau-pulo { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.04); } }
+/* o ouro: 8 moedas em arco e a pilha no lugar do prêmio */
+.bau-moedas { position: absolute; left: 50%; top: 36%; z-index: 4; width: 0; height: 0; }
+.bau-moedas img { position: absolute; left: 0; top: 0; opacity: 0; animation: bau-moeda .6s cubic-bezier(.2,.7,.4,1) both; }
+@keyframes bau-moeda {
+  0% { transform: translate(0, 20px) rotateY(0) scale(.6); opacity: 0; }
+  15% { opacity: 1; }
+  55% { transform: translate(calc(var(--dx) * .65), var(--dy)) rotateY(300deg) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) * .7)) rotateY(540deg) scale(.9); opacity: 0; }
+}
+.bau-premio { position: absolute; left: 50%; z-index: 5; }
+.bau-premio.pilha { bottom: 54%; width: 150px; margin-left: -75px; transform-origin: 50% 100%; }
+.bau-premio.pilha img { width: 150px; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.bau-palco.animar .bau-premio.pilha { animation: bau-pilha .45s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes bau-pilha { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* o cupom sobe de dentro do baú, de +40 a -110 px, com um balanço curto */
+.bau-premio.cupom-sobe { top: 38%; margin-left: -75px; transform: translateY(-110px); transform-origin: 50% 100%; }
+.bau-palco.animar .bau-premio.cupom-sobe { animation: bau-cupom .6s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes bau-cupom {
+  0% { transform: translateY(40px); opacity: 0; }
+  20% { opacity: 1; }
+  65% { transform: translateY(-118px) rotate(0); }
+  80% { transform: translateY(-108px) rotate(2deg); }
+  92% { transform: translateY(-111px) rotate(-1deg); }
+  100% { transform: translateY(-110px) rotate(0); opacity: 1; }
+}
+.bau-texto { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.bau-palco.animar ~ .bau-texto { animation: entrar-baixo .3s ease both; }
+@keyframes entrar-baixo { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.bau-espera { min-height: 48px; color: var(--tx2); font-size: 13px; display: flex; align-items: center; }
 .bau-nome { font-size: 20px; line-height: 26px; font-weight: 500; }
 .bau-cartao .botoes { justify-content: center; }
 
@@ -220,3 +260,9 @@
 
 /* celular: as 5 luzes cabem numa linha */
 @media (max-width: 420px) { .luzes { gap: 4px; margin: 0 -16px; padding: 0 12px 4px; } .luzes button { padding: 0 7px; } }
+
+/* cupom guardado na Loja: o papel à esquerda, o texto e o botão à direita */
+.loja-cupom { display: grid; grid-template-columns: 120px minmax(0, 1fr); grid-template-areas: "cupom texto" "cupom botao"; column-gap: 14px; row-gap: 8px; align-items: center; }
+.loja-cupom > .cupom { grid-area: cupom; }
+.loja-cupom-texto { grid-area: texto; display: flex; flex-direction: column; gap: 2px; align-self: end; }
+.loja-cupom > .pilula { grid-area: botao; justify-self: start; align-self: start; }

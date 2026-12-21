@@ -1,13 +1,14 @@
 // Árvore da rodada (passo 5 do fim de rodada e abertura de domingo) e o baú
 // da rodada vencida (passo 6, ou no domingo seguinte sem o ritual).
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IconArrowLeft, IconLock } from "@tabler/icons-react";
 import type { Jogo } from "../app/dados";
 import { useSessao } from "../app/sessao";
 import { abrirBau } from "../app/acoes";
 import { useCelebrar } from "../ui/Celebrar";
-import { Moeda } from "../ui/Icones";
+import { Cupom } from "../ui/Cupom";
+import { animacoesLigadas } from "../app/tema";
 import { ESPECIES, NOME_FASE, especiePorSlug, imagensDaArvore } from "../floresta/especies";
 import { bauPodeAbrir, ehSemanaLeve, estacaoDaRodada, sorteioDoBau, validadeDoCupom, type Dia, type FaseArvore, type Premio } from "../jogo";
 import { dataCurta } from "../ui/textos";
@@ -94,44 +95,89 @@ export function ArvoreDaRodada({ jogo, rodada, escolha, onEscolher }: {
 
 const NOME_PREMIO: Record<Premio, string> = { ouro20: "+20 ouro", ouro40: "+40 ouro", cupom: "Cupom de metade do preço" };
 
-/** O baú: a tampa abre, o prêmio sobe e o confete cai (900 ms). */
+const OBJETOS = `${import.meta.env.BASE_URL}objetos/`;
+
+/** Quando cada etapa do baú começa, em ms (docs/etapa6-cerne-vivo.md). */
+const TEMPOS_BAU = [0, 360, 600, 750, 1300] as const;
+
+/** As 8 moedas que saltam do baú: para onde vão (px), em arco. */
+const MOEDAS_DO_BAU = Array.from({ length: 8 }, (_, i) => {
+  const lado = i % 2 === 0 ? -1 : 1;
+  return { dx: lado * (22 + ((i * 37) % 70)), dy: -(120 + ((i * 23) % 61)), tam: 28 + ((i * 5) % 9), atraso: i * 40 };
+});
+
+/**
+ * O baú (Etapa 6): 3 quadros realistas empilhados (fechado, entreaberto e
+ * aberto). Ao tocar "Abrir o baú", cerca de 1,9 s: treme, entreabre com a luz,
+ * clarão e abre, o prêmio sai (8 moedas e a pilha, ou o cupom) e o texto
+ * aparece com o confete. Já aberto, ou com movimento reduzido: direto o fim.
+ *
+ * Etapas: 0 fechado · 1 treme · 2 entreaberto · 3 clarão · 4 aberto com o
+ * prêmio · 5 texto.
+ */
 export function Bau({ jogo, domingo, rodada, aoAbrir }: { jogo: Jogo; domingo: Dia; rodada: number; aoAbrir?: (cupomId: string | null) => void }) {
   const { sync } = useSessao();
   const celebrar = useCelebrar();
   const navegar = useNavigate();
   const premio = sorteioDoBau(sync?.userId ?? "", domingo);
   const jaAberto = jogo.baus.some((b) => b.rodada === domingo && b.aberto_em);
-  const [aberto, setAberto] = useState(jaAberto);
+  const [etapa, setEtapa] = useState(jaAberto ? 5 : 0);
+  const [animar, setAnimar] = useState(false);
   const [cupom, setCupom] = useState<string | null>(null);
+  const relogios = useRef<number[]>([]);
+  useEffect(() => () => relogios.current.forEach(clearTimeout), []);
+
   const abrir = async () => {
-    if (!sync) return;
+    if (!sync || etapa > 0) return;
+    const comMovimento = animacoesLigadas();
+    const fim = () => celebrar({ titulo: `Rodada ${rodada} vencida`, texto: `Baú aberto: ${NOME_PREMIO[premio].toLowerCase()}.` });
+    if (comMovimento) {
+      setAnimar(true);
+      setEtapa(1);
+      TEMPOS_BAU.slice(1).forEach((t, i) => relogios.current.push(window.setTimeout(() => {
+        setEtapa(i + 2);
+        if (i + 2 === 5) fim();
+      }, t)));
+    } else {
+      setEtapa(5);
+    }
     const id = await abrirBau(sync, domingo, premio, validadeDoCupom(jogo.temporada));
     setCupom(id);
-    setAberto(true);
-    celebrar({ titulo: `Rodada ${rodada} vencida`, texto: `Baú aberto: ${NOME_PREMIO[premio].toLowerCase()}.` });
+    if (!comMovimento) fim();
     aoAbrir?.(id);
   };
+
+  const quadro = etapa >= 4 ? "aberto" : etapa >= 2 ? "entreaberto" : "fechado";
   return (
     <section className="cartao bau-cartao" aria-labelledby="t-bau">
       <h2 id="t-bau">Baú da rodada {rodada}</h2>
-      <div className={`bau${aberto ? " aberto" : ""}`} aria-hidden="true">
-        <div className="bau-premio">
-          {premio === "cupom" ? <span className="bau-cupom">50%</span> : <Moeda tamanho={54} />}
+      <div className={`bau-palco e${etapa}${animar ? " animar" : ""}${premio === "cupom" ? " com-cupom" : ""}`} aria-hidden="true">
+        <div className="bau-caixa">
+          <span className="bau-sombra" />
+          <span className="bau-brilho" />
+          <div className="bau-corpo">
+            {(["fechado", "entreaberto", "aberto"] as const).map((q) => (
+              <img key={q} src={`${OBJETOS}bau-${q}.webp`} alt="" className={`bau-quadro${quadro === q ? " vis" : ""}`} width={768} height={636} decoding="async" draggable={false} />
+            ))}
+          </div>
+          <span className="bau-clarao" />
+          {animar && etapa >= 4 && premio !== "cupom" && (
+            <div className="bau-moedas">
+              {MOEDAS_DO_BAU.map((m, i) => (
+                <img key={i} src={`${OBJETOS}moeda-128.webp`} alt="" width={m.tam} height={m.tam}
+                  style={{ ["--dx" as string]: `${m.dx}px`, ["--dy" as string]: `${m.dy}px`, animationDelay: `${m.atraso}ms`, marginLeft: -m.tam / 2 }} />
+              ))}
+            </div>
+          )}
+          {etapa >= 4 && (
+            <div className={`bau-premio${premio === "cupom" ? " cupom-sobe" : " pilha"}`}>
+              {premio === "cupom" ? <Cupom largura={150} /> : <img src={`${OBJETOS}moedas-pilha.webp`} alt="" width={150} height={108} decoding="async" />}
+            </div>
+          )}
         </div>
-        <svg viewBox="0 0 160 120" width="200" height="150">
-          <g className="bau-tampa">
-            <path d="M18 52 Q18 22 80 22 Q142 22 142 52 Z" className="bau-madeira" />
-            <path d="M18 52 Q18 22 80 22 Q142 22 142 52" className="bau-aro" />
-            <rect x="72" y="22" width="16" height="30" className="bau-faixa" />
-          </g>
-          <rect x="18" y="52" width="124" height="56" rx="6" className="bau-madeira" />
-          <rect x="18" y="52" width="124" height="56" rx="6" className="bau-aro" />
-          <rect x="72" y="52" width="16" height="56" className="bau-faixa" />
-          <rect x="74" y="58" width="12" height="14" rx="3" className="bau-fecho" />
-        </svg>
       </div>
-      {aberto ? (
-        <>
+      {etapa >= 5 ? (
+        <div className="bau-texto">
           <span className="bau-nome">{premio === "cupom" ? "Cupom de metade do preço" : <span className="ouro-txt">{NOME_PREMIO[premio]}</span>}</span>
           <span className="apoio">
             {premio === "cupom"
@@ -144,12 +190,14 @@ export function Bau({ jogo, domingo, rodada, aoAbrir }: { jogo: Jogo; domingo: D
               <span className="apoio" style={{ alignSelf: "center" }}>ou guarde: ele fica no topo da Loja.</span>
             </div>
           )}
-        </>
-      ) : (
+        </div>
+      ) : etapa === 0 ? (
         <>
           <span className="apoio">Rodada vencida. O baú tem +20 ouro, +40 ouro ou um cupom de metade do preço. O prêmio da semana já está decidido.</span>
           <button type="button" className="botao" onClick={abrir}>Abrir o baú</button>
         </>
+      ) : (
+        <span className="bau-espera" role="status">Abrindo o baú</span>
       )}
     </section>
   );

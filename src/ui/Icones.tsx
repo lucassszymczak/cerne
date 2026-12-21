@@ -79,7 +79,32 @@ export function IconeBrilho({ nome, tamanho = 30 }: { nome: NomeIcone; tamanho?:
 }
 
 /** Moeda dourada: o ouro, igual em todos os temas. */
-export function Moeda({ tamanho = 30 }: { tamanho?: number }) {
+const OBJETOS = `${import.meta.env.BASE_URL}objetos/`;
+
+/**
+ * Moeda do ouro (Etapa 6). Abaixo de 24 px, o desenho em SVG (a foto vira
+ * borrão); de 24 a 64 px, `moeda-128.webp`; de 65 px para cima, `moeda.webp`.
+ * Sempre `aria-hidden`: a palavra "ouro" fica ao lado.
+ * - `girar`: gira uma vez em 900 ms (rotateY) com um reflexo passando;
+ * - `surgir`: cresce de 0,4 a 1 em 300 ms antes de girar;
+ * - `reflexo`: só o reflexo passando, uma vez.
+ * Para repetir o efeito, troque a `key`. Com movimento reduzido, fica parada.
+ */
+export function Moeda({ tamanho = 30, girar = false, surgir = false, reflexo = false }: { tamanho?: number; girar?: boolean; surgir?: boolean; reflexo?: boolean }) {
+  if (tamanho < 24) return <MoedaSvg tamanho={tamanho} />;
+  const src = `${OBJETOS}${tamanho <= 64 ? "moeda-128" : "moeda"}.webp`;
+  const cls = ["moeda", girar && "gira", surgir && "surge", reflexo && "reflete"].filter(Boolean).join(" ");
+  return (
+    <span className={cls} style={{ width: tamanho, height: tamanho, ["--moeda-img" as string]: `url("${src}")` }} aria-hidden="true">
+      <span className="moeda-face">
+        <img src={src} alt="" width={tamanho} height={tamanho} decoding="async" draggable={false} />
+        {(girar || reflexo) && <span className="moeda-reflexo" />}
+      </span>
+    </span>
+  );
+}
+
+function MoedaSvg({ tamanho }: { tamanho: number }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 36 36" aria-hidden="true" className="icone-brilho">

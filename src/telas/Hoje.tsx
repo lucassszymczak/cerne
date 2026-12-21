@@ -1,4 +1,5 @@
 // Hoje: "o que fazer agora", em cartões, na ordem fixa do CLAUDE.md.
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { IconTrendingUp } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
@@ -9,6 +10,7 @@ import { CartaoRitual } from "./Rituais";
 import { NOME } from "../app/padroes";
 import type { Jogo } from "../app/dados";
 import { IconeBrilho, Moeda } from "../ui/Icones";
+import { NumeroQueSobe, useEntrou, voarMoeda } from "../ui/ouro";
 import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
 import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
 import { NOME_AREA } from "../ui/textos";
@@ -154,6 +156,7 @@ function Top3({ jogo }: { jogo: Jogo }) {
 function SeuDia({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const { status, xpHoje, hoje } = jogo;
+  const entrou = useEntrou(status.vencido);
   const principal = top3(jogo.missoes, hoje)[0];
   const rm = status.rotinaMinima;
   const faltas: string[] = [];
@@ -184,7 +187,7 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
         onMudar={(f) => principal && sync && concluirMissao(sync, principal.id, f)} />
       {status.vencido ? (
         <div className="aviso-ouro" role="status">
-          <Moeda tamanho={30} />
+          <MoedaQueEntra entrou={entrou} />
           <div>
             <b>Dia vencido · +10 ouro</b>
             <span className="apoio">{status.coringa && !status.vencidoPorMerito ? "Coberto pelo coringa." : `${capital(diaDaSemanaLongo(hoje))} entra na rodada.`}{fimDaSemana}</span>
@@ -196,6 +199,13 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
       <Explica termo="diaVencido" />
     </section>
   );
+}
+
+/** Moeda do "Dia vencido": quando o dia acaba de ser vencido, surge, gira e uma moeda voa até o saldo. */
+function MoedaQueEntra({ entrou }: { entrou: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => { if (entrou && ref.current) voarMoeda(ref.current, 300); }, [entrou]);
+  return <span ref={ref} style={{ display: "inline-flex" }}><Moeda key={entrou} tamanho={30} surgir={entrou > 0} girar={entrou > 0} /></span>;
 }
 
 function Placar({ jogo }: { jogo: Jogo }) {
@@ -218,7 +228,7 @@ function Placar({ jogo }: { jogo: Jogo }) {
         <Link to="/loja" className="placar-ouro" aria-label={`Ouro: ${numero(ouro.saldo)}. Abrir a Loja`}>
           <span className="legenda">Ouro</span>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Moeda tamanho={30} /><span className="dot ouro-num">{numero(ouro.saldo)}</span>
+            <span data-saldo-ouro style={{ display: "inline-flex" }}><Moeda tamanho={30} /></span><NumeroQueSobe valor={ouro.saldo} className="dot ouro-num" />
           </div>
         </Link>
       </div>

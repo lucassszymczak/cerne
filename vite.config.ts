@@ -10,7 +10,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icons/favicon-32.png", "icons/apple-touch-icon.png"],
+      // a moeda de 24 a 64 px aparece no Hoje desde a primeira abertura: vai no pacote inicial
+      includeAssets: ["icons/favicon-32.png", "icons/apple-touch-icon.png", "objetos/moeda-128.webp"],
       manifest: {
         name: "Cerne",
         short_name: "Cerne",
@@ -29,15 +30,16 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // A arte da floresta não entra no pacote inicial: é baixada quando usada.
+        // A arte da floresta e os objetos do jogo (baú, moedas e cupom) não entram
+        // no pacote inicial: são baixados quando usados e guardados para usar sem internet.
         globPatterns: ["**/*.{js,css,html,woff2,svg,png}"],
-        globIgnores: ["floresta/**"],
+        globIgnores: ["floresta/**", "objetos/**"],
         navigateFallback: "index.html",
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.includes("/floresta/"),
+            urlPattern: ({ url }) => url.pathname.includes("/floresta/") || url.pathname.includes("/objetos/"),
             handler: "CacheFirst",
-            options: { cacheName: "floresta", expiration: { maxEntries: 80 } },
+            options: { cacheName: "floresta", expiration: { maxEntries: 120 } },
           },
         ],
       },

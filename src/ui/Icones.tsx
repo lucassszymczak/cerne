@@ -1,5 +1,5 @@
 // Ícones com brilho (desenhos próprios do estúdio, design/mvp): degradê do tema e reflexo no topo.
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 type Forma = (fill: string) => ReactNode;
 
@@ -91,13 +91,15 @@ const OBJETOS = `${import.meta.env.BASE_URL}objetos/`;
  * Para repetir o efeito, troque a `key`. Com movimento reduzido, fica parada.
  */
 export function Moeda({ tamanho = 30, girar = false, surgir = false, reflexo = false }: { tamanho?: number; girar?: boolean; surgir?: boolean; reflexo?: boolean }) {
-  if (tamanho < 24) return <MoedaSvg tamanho={tamanho} />;
+  const [falhou, setFalhou] = useState(false);
+  // sem a imagem (sem internet e fora do cache, ou arquivo com erro), a moeda desenhada
+  if (tamanho < 24 || falhou) return <MoedaSvg tamanho={tamanho} />;
   const src = `${OBJETOS}${tamanho <= 64 ? "moeda-128" : "moeda"}.webp`;
   const cls = ["moeda", girar && "gira", surgir && "surge", reflexo && "reflete"].filter(Boolean).join(" ");
   return (
     <span className={cls} style={{ width: tamanho, height: tamanho, ["--moeda-img" as string]: `url("${src}")` }} aria-hidden="true">
       <span className="moeda-face">
-        <img src={src} alt="" width={tamanho} height={tamanho} decoding="async" draggable={false} />
+        <img src={src} alt="" width={tamanho} height={tamanho} decoding="async" draggable={false} onError={() => setFalhou(true)} />
         {(girar || reflexo) && <span className="moeda-reflexo" />}
       </span>
     </span>

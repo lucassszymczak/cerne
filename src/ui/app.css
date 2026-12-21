@@ -267,7 +267,9 @@ button.pilula:disabled { opacity: .5; cursor: default; }
 .erro { color: var(--tx); background: rgba(255,120,120,.14); border: 1px solid rgba(255,140,140,.5); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 17px; }
 
 /* ---------- Transição entre telas ---------- */
-.tela-entra { animation: entrar .22s ease both; }
+/* só "backwards": depois de entrar, a tela fica sem transform, senão o que é fixo (como a Floresta em tela cheia) passa a se medir pela tela e some */
+.tela-entra { animation: entrar .22s ease backwards; }
+.tela-entra:has(.floresta-cheia) { animation: none; }
 @keyframes entrar { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 

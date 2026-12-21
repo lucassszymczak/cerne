@@ -27,6 +27,12 @@ describe("moeda", () => {
     expect(fonte(64)).toMatch(/moeda-128\.webp$/);
     expect(fonte(65)).toMatch(/objetos\/moeda\.webp$/);
   });
+  it("se a imagem falhar, mostra a moeda em SVG", () => {
+    const r = render(<Moeda tamanho={30} />);
+    fireEvent.error(r.container.querySelector("img")!);
+    expect(r.container.querySelector("img")).toBeNull();
+    expect(r.container.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+  });
   it("sempre aria-hidden", () => {
     const r = render(<Moeda tamanho={40} girar />);
     expect(r.container.firstElementChild?.getAttribute("aria-hidden")).toBe("true");

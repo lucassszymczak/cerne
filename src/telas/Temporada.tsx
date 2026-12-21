@@ -9,7 +9,7 @@ import { useAnotar } from "../app/Casca";
 import { usarCoringa } from "../app/acoes";
 import { useAparencia } from "../app/tema";
 import { AREAS, OURO, coringasDisponiveis, mesDe, nivel, podeUsarCoringa, somarDias, versaoDoPremio, RODADAS_PREMIO_COMPLETO } from "../jogo";
-import { Floresta, descreverFloresta } from "../floresta/Floresta";
+import { Floresta, GotasNoCartao, descreverFloresta } from "../floresta/Floresta";
 import { NOME_FASE, especiePorSlug } from "../floresta/especies";
 import { TEMAS, luzDoTema } from "../floresta/cena";
 import { Consistencia } from "./Hoje";
@@ -83,6 +83,7 @@ export function EstaRodada({ jogo, link, cheia }: { jogo: Jogo; link?: boolean; 
   if (!res || !atual) {
     return (
       <section className={`cartao${cheia || link ? " sobre-cena" : ""}`} aria-labelledby="t-esta">
+        {(cheia || link) && luzDoTema(tema) === "chuva" && <GotasNoCartao />}
         <div className="cartao-cab"><span className="legenda caixa" id="t-esta">Esta rodada</span><span className="pilula">{estacao} · {nomeLuz}</span></div>
         <h2>{jogo.preTemporada ? "A floresta começa em 3 jan" : "Sem árvore nesta rodada"}</h2>
         <span className="apoio">
@@ -98,6 +99,7 @@ export function EstaRodada({ jogo, link, cheia }: { jogo: Jogo; link?: boolean; 
     const perdidas = jogo.arvores.filter((a) => a.fase === "muda").length;
     return (
       <section className={`cartao${cheia || link ? " sobre-cena" : ""}`} aria-labelledby="t-esta">
+        {(cheia || link) && luzDoTema(tema) === "chuva" && <GotasNoCartao />}
         <span className="legenda caixa" id="t-esta">Fim da temporada</span>
         <h2>{plural(adultas, "árvore", "árvores")} e {plural(perdidas, "muda", "mudas")}</h2>
         <span className="apoio">Prêmio da temporada liberado, na versão {versaoDoPremio(jogo.vencidas) === "completa" ? "completa" : "mínima"}. A Temporada 2 recomeça no verão, com esta floresta ao fundo.</span>
@@ -108,6 +110,7 @@ export function EstaRodada({ jogo, link, cheia }: { jogo: Jogo; link?: boolean; 
   const segs = Array.from({ length: res.meta }, (_, i) => i < res.diasVencidos);
   return (
     <section className={`cartao${cheia || link ? " sobre-cena" : ""}`} aria-labelledby="t-esta">
+        {(cheia || link) && luzDoTema(tema) === "chuva" && <GotasNoCartao />}
       <div className="cartao-cab">
         <span className="legenda caixa" id="t-esta">Esta rodada</span>
         <span className="pilula">{cheia ? `rodada ${res.rodada} de 12` : `${estacao} · ${nomeLuz}`}</span>

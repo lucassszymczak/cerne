@@ -266,3 +266,5 @@
 .loja-cupom > .cupom { grid-area: cupom; }
 .loja-cupom-texto { grid-area: texto; display: flex; flex-direction: column; gap: 2px; align-self: end; }
 .loja-cupom > .pilula { grid-area: botao; justify-self: start; align-self: start; }
+/* o cartão sobre a cena forma uma camada própria: as gotas da chuva ficam por baixo do texto */
+.cartao.sobre-cena { position: relative; z-index: 0; }

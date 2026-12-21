@@ -44,3 +44,75 @@
   .fl-chuva svg { animation: none; top: -50%; }
 }
 [data-reduzir="sim"] .fl-chuva svg { top: -50%; }
+
+/* ---------- Floresta viva (Etapa 6b) ---------- */
+/* fora da tela ou com a aba oculta, tudo para */
+.floresta.pausada *, .floresta.pausada *::before, .floresta.pausada *::after { animation-play-state: paused !important; }
+
+/* balanço: a base fica parada e a copa anda mais; sombras e etiqueta ficam de fora */
+.fl-balanco { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.fl-balanco.balanca { will-change: transform; isolation: isolate;
+  animation: fl-balanca var(--dur, 6s) ease-in-out var(--atraso, 0s) infinite alternate; }
+@keyframes fl-balanca { from { transform: skewX(calc(var(--amp) * -1)); } to { transform: skewX(var(--amp)); } }
+.fl-cresce { position: absolute; inset: 0; transform-origin: 50% 100%; }
+
+/* mudança de fase (1,1 s): a antiga some, a nova cresce do chão, sopro de terra e pontos de luz */
+.fl-antiga { position: absolute; opacity: 0; pointer-events: none; }
+.fl-cresce.anima { animation: fl-cresce .75s cubic-bezier(.2,.8,.3,1) .3s both; }
+@keyframes fl-cresce { 0% { transform: scale(.8, .55); opacity: 0; } 15% { opacity: 1; } 70% { transform: scale(1, 1.04); } 100% { transform: scale(1, 1); opacity: 1; } }
+.fl-cresce.anima ~ .fl-antiga { animation: fl-antiga-some .4s ease both; }
+@keyframes fl-antiga-some { from { opacity: 1; } to { opacity: 0; } }
+.fl-nascer { position: absolute; width: 0; height: 0; pointer-events: none; }
+.fl-terra { position: absolute; left: calc(var(--i) * 14px - 14px); top: -6px; width: 28px; height: 10px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(74,50,32,.85), rgba(74,50,32,0)); animation: fl-terra .5s ease-out .3s both; }
+@keyframes fl-terra { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.2, 1.6); opacity: 0; } }
+.fl-faisca { position: absolute; top: -8px; width: 3px; height: 3px; border-radius: 50%; opacity: 0;
+  background: var(--acc2); box-shadow: 0 0 6px var(--acc2); animation: fl-faisca .9s ease-out .35s both; }
+@keyframes fl-faisca { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(var(--sobe)); opacity: 0; } }
+
+/* estação nova: a anterior fica por cima e some em 1,2 s */
+.fl-estacao-sai { animation: fl-estacao-sai 1.2s ease .1s both; pointer-events: none; }
+@keyframes fl-estacao-sai { from { opacity: 1; } to { opacity: 0; } }
+
+/* chuva: duas camadas de riscos, a de longe mais lenta */
+.fl-chuva.longe { opacity: .35; }
+.fl-chuva.perto { opacity: .6; }
+.fl-chuva.longe svg { animation-duration: 12s; }
+.fl-chuva.perto svg { animation-duration: 6s; }
+.fl-respingo { position: absolute; width: 8px; height: 3px; margin: -1.5px 0 0 -4px; border-radius: 50%; opacity: 0; pointer-events: none;
+  border: 1px solid rgba(225,232,245,.7); animation: fl-respingo 1.6s ease-out infinite; }
+@keyframes fl-respingo { 0% { transform: scale(0); opacity: .9; } 25% { transform: scale(1); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
+.fl-gotas { position: absolute; max-width: none; pointer-events: none; mix-blend-mode: screen; opacity: .35; user-select: none; }
+.fl-escorre { position: absolute; width: 2px; height: 16px; border-radius: 2px; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(235,240,250,0), rgba(235,240,250,.55) 70%, rgba(255,255,255,.8));
+  animation: fl-escorre 6s ease-in infinite; }
+@keyframes fl-escorre { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .8; } 85% { opacity: .7; } 100% { transform: translateY(var(--dist)); opacity: 0; } }
+/* as mesmas gotas sobre o cartão "Esta rodada", por baixo do texto */
+.fl-gotas-cartao { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-repeat: no-repeat; mix-blend-mode: screen; opacity: .35; }
+
+/* neblina: a tira repete a imagem e anda sem ida e volta */
+.fl-neblina { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
+.fl-neblina-tira { position: absolute; left: 0; top: 0; height: 100%; background-repeat: repeat-x; will-change: transform;
+  animation: fl-neblina 60s linear infinite; }
+.fl-neblina-tira.volta { animation-name: fl-neblina-volta; }
+@keyframes fl-neblina { from { transform: translateX(0); } to { transform: translateX(var(--passo)); } }
+@keyframes fl-neblina-volta { from { transform: translateX(var(--passo)); } to { transform: translateX(0); } }
+
+/* noite: vaga-lumes que acendem e apagam devagar, nunca piscando rápido */
+.fl-vagalume { position: absolute; width: 3px; height: 3px; pointer-events: none; animation: fl-vagalume-anda 16s ease-in-out infinite; }
+.fl-vagalume > span { position: absolute; inset: 0; border-radius: 50%; background: #E9F59A; opacity: .7;
+  box-shadow: 0 0 6px 2px rgba(233,245,154,.55), 0 0 14px 4px rgba(233,245,154,.2); animation: fl-vagalume-luz 4s ease-in-out infinite alternate; }
+@keyframes fl-vagalume-anda {
+  0%, 100% { transform: translate(0, 0); } 25% { transform: translate(var(--dx), calc(var(--dy) * -1)); }
+  50% { transform: translate(calc(var(--dx) * 1.4), calc(var(--dy) * .4)); } 75% { transform: translate(calc(var(--dx) * .4), var(--dy)); }
+}
+@keyframes fl-vagalume-luz { from { opacity: 0; } to { opacity: .9; } }
+
+/* pôr do sol e amanhecer: poeira dourada flutuando no feixe */
+.fl-poeira { position: absolute; border-radius: 50%; background: rgba(255,220,170,.5); pointer-events: none;
+  animation: fl-poeira 16s ease-in-out infinite; }
+@keyframes fl-poeira {
+  0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; }
+  50% { transform: translate(-14px, -22px); } 80% { opacity: 1; } 100% { transform: translate(-24px, -40px); opacity: 0; }
+}

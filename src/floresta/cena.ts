@@ -63,9 +63,10 @@ export const LUZES: Record<Luz, ParametrosLuz> = {
     sombra: null,
   },
   chuva: {
-    filtro: "brightness(.74) saturate(.56) contrast(.95)",
+    // Etapa 6b: árvores molhadas (brilho −4% e contraste +5%) e o brilho frio de folha molhada
+    filtro: "brightness(.71) saturate(.56) contrast(1)",
     luz: "linear-gradient(180deg, rgba(150,160,175,.55) 0%, rgba(60,65,75,.5) 100%)",
-    brilho: null,
+    brilho: "linear-gradient(135deg, rgba(200,215,235,.25) 0%, rgba(200,215,235,0) 60%)",
     bruma: "rgb(150,156,165)", brumaForca: 1.2,
     sombra: null,
   },

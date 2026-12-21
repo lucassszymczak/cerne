@@ -24,22 +24,35 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - a engrenagem entra no topo do Hoje, no lugar da paleta;
     - entra o prazo de correção de hoje e ontem;
     - **o passado não muda:** as regras de uma rotina valem a partir do dia em que mudam (tabela `rotinas_versoes`).
+  - **21/12: o Cerne virou um planner completo com o jogo opcional**, a partir de um quarto vídeo (Etapa 8). Mudanças:
+    - **duas camadas:** o planner, sempre ligado, e o jogo, com interruptor em Ajustes;
+    - entram o Hoje novo, os cartões do seu dia (com Sono, Água e Dias sem), as Metas do ano, a consistência do mês, o Dinheiro e a Revisão do mês;
+    - a Agenda (Mês, Semana e Folha do dia) sai da Janela 1 e entra antes da estreia; Mural, bilhetes e lembretes continuam na Janela 1;
+    - **a T1 passou para 10/01 a 03/04/2027**, para tudo caber antes da estreia.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
 ## Fases e janelas de obra
 
-- **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a data de 03/01 não muda.
-- **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 03/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 02/01, o app estreia com a 6a e a 6b entra logo depois.
-- **Etapa 7 · Ajustes (depois da Etapa 6, antes de 03/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 02/01, entra na Janela 1.
-- **Temporada 1:** de domingo, 03/01, a sábado, 27/03/2027. Durante a temporada, só correção de erro e arte nova (arquivos).
-- **Janela 1 (semana leve 4, de 24 a 30/01):**
-  - **Agenda:** Mês, Folha do dia, Semana e Mural (veja a seção Agenda);
+- **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a estreia passou para 10/01 (decisão de 21/12).
+- **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 10/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 09/01, o app estreia com a 6a e a 6b entra logo depois.
+- **Etapa 7 · Ajustes (depois da Etapa 6, antes de 10/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 09/01, entra na Janela 1.
+- **Etapa 8 · Planner completo (depois da Etapa 7, antes de 10/01):**
+  - modo jogo;
+  - Hoje novo e cartões do seu dia;
+  - Metas do ano;
+  - Agenda (Mês com a consistência do mês, Semana e Folha do dia);
+  - Dinheiro e Revisão do mês.
+
+  O estúdio desenha as telas antes do prompt (`docs/etapa8-planner.md`). Veja a seção Planner e modo jogo.
+- **Temporada 1:** de domingo, 10/01, a sábado, 03/04/2027 (antes, 03/01 a 27/03; mudou em 21/12). Durante a temporada, só correção de erro e arte nova (arquivos).
+- **Janela 1 (semana leve 4, de 31/01 a 06/02):**
+  - **Mural e bilhetes** da Agenda (veja a seção Agenda);
   - **lembretes com notificação no celular** (push do próprio app);
   - treinos do Apex viram XP;
   - contas recorrentes;
   - agenda .ics dos blocos de foco.
-- **Janela 2 (semana leve 8, de 21 a 27/02):**
+- **Janela 2 (semana leve 8, de 28/02 a 06/03):**
   - Duet (só leitura);
   - widgets na Tela de Início (Hoje e bloco de foco);
   - álbum de conquistas (as conquistas já são registradas desde o MVP);
@@ -47,17 +60,15 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - PDF datilografado e "Levar ao mentor de escrita";
   - **loja de sementes**: espécies novas por 150 ouro cada, à medida que a arte delas fica pronta.
 - **Arte das estações:** entregue em 18/12, antes da obra: as 4 estações nas 5 luzes e a araucária com pinhas. Já vale para todas as temporadas. As outras 5 espécies, adiadas, entram como arquivo quando ficarem prontas.
-- **Fim da T1 (27/03):** balanceador, brasão e retrospectiva.
+- **Fim da T1 (03/04):** balanceador, brasão e retrospectiva.
 - **Ideias novas não viram código:** vão para `docs/proxima-temporada.md`. Ela já contém:
-  - personalizar os cartões do Hoje;
-  - metas que contam sozinhas;
-  - sono, respiração e mural de visão;
+  - respiração e mural de visão;
   - tela que muda com a hora;
   - linha do tempo do dia com o sol;
   - desafios de 5 a 30 dias, com coringa (do segundo vídeo);
   - foto de fundo e ajuste do desfoque em Aparência.
 
-  Notas fixadas, calendário da semana e agenda do dia com horários saíram desta lista: viraram a Agenda da Janela 1.
+  Notas fixadas, calendário da semana e agenda do dia com horários saíram desta lista e viraram a Agenda. Personalizar os cartões do Hoje, metas que contam sozinhas e sono também saíram: entraram na Etapa 8 (21/12).
 - **Recusados pelo Lucas (não entram):** treinador com IA em cada área, "me conte seu dia" e horóscopo.
 
 ## Stack e hospedagem
@@ -93,8 +104,8 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
 - **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
 - **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves (4 e 8 da temporada)**, com 3.
-- **Temporada:** 12 rodadas. T1 de 03/01 a 27/03/2027, com as semanas leves 4 (24 a 30/01) e 8 (21 a 27/02).
-- **Pré-temporada:** antes de 03/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 03/01 o placar começa do zero; o histórico fica guardado.
+- **Temporada:** 12 rodadas. T1 de 10/01 a 03/04/2027, com as semanas leves 4 (31/01 a 06/02) e 8 (28/02 a 06/03).
+- **Pré-temporada:** antes de 10/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 10/01 o placar começa do zero; o histórico fica guardado.
 - **Passe:** marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas. Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
   - marco da semana 4: **+100 ouro e uma conquista**;
   - marco da semana 8: **+150 ouro e uma conquista**;
@@ -146,9 +157,64 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
 - **Semana leve:** as rotinas aparecem com a versão mínima em destaque.
 - **Confete:** só em rodada vencida (junto com o baú), marco do passe liberado e projeto concluído. Nos demais casos, microanimação.
 
+## Planner e modo jogo (decisão de 21/12)
+
+O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um interruptor.
+
+- **Planner (sempre ligado):** Hoje, Metas do ano, Agenda (Mês, Semana e Folha do dia), Dinheiro, Revisão do mês, Missões e projetos, Foco, Escrever e Ajustes.
+- **Jogo (interruptor "Modo jogo" em Ajustes; `preferencias.modo_jogo`, padrão ligado):** XP, nível, ouro, Loja, baú, cupom, passe, rodadas, dia vencido, coringa, grade dos dias vencidos, Floresta, Roda da vida, aba Temporada, confete e aviso de conquista.
+  - **Desligado, só esconde** (decisão do Lucas). A temporada continua contando por trás, porque tudo é calculado a partir dos registros. Ao religar, o placar e a floresta aparecem em dia, e os baús das rodadas vencidas ficam esperando para abrir.
+  - Com o jogo desligado, nenhum número do jogo aparece em tela nenhuma. O fim de rodada vira **Revisão da semana**: "O que funcionou?", "O que travou?" e a missão principal de domingo, sem placar, árvore nem baú.
+  - A troca vale na hora e fica no aparelho e em `preferencias`, como o tema.
+- **Cartões do seu dia:** cada cartão é uma rotina (a mesma tabela `rotinas`, com as mesmas versões) ou o Foco (blocos de foco). Tipos:
+  - **quantidade:** Leitura (páginas), Água (copos), Sono (horas, a partir da hora em que deitou e acordou) e Foco (minutos, com meta do dia);
+  - **sim ou não:** Treino e Oração (versão completa ou mínima);
+  - **dias sem** (tipo `evitar`): "Hoje fiquei sem" marca o dia. **Conta dias no mês, nunca dias seguidos** (decisão do Lucas, mantendo a regra de 17/12). "Escorreguei" só desfaz a marca de hoje, sem zerar nada. Os marcos são de total no mês (7, 15, 21 e 30 dias).
+  - Todo cartão tem meta, botões rápidos, barras dos últimos 7 dias, "Leitura dos seus dados" e "Levar ao Claude".
+  - Quais cartões aparecem no Hoje, e em que ordem, se escolhe em Ajustes › Cards do seu dia. Cartões da T1: Treino, Oração, Leitura, Foco, Sono, Água e Dias sem (o hábito é escolhido pelo Lucas).
+  - Só as rotinas marcadas "conta para o dia" entram no dia vencido. Os outros cartões não mudam o jogo.
+- **Leitura dos seus dados:** uma frase calculada no aparelho, sem IA:
+  - o dia da semana mais forte e o mais fraco nas últimas 8 semanas;
+  - a média dos últimos 14 dias comparada com a meta;
+  - a tendência das últimas 4 semanas;
+  - a relação entre dois cartões, só com pelo menos 10 dias de cada lado.
+
+  Sem dados suficientes, a frase é "Com mais uns dias de registro, aparece aqui o que os seus dados mostram." A frase descreve os dados e nunca cobra.
+- **Levar ao Claude:** copia o resumo do cartão ou da meta (números, metas e datas; nunca o texto do diário) e abre o claude.ai. O app não chama nenhuma API.
+- **Metas do ano:** metas por área. A porcentagem conta sozinha, de um destes jeitos:
+  - dias feitos de uma rotina;
+  - soma de uma rotina (páginas, copos);
+  - horas de foco;
+  - dinheiro guardado;
+  - projetos concluídos ligados à meta;
+  - manual.
+
+  O plano de cada meta são os projetos e as rotinas ligados a ela. A abertura de cada temporada escolhe de 1 a 3 metas como **foco da temporada**. O anel de uma área no Hoje é a média das porcentagens das metas dela.
+- **Consistência do mês:** uma grade com cada cartão (linhas) em cada dia (colunas).
+  - Cada célula fica cheia (versão completa ou meta batida), meia (versão mínima) ou vazia.
+  - A porcentagem de cada cartão é dias feitos ÷ dias do mês até hoje.
+  - Também mostra a porcentagem do dia, o cartão mais firme e o seletor de meses, para comparar com meses anteriores.
+  - Nunca mostra "melhor sequência".
+- **Dinheiro:**
+  - a meta de guardar no ano é uma meta do ano da área Finanças, do tipo dinheiro;
+  - o lançamento é um por mês: "Quanto você guardou em <mês>?";
+  - a tela mostra quanto já guardou, a % da meta e quanto falta;
+  - mostra também "Para bater a meta: R$ X por mês nos N meses que faltam";
+  - gráfico de barras mês a mês, começando no zero, com a linha do ritmo.
+
+  As contas recorrentes entram aqui na Janela 1.
+- **Revisão do mês:** 4 perguntas:
+  - "O que deu certo?";
+  - "O que travou?" (sem culpa, só para entender);
+  - "Uma coisa que eu quero repetir";
+  - "Nota do mês", de 1 a 10.
+
+  Fica aberta nos 2 últimos dias do mês e nos 5 primeiros do mês seguinte. Abas por mês mostram a nota de cada um. Ela existe com o jogo ligado ou desligado.
+- **Feitos hoje:** os itens do dia são os cartões do Hoje mais as missões do Top 3; feitos são os concluídos (a versão mínima conta). É só informação, nunca condição.
+
 ## Floresta (regras, decididas em 18/12)
 
-- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 03/01; na pré-temporada não se planta.
+- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 10/01; na pré-temporada não se planta.
 - **Fase da árvore** (calculada pelos dias vencidos da rodada; nunca guardada):
 
   | Dias vencidos | Fase | Semana leve (meta 3) |
@@ -233,8 +299,26 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
   - meta de palavras;
   - **tema** (`brasa`, `ametista`, `meianoite`, `grafite`, `petroleo`; padrão `brasa`) e **reduzir animações**.
 
-**Tabelas e campos da Janela 1 (Agenda e lembretes):**
-- `missoes` ganha `hora` (opcional), `lembrar_em` (data e hora do aviso) e `antecedencia_min` (padrão 10).
+**Tabelas e campos da Etapa 8 (o Code escreve o SQL, no mesmo padrão das outras tabelas, e só aplica com o OK do Lucas):**
+- `preferencias` ganha:
+  - `modo_jogo` (padrão `true`);
+  - `nome` (padrão `Lucas`);
+  - `cartoes_hoje` (lista ordenada: `foco` ou o id de uma rotina);
+  - `numeros_hoje` (os 2 números escolhidos para o topo do Hoje);
+  - `meta_foco_min` (padrão 90).
+- `rotinas` ganha `tipo` (`fazer` ou `evitar`; padrão `fazer`; não muda depois de criada). A `unidade` aceita também `copos`, em `rotinas` e em `rotinas_versoes`. O Sono usa `min`, mostrado em horas.
+- `rotinas_registro` ganha `detalhe` (opcional; no Sono, a hora em que deitou e a hora em que acordou).
+- `missoes` ganha `hora` (opcional).
+- `metas`:
+  - colunas: ano, área, título, contagem (`manual`, `rotina_dias`, `rotina_soma`, `foco_horas`, `dinheiro`, `projetos`), rotina (opcional), alvo, unidade (texto), progresso manual, ordem e arquivada;
+  - o progresso é calculado e nunca guardado, menos o manual.
+- `metas_temporada`: temporada e meta (o foco da temporada, de 1 a 3).
+- `projetos` ganha `meta` (opcional).
+- `dinheiro_meses`: mês (o primeiro dia) e valor guardado; um por usuário e mês.
+- `rituais.tipo` aceita também `mes` (Revisão do mês). As notas guardam as 4 respostas e a nota de 1 a 10.
+
+**Tabelas e campos da Janela 1 (Mural e lembretes):**
+- `missoes` ganha `lembrar_em` (data e hora do aviso) e `antecedencia_min` (padrão 10).
 - `notas` (bilhetes): título, texto, cor (`amarelo`, `kraft`, `azul`, `salvia`), área (opcional), data e hora (opcionais), `lembrar_em`, fixada, posição no mural, missão ligada (opcional), arquivada, criada e atualizada em.
 - `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, criada em. As chaves VAPID ficam só como segredo do Supabase.
 
@@ -377,23 +461,33 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 
 ### Telas e organização
 
-- **Hoje em cartões**, nesta ordem fixa no MVP:
-  1. topo: marca, `+` (Anotar rápido), calendário (abre a Agenda; só aparece a partir da Janela 1) e engrenagem (Ajustes; antes era a paleta, decisão de 20/12);
-  2. saudação: data, "Bom dia, Lucas" e "Rodada 3 de 12 · dia 18 de 84 da temporada";
-  3. consistência: grade 12 × 7 (linhas de domingo a sábado) e 3 números (dias vencidos em %, dias da rodada, rodadas vencidas);
-  4. Top 3 de hoje;
-  5. Seu dia: medidor de XP, status e "Deslize para concluir a missão";
-  6. rotinas;
-  7. placar: nível, ouro, barra de XP e a rodada em 7 círculos;
-  8. projetos;
-  9. ritual da vez (abertura, fechamento ou fim de rodada).
+- **Hoje** (Etapa 8, decisão de 21/12). A ordem é fixa; os itens marcados com [jogo] só aparecem com o modo jogo ligado.
+  1. Topo: marca, `+` (Anotar rápido), calendário (abre a Agenda) e engrenagem (Ajustes; antes era a paleta, decisão de 20/12).
+  2. Saudação:
+     - data e "Bom dia, Lucas" (o nome vem de Ajustes);
+     - "3 de 7 feitos hoje";
+     - 4 números: feitos hoje, dia do ano ([jogo]: rodada e dia da temporada) e os 2 números escolhidos em Ajustes;
+     - a barra do ano.
+  3. Áreas: um anel por área que tem metas do ano, com a % dela. Tocar abre Metas do ano.
+  4. Top 3 de hoje: o item 1 com "Deslize para concluir a missão" e, embaixo, os horários do dia (missões com hora, blocos de foco e rituais).
+  5. [jogo] Seu dia: medidor de XP e status do dia vencido.
+  6. Cartões do seu dia.
+  7. [jogo] Placar e grade dos dias vencidos.
+  8. Projetos, cada um com a meta do ano a que está ligado.
+  9. Ritual da vez: abertura, fechamento, fim de rodada (ou Revisão da semana, com o jogo desligado) ou Revisão do mês.
 
-  No computador: menu lateral e grade de cartões, com Top 3, Seu dia e Placar em cima; Consistência, Rotinas, Projetos e ritual embaixo.
+  No computador: menu lateral e grade. Em cima, a saudação e as áreas; no meio, o Top 3 e, com o jogo ligado, Seu dia e Placar; embaixo, os cartões em 3 colunas, os projetos e o ritual.
 - **Saudação:** "Bom dia" (das 5h às 12h), "Boa tarde" (das 12h às 18h) ou "Boa noite", seguida de ", Lucas".
-- **Navegação no celular:** barra flutuante de vidro com Hoje, Missões, Foco, Escrever e Temporada. O item ativo ganha pílula clara e cor `--acc`. A Loja é uma aba de Temporada (seletor de vidro; a aba ativa em degradê) e também abre pelo ouro do Hoje. A Temporada abre com a Floresta no topo; "Ver a floresta" leva à tela cheia.
+- **Navegação no celular** (decisão de 21/12):
+  - barra flutuante de vidro com Hoje, Agenda, Metas, Escrever e Mais;
+  - o item ativo ganha pílula clara e cor `--acc`;
+  - "Mais" abre uma folha de vidro escuro com Missões, Foco, Dinheiro e Revisão do mês e, com o jogo ligado, Temporada e Loja;
+  - a Caixa de entrada aparece no Hoje como linha ("3 para triar") quando tem itens.
+
+  Com o jogo ligado: a Loja é uma aba de Temporada (seletor de vidro; a aba ativa em degradê) e também abre pelo ouro do Hoje. A Temporada abre com a Floresta no topo, e "Ver a floresta" leva à tela cheia.
 - **Navegação no computador (1024 px ou mais):** menu lateral de vidro com:
   - a marca e o botão "Anotar rápido ⌘K";
-  - Hoje, Agenda (a partir da Janela 1), Missões, Foco, Escrever, Temporada e Loja;
+  - Hoje, Agenda, Metas do ano, Dinheiro, Revisão do mês, Missões, Foco, Escrever e, com o jogo ligado, Temporada e Loja;
   - "Áreas da vida" com as 8 áreas e o nível de cada uma;
   - Aparência e Ajustes no rodapé.
 - **Aparência** (primeiro item de Ajustes; abre também pelo sol da Floresta e pelo menu lateral):
@@ -403,7 +497,8 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 - **Ajustes** (Etapa 7, detalhes em `docs/etapa7-ajustes.md`):
   - abre pela engrenagem do topo no celular e pelo menu lateral no computador;
   - no celular, é uma lista de grupos que abre subtelas; no computador, a lista fica à esquerda e a subtela à direita;
-  - **Jogo:** Temporada e prêmios, Rotinas e combos, Corrigir ontem, Coringas, Árvore da rodada, Loja e Como o jogo conta;
+  - **Planner** (Etapa 8): Seu nome, Cards do seu dia (inclui criar e editar rotinas), Números do Hoje, Metas do ano e Corrigir ontem;
+  - **Jogo:** o interruptor **Modo jogo** no topo do grupo. Com ele ligado: Temporada e prêmios, Rotina mínima e combos, Coringas, Árvore da rodada, Loja e Como o jogo conta. Desligado, o grupo mostra só o interruptor e a linha "XP, ouro, rodadas e floresta ficam escondidos. A temporada continua contando.";
   - **Seu conteúdo:** Missões, Projetos e Páginas do diário;
   - **Aparelho:** Aparência, Foco e som, Escrever, Captura pelo Atalho, Dados, e Conta e sobre;
   - as regras de pontuação aparecem só para leitura em "Como o jogo conta", geradas das constantes de `src/jogo/`;
@@ -549,9 +644,9 @@ Os valores exatos estão em `design/mvp/html/`: `07-floresta`, `08-floresta-fim-
 - no máximo 12 árvores da temporada atual com luz completa; as de temporadas anteriores, sem a camada de brilho;
 - `decoding="async"` e `loading="lazy"` fora da primeira tela.
 
-### Agenda (Janela 1)
+### Agenda (Mês, Semana e Folha do dia na Etapa 8; Mural, bilhetes e lembretes na Janela 1)
 
-A Agenda abre pelo botão de calendário no topo do Hoje (no computador, pelo menu). É uma tela à parte, sem a barra de baixo, com "Fechar", "+" (novo bilhete) e as abas Mês, Semana e Mural. Mostra o que já existe no app (missões com data e hora, blocos de foco, rituais) e os bilhetes.
+A Agenda abre pela aba Agenda (celular), pelo calendário no topo do Hoje e pelo menu (computador). Tem as abas Mês, Semana e, a partir da Janela 1, Mural. O "+" cria uma missão com data e hora; a partir da Janela 1, também um bilhete. No Mês, abaixo do calendário, vem a **consistência do mês** (veja Planner e modo jogo). Mostra o que já existe no app (missões com data e hora, blocos de foco, rituais) e os bilhetes.
 
 **Objetos de papel sobre o vidro.** Calendário, caderno e cortiça são objetos físicos, como a folha da máquina de escrever:
 - papel `--papel`; no papel, as cores são de caneta e não mudam com o tema: preto `--tinta`, vermelho #A3452A e azul #2B4C7E;
@@ -639,13 +734,13 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 - "Você", frases curtas, sem cobrança. A única exclamação permitida é a do deslizar ("Missão feita. Boa!").
 - **Formatos:** "qua, 20 jan"; 09:00; 1.250; 62%.
-- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete, Ajustes, Prazo de correção, Corrigir ontem.
+- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete, Ajustes, Prazo de correção, Corrigir ontem, Planner, Modo jogo, Cartão do seu dia, Dias sem, Leitura dos seus dados, Levar ao Claude, Meta do ano, Foco da temporada, Consistência do mês, Dinheiro, Revisão do mês, Revisão da semana, Feitos hoje.
 - Na primeira vez que um termo aparece, o app explica em uma linha. Exemplo: "Rodada: a semana. Você vence com 5 dias vencidos."
 
 ## Integrações das janelas (não implementar no MVP)
 
 **Janela 1**
-- **Agenda e lembretes:** veja a seção Agenda.
+- **Mural, bilhetes e lembretes:** veja a seção Agenda.
 - **`apex-xp`:** função agendada que lê, só para leitura, os treinos do projeto `apexrun`, com a chave guardada como segredo do Supabase. Cada treino vira um registro na área Corpo (+3 XP).
 - **Contas recorrentes:** missões mensais na área Finanças, nos dias definidos pelo Lucas.
 - **Push no iPhone:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). É o que entrega os lembretes da Agenda.
@@ -669,7 +764,8 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 - Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
 - Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
-- Não contar dias seguidos, não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
+- Não contar dias seguidos (nem em "dias sem"), não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
+- Não mostrar nenhum número do jogo com o modo jogo desligado.
 - Não mudar as regras do jogo sem o OK do Lucas.
 - Não deixar um ajuste recalcular o passado: dia vencido, XP, ouro, rodada, passe e fase de árvore de dias anteriores ao prazo de correção não mudam.
 - Não criar tabelas nem migrações sem o SQL aprovado pelo Lucas.

@@ -213,7 +213,7 @@ A mesma regra serve às travas abaixo e à tela Corrigir ontem (parte 7b).
 
 | Grupo | Linha | Resumo à direita (exemplo) | Abre |
 |---|---|---|---|
-| Jogo | Temporada e prêmios | T1 · 03/01 a 27/03 · viagem em família | `/ajustes/temporada` |
+| Jogo | Temporada e prêmios | T1 · 10/01 a 03/04 · viagem em família | `/ajustes/temporada` |
 | | Rotinas e combos | 3 contam para o dia · 2 combos | `/ajustes/rotinas` |
 | | Corrigir ontem | sáb, 19 dez | `/ajustes/corrigir/<ontem>` |
 | | Coringas | 0 de 2 usados em dezembro | `/ajustes/coringas` |
@@ -232,7 +232,7 @@ A mesma regra serve às travas abaixo e à tela Corrigir ontem (parte 7b).
 
 - Os resumos são calculados, nunca fixos.
 - "Corrigir ontem" some quando o prazo está fechado (baú aberto).
-- "Árvore da rodada" aparece só a partir de 03/01.
+- "Árvore da rodada" aparece só a partir do início da temporada.
 
 ### Subtelas novas ou mudadas
 
@@ -402,8 +402,8 @@ Voz do `CLAUDE.md`: "você", frases curtas, nenhuma exclamação e nenhuma cobra
    - Pausa com prints do projeto em edição e das abas Feitas e Arquivadas.
 
 **Prazo:**
-- 7a e 7b entram antes de 03/01. A 7a corrige um erro que mexe no placar.
-- Se a 7c não estiver aprovada até 02/01, ela entra na Janela 1.
+- 7a e 7b entram antes da estreia (10/01). A 7a corrige um erro que mexe no placar.
+- Se a 7c não estiver aprovada até 09/01, ela entra na Janela 1.
 
 **Fora desta etapa:**
 - Agenda, lembretes e notificações (Janela 1);

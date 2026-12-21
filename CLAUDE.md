@@ -20,6 +20,10 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - **a semana passou a ir de domingo a sábado**, e a T1 começa no domingo, 03/01;
     - as estações passaram a ser **simuladas dentro de cada temporada**: verão, outono, inverno e primavera, com 3 rodadas cada.
   - **20/12: objetos realistas e movimento** (Etapa 6, `docs/etapa6-cerne-vivo.md`): baú de pinho com cobre, moeda com anéis de tronco e cupom de papel kraft, no estilo da floresta; árvores balançando, mudança de fase animada, chuva com sensação de molhado, neblina, vaga-lumes e poeira de luz.
+  - **20/12 (noite): Ajustes de tudo num só lugar** (Etapa 7, `docs/etapa7-ajustes.md`). Mudanças:
+    - a engrenagem entra no topo do Hoje, no lugar da paleta;
+    - entra o prazo de correção de hoje e ontem;
+    - **o passado não muda:** as regras de uma rotina valem a partir do dia em que mudam (tabela `rotinas_versoes`).
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -27,6 +31,7 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
 
 - **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a data de 03/01 não muda.
 - **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 03/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 02/01, o app estreia com a 6a e a 6b entra logo depois.
+- **Etapa 7 · Ajustes (depois da Etapa 6, antes de 03/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 02/01, entra na Janela 1.
 - **Temporada 1:** de domingo, 03/01, a sábado, 27/03/2027. Durante a temporada, só correção de erro e arte nova (arquivos).
 - **Janela 1 (semana leve 4, de 24 a 30/01):**
   - **Agenda:** Mês, Folha do dia, Semana e Mural (veja a seção Agenda);
@@ -128,6 +133,16 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - Ideias sem largada ficam na **fila de ideias**, sem limite.
   - Arquivar libera a vaga, sem XP.
 - **Sem punição:** nada se perde por falhar. Não há sequência de dias, vida, dívida nem mensagem de cobrança. Decisão de 17/12: **nenhum contador de dias seguidos**.
+- **O passado não muda** (decisão de 20/12): nenhum ajuste altera, em dias anteriores ao prazo de correção, o dia vencido, o XP (total e por área), o ouro, a rodada, o passe ou a fase de árvore.
+  - O que uma rotina conta no placar vale a partir do dia em que muda: área, se conta para o dia, quantidades, combo e se está ativa. Para isso existe `rotinas_versoes`.
+  - Só se apaga o que nunca rendeu XP nem ouro. O resto se desativa, se arquiva ou sai da loja.
+- **Prazo de correção: hoje e ontem** (o mesmo do coringa). Dentro do prazo, dá para:
+  - marcar ou desmarcar rotinas;
+  - concluir ou reabrir missões;
+  - escolher a missão principal de ontem, se ficou sem (se já tinha, ela não troca);
+  - desfazer um coringa.
+
+  Ontem fica travado se o baú da rodada dele já foi aberto. Fora do prazo, o que rendeu XP ou ouro fica só para ver.
 - **Semana leve:** as rotinas aparecem com a versão mínima em destaque.
 - **Confete:** só em rodada vencida (junto com o baú), marco do passe liberado e projeto concluído. Nos demais casos, microanimação.
 
@@ -194,6 +209,7 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
   - conta para o dia, combo, ordem no combo, ativa.
 - `combos`: nome, período (`manha`, `noite`).
 - `rotinas_registro`: rotina, data, versão (`completa`, `minima`), quantidade.
+- `rotinas_versoes` (Etapa 7, SQL em `docs/etapa7-ajustes.md`): rotina, vale de (data), área, quantidades e unidade, conta para o dia, combo, ordem no combo, ativa. Cada dia conta pela versão mais recente com `vale_de` até aquele dia.
 - `projetos`: nome, área, objetivo, data de fim, entrega mínima, primeira ação, status (`ativo`, `fila`, `concluido`, `arquivado`), aprendizado, concluído em.
 - `fases`: projeto, ordem, título, concluída em.
 - `blocos_foco`: início, término previsto, duração (90 ou 45), missão, projeto, rotina, área, concluído, minutos válidos.
@@ -362,7 +378,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 ### Telas e organização
 
 - **Hoje em cartões**, nesta ordem fixa no MVP:
-  1. topo: marca, `+` (Anotar rápido), calendário (abre a Agenda; só aparece a partir da Janela 1) e paleta (Aparência);
+  1. topo: marca, `+` (Anotar rápido), calendário (abre a Agenda; só aparece a partir da Janela 1) e engrenagem (Ajustes; antes era a paleta, decisão de 20/12);
   2. saudação: data, "Bom dia, Lucas" e "Rodada 3 de 12 · dia 18 de 84 da temporada";
   3. consistência: grade 12 × 7 (linhas de domingo a sábado) e 3 números (dias vencidos em %, dias da rodada, rodadas vencidas);
   4. Top 3 de hoje;
@@ -380,10 +396,18 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
   - Hoje, Agenda (a partir da Janela 1), Missões, Foco, Escrever, Temporada e Loja;
   - "Áreas da vida" com as 8 áreas e o nível de cada uma;
   - Aparência e Ajustes no rodapé.
-- **Aparência** (abre pela paleta do Hoje, pelo sol da Floresta e pelo menu):
+- **Aparência** (primeiro item de Ajustes; abre também pelo sol da Floresta e pelo menu lateral):
   - "Luz da cena": 5 cartões com a miniatura do cenário, "Tema · luz" (por exemplo "Brasa · pôr do sol") e descrição; o escolhido tem borda `--acc` e check;
   - "Estação": Verão (rodadas 1–3), Outono (4–6), Inverno (7–9) e Primavera (10–12), com a atual marcada; só informa, porque muda sozinha;
   - interruptor "Reduzir animações".
+- **Ajustes** (Etapa 7, detalhes em `docs/etapa7-ajustes.md`):
+  - abre pela engrenagem do topo no celular e pelo menu lateral no computador;
+  - no celular, é uma lista de grupos que abre subtelas; no computador, a lista fica à esquerda e a subtela à direita;
+  - **Jogo:** Temporada, Rotinas e combos, Corrigir ontem, Coringas, Árvore da rodada, Loja e Como o jogo conta;
+  - **Seu conteúdo:** Missões, Projetos e Páginas do diário;
+  - **Aparelho:** Aparência, Foco e som, Escrever, Captura pelo Atalho, Dados, e Conta e sobre;
+  - as regras de pontuação aparecem só para leitura em "Como o jogo conta", geradas das constantes de `src/jogo/`;
+  - campo travado mostra o valor como texto, um cadeado e a frase do porquê, nunca um campo apagado sem explicação.
 
 ### Componentes
 
@@ -615,7 +639,7 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 - "Você", frases curtas, sem cobrança. A única exclamação permitida é a do deslizar ("Missão feita. Boa!").
 - **Formatos:** "qua, 20 jan"; 09:00; 1.250; 62%.
-- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete.
+- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete, Ajustes, Prazo de correção, Corrigir ontem.
 - Na primeira vez que um termo aparece, o app explica em uma linha. Exemplo: "Rodada: a semana. Você vence com 5 dias vencidos."
 
 ## Integrações das janelas (não implementar no MVP)
@@ -647,6 +671,7 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 - Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
 - Não contar dias seguidos, não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
 - Não mudar as regras do jogo sem o OK do Lucas.
+- Não deixar um ajuste recalcular o passado: dia vencido, XP, ouro, rodada, passe e fase de árvore de dias anteriores ao prazo de correção não mudam.
 - Não criar tabelas nem migrações sem o SQL aprovado pelo Lucas.
 - Não implementar funções fora das janelas de obra. Ideias vão para `docs/proxima-temporada.md`.
 - Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. Na Janela 1, só leitura, com o OK do Lucas.

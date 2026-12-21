@@ -1,6 +1,6 @@
 # Etapa 6 · Cerne vivo — objetos realistas e movimento
 
-> Comece só depois de o Lucas aprovar a Etapa 5. Os arquivos do estúdio estão no ramo `estudio/etapa6`, que parte do último commit da Etapa 5 e só acrescenta arquivos novos (`public/objetos/`, este documento) e três frases no `CLAUDE.md`. Para trazer: `git fetch origin estudio/etapa6 && git merge origin/estudio/etapa6` na branch `mvp`.
+> Comece só depois de o Lucas aprovar a Etapa 5. Os arquivos do estúdio estão no ramo `estudio/etapa6`, que parte do último commit da Etapa 5 e só acrescenta arquivos novos (`public/objetos/`, `public/floresta/efeitos/`, este documento) e três frases no `CLAUDE.md`. Para trazer: `git fetch origin estudio/etapa6 && git merge origin/estudio/etapa6` na branch `mvp`.
 
 Pedido do Lucas em 20/12: o baú desenhado ficou "artificial". Os objetos do jogo passam a ser realistas, no mesmo estilo da floresta, e a floresta e os prêmios ganham movimento. **Nenhuma regra do jogo muda.** As regras de sempre continuam: branch `mvp`, pausa ao fim de cada parte, commit e push só quando o Lucas pedir.
 
@@ -30,11 +30,14 @@ Todos em `public/objetos/`, WebP com transparência, gerados pelo Lucas no Gemin
   - centro do texto em 59,6% da largura e 45,8% da altura da imagem;
   - texto girado em −13°, igual ao papel.
 - **Sombra e brilho são do app:** as imagens não trazem sombra. Desenhe a sombra de contato (elipse escura, como a das árvores) e o brilho dourado atrás do baú.
-- **Lote 2, a caminho** (o Lucas vai gerar; entram só como arquivo, sem mudar código):
-  - `public/floresta/efeitos/gotas-vidro.webp`: gotas sobre fundo preto, para a chuva;
-  - `public/floresta/efeitos/neblina.webp`: faixa de névoa sobre fundo preto.
+- **Clima (Lote 2, pronto em 20/12),** em `public/floresta/efeitos/`, os dois sobre preto puro, para usar com `mix-blend-mode: screen` (o preto some e só a luz fica):
 
-  Enquanto o arquivo não existir, a camada simplesmente não aparece.
+  | Arquivo | Tamanho | Como é |
+  |---|---|---|
+  | `gotas-vidro.webp` | 756 × 1344, o mesmo dos cenários | Gotas e trilhas escorridas em branco |
+  | `neblina.webp` | 1024 × 576 | Faixa de névoa, emendada sem costura na horizontal (pode repetir lado a lado) e apagada em cima e embaixo |
+
+  Se um arquivo faltar, a camada dele não aparece e nada quebra.
 
 ## 3. Parte 6a · Objetos e prêmios
 
@@ -108,16 +111,15 @@ Animações só de `transform` e `opacity`, nada de animar filtros. Tudo para qu
   Ambas levemente inclinadas, no mesmo ângulo.
 - **Respingos no chão:** 12 pontos abaixo do horizonte. Cada um é uma elipse que cresce de 0 a 8 px e some em 400 ms, em tempos alternados.
 - **Gotas no vidro:**
-  - `gotas-vidro.webp` com `mix-blend-mode: screen` a 35%, sobre a cena e sobre o cartão "Esta rodada", quando o arquivo existir;
+  - `gotas-vidro.webp` com `screen` a 35%: sobre a cena, enquadrado como o cenário (cobre a área, alinhado ao topo), e sobre o cartão "Esta rodada", com o mesmo arquivo recortado pelo cartão;
   - 3 ou 4 gotas que escorrem devagar (um risco claro de 2 px de largura descendo 60 a 120 px em 4 a 7 s), sempre, mesmo sem o arquivo.
 - **Árvores molhadas:**
   - no filtro da chuva: brilho −4% e contraste +5%;
   - na camada `fl-brilho`: um degradê frio em `screen` (de rgba(200,215,235,.25) no alto à esquerda até transparente), que dá o brilho de folha molhada.
 
 ### Neblina
-- `neblina.webp` em duas cópias, em alturas diferentes da faixa do meio (entre as árvores), com `screen` de 30% a 45%.
-- Elas atravessam devagar (`translateX` de −20% a +20%, em 60 s e em 90 s, indo e voltando).
-- Sem o arquivo, nada aparece.
+- Duas faixas de `neblina.webp`, em alturas diferentes da faixa do meio (entre as árvores), com `screen` de 30% e de 45%.
+- Em cada faixa, a imagem se repete lado a lado numa tira com o dobro da largura. A tira anda de 0 a −50% em loop contínuo, sem ida e volta: uma em 60 s, a outra em 90 s, em sentidos opostos. Como a imagem emenda sem costura, a volta do loop não aparece.
 
 ### Noite
 - 6 vaga-lumes abaixo do horizonte: pontos de 3 px em #E9F59A, com brilho em `box-shadow`.
@@ -133,8 +135,8 @@ Animações só de `transform` e `opacity`, nada de animar filtros. Tudo para qu
 3. **Cupom:** realista, com "50%" e "metade do preço" alinhados ao papel, no baú e na Loja.
 4. **Balanço:** as árvores balançam com a base e as sombras paradas, cada uma no seu ritmo, com a amplitude da fase.
 5. **Mudança de fase e de estação:** anima uma vez e não repete ao recarregar.
-6. **Chuva:** duas camadas, respingos, gotas escorrendo e árvores com brilho de molhado. Com `gotas-vidro.webp`, as gotas no vidro aparecem.
-7. **Clima:** neblina (com o arquivo), vaga-lumes à noite e poeira no pôr do sol e no amanhecer.
+6. **Chuva:** duas camadas, respingos, gotas no vidro, gotas escorrendo e árvores com brilho de molhado.
+7. **Clima:** neblina passando sem emenda visível, vaga-lumes à noite e poeira no pôr do sol e no amanhecer.
 8. **Desempenho:** a Floresta pausa fora da tela e com a aba oculta. A rolagem do Hoje e da Temporada fica fluida num iPhone recente, e o Lighthouse continua com Performance de 85 ou mais.
 9. **Reduzir animações:** com o interruptor ou `prefers-reduced-motion`, tudo fica parado no estado final, inclusive a chuva, a neblina e as partículas.
 10. **Contraste:** o texto sobre o cupom e sobre a cena continua em 4,5:1 ou mais.

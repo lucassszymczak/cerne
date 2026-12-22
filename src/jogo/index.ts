@@ -11,3 +11,5 @@ export * from "./ouro";
 export * from "./bau";
 export * from "./rotinas";
 export * from "./foco";
+export * from "./versoes";
+export * from "./correcao";

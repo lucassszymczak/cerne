@@ -1,7 +1,7 @@
 // Rodada (semana de domingo a sábado) e a árvore que ela planta.
 import { diasDaSemana } from "./datas";
 import { diaVencido } from "./dia";
-import { domingoDaRodada, ehSemanaLeve, metaDaRodada, RODADAS_POR_TEMPORADA, sabadoDaRodada } from "./temporada";
+import { domingoDaRodada, ehSemanaLeve, metaDaRodada, rodadasDaTemporada, sabadoDaRodada } from "./temporada";
 import type { Dia, Plantio, Registros, Temporada } from "./tipos";
 
 export type StatusRodada = "futura" | "em_andamento" | "vencida" | "perdida";
@@ -35,7 +35,7 @@ export function resultadoDaRodada(t: Temporada, r: Registros, rodada: number, ho
 }
 
 export const resultadosDaTemporada = (t: Temporada, r: Registros, hoje: Dia) =>
-  Array.from({ length: RODADAS_POR_TEMPORADA }, (_, i) => resultadoDaRodada(t, r, i + 1, hoje));
+  Array.from({ length: rodadasDaTemporada(t) }, (_, i) => resultadoDaRodada(t, r, i + 1, hoje));
 
 export const rodadasVencidas = (resultados: ResultadoRodada[]) => resultados.filter((x) => x.status === "vencida").length;
 

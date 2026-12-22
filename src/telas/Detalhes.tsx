@@ -2,11 +2,12 @@
 import { useCelebrar } from "../ui/Celebrar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconLock } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { arquivarProjeto, concluirFase, concluirMissao, concluirProjeto, moverNoTop3, vagasLivres } from "../app/acoes";
 import type { Jogo } from "../app/dados";
-import { AREAS, top3 } from "../jogo";
+import { AREAS, diaLocal, podeCorrigir, top3, travaDaMissao } from "../jogo";
+import { useConfirmar } from "../ui/Confirmar";
 import { Anel, Check } from "../ui/Jogo";
 import { NOME_AREA, dataCurta, diaMes } from "../ui/textos";
 
@@ -14,6 +15,16 @@ function Voltar({ para, nome }: { para: string; nome: string }) {
   return (
     <div className="topo" style={{ display: "flex" }}>
       <Link to={para} className="botao" style={{ paddingLeft: 14 }}><IconArrowLeft size={20} stroke={1.8} aria-hidden="true" /> {nome}</Link>
+    </div>
+  );
+}
+
+/** Valor travado: o texto com cadeado (a frase do porquê fica uma vez, embaixo do grupo). */
+export function Travado({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className="trava">
+      <span className="rotulo">{rotulo}</span>
+      <span className="trava-valor"><IconLock size={16} stroke={1.8} aria-hidden="true" />{valor}</span>
     </div>
   );
 }
@@ -42,6 +53,7 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
   const { id } = useParams();
   const { sync } = useSessao();
   const navegar = useNavigate();
+  const confirmar = useConfirmar();
   const m = jogo.missoes.find((x) => x.id === id);
   if (!m || !sync) {
     return <main className="conteudo estreito"><Voltar para="/missoes" nome="Missões" /><div className="cartao vazio">Missão não encontrada.</div></main>;
@@ -51,6 +63,26 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
   const fases = jogo.fases.filter((f) => f.projeto_id === m.projeto_id).sort((a, b) => a.ordem - b.ordem);
   const diaTop = m.data_planejada ?? jogo.hoje;
   const ocupantes = top3(jogo.missoes, diaTop);
+  const trava = travaDaMissao(m, jogo.hoje, jogo.baus);
+  const projeto = jogo.projetos.find((p) => p.id === m.projeto_id);
+  const fase = jogo.fases.find((f) => f.id === (m as { fase_id?: string }).fase_id);
+  if (trava.travada) {
+    return (
+      <main className="conteudo estreito" aria-labelledby="t-missao">
+        <Voltar para="/missoes" nome="Missões" />
+        <section className="cartao">
+          <h1 id="t-missao" className="so-leitor">Missão</h1>
+          <CampoGravado id="m-titulo" rotulo="Título" valor={m.titulo} gravar={(v) => v && gravar({ titulo: v })} />
+          <CampoGravado id="m-notas" rotulo="Notas" valor={m.notas ?? ""} gravar={(v) => gravar({ notas: v || null })} multilinha max={2000} />
+          <Travado rotulo="Área" valor={m.area ? NOME_AREA[m.area] : "Sem área"} />
+          <Travado rotulo="Data" valor={m.data_planejada ? dataCurta(m.data_planejada) : "Sem data"} />
+          <Travado rotulo="Projeto" valor={projeto ? `${projeto.nome}${fase ? ` · ${fase.ordem}. ${fase.titulo}` : ""}` : "Nenhum"} />
+          <Travado rotulo="Top 3" valor={m.posicao_top3 ? `${m.posicao_top3}${m.posicao_top3 === 1 ? " · principal" : ""}` : "Fora do Top 3"} />
+          <span className="trava-frase">Feita em {dataCurta(trava.feitaNoDia!)}. O título e as notas mudam; o resto fica como foi.</span>
+        </section>
+      </main>
+    );
+  }
   return (
     <main className="conteudo estreito" aria-labelledby="t-missao">
       <Voltar para="/missoes" nome="Missões" />
@@ -115,14 +147,18 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
 
       <div className="botoes">
         {m.status !== "feita" && <Link to={`/foco?missao=${m.id}&min=90`} className="botao botao-principal crescer">Focar nesta missão</Link>}
-        <button type="button" className="botao crescer" onClick={() => concluirMissao(sync, m.id, m.status !== "feita")}>
-          {m.status === "feita" ? "Reabrir" : "Concluir"}
-        </button>
-        <button type="button" className="botao" onClick={async () => {
-          if (!confirm("Apagar esta missão?")) return;
-          await sync.apagar("missoes", m.id);
-          navegar("/missoes", { replace: true });
-        }}>Apagar</button>
+        {(m.status !== "feita" || trava.podeReabrir) && (
+          <button type="button" className="botao crescer" onClick={() => concluirMissao(sync, m.id, m.status !== "feita")}>
+            {m.status === "feita" ? "Reabrir" : "Concluir"}
+          </button>
+        )}
+        {trava.podeApagar && (
+          <button type="button" className="botao" onClick={async () => {
+            if (!(await confirmar({ titulo: "Apagar esta missão?", texto: "Ela sai das listas. Nada de XP ou ouro muda, porque ela não foi feita.", acao: "Apagar" }))) return;
+            await sync.apagar("missoes", m.id);
+            navegar("/missoes", { replace: true });
+          }}>Apagar</button>
+        )}
       </div>
     </main>
   );
@@ -134,6 +170,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
   const navegar = useNavigate();
   const [concluindo, setConcluindo] = useState(false);
   const celebrar = useCelebrar();
+  const confirmar = useConfirmar();
   const [aprendizado, setAprendizado] = useState("");
   const p = jogo.projetos.find((x) => x.id === id);
   if (!p || !sync) {
@@ -181,7 +218,8 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
           <div className="lista">
             {fases.map((f) => (
               <div key={f.id} className="item-missao">
-                <button type="button" className="marcar" aria-pressed={!!f.concluida_em} disabled={!ativo}
+                <button type="button" className="marcar" aria-pressed={!!f.concluida_em}
+                  disabled={!ativo || (!!f.concluida_em && !podeCorrigir(diaLocal(f.concluida_em), jogo.hoje, jogo.baus).pode)}
                   aria-label={`${f.concluida_em ? "Reabrir" : "Concluir fase"} ${f.titulo}`} onClick={() => concluirFase(sync, f.id, !f.concluida_em)}>
                   <span><Check /></span>
                 </button>
@@ -225,14 +263,14 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
         <div className="botoes">
           <button type="button" className="botao botao-principal crescer" onClick={() => setConcluindo(true)}>Concluir projeto</button>
           <button type="button" className="botao" onClick={async () => {
-            if (!confirm("Arquivar este projeto? A vaga fica livre, sem XP.")) return;
+            if (!(await confirmar({ titulo: "Arquivar este projeto?", texto: "A vaga fica livre. O XP das fases concluídas continua.", acao: "Arquivar" }))) return;
             await arquivarProjeto(sync, p.id);
           }}>Arquivar</button>
         </div>
       ))}
       {p.status === "fila" && (
         <button type="button" className="botao" onClick={async () => {
-          if (!confirm("Apagar esta ideia?")) return;
+          if (!(await confirmar({ titulo: "Apagar esta ideia?", texto: "Ela sai da fila de ideias.", acao: "Apagar" }))) return;
           await sync.apagar("projetos", p.id);
           navegar("/missoes?ver=fila", { replace: true });
         }}>Apagar ideia</button>

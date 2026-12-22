@@ -8,6 +8,7 @@ export const TABELAS = [
   "missoes",
   "combos",
   "rotinas",
+  "rotinas_versoes",
   "rotinas_registro",
   "blocos_foco",
   "paginas",

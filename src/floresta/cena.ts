@@ -83,11 +83,14 @@ const CHAO_FIM = 0.7;
 /**
  * Grade de 12 posições da temporada (rodada n → posição n), em frações da
  * imagem do cenário. Vem das telas do canvas (07-floresta): 3 fileiras,
- * fundo (≈ 0,38), meio (≈ 0,49) e frente (≈ 0,69).
+ * fundo (≈ 0,38), meio (≈ 0,49) e frente (≈ 0,69). As posições 13 a 26
+ * (temporadas maiores, decisão de 22/12) preenchem os vãos das fileiras.
  */
 export const POSICOES: ReadonlyArray<{ x: number; y: number }> = [
   [100, 566], [258, 418], [274, 580], [338, 432], [180, 412], [72, 395],
   [362, 328], [40, 322], [128, 316], [205, 326], [300, 320], [340, 590],
+  [84, 320], [166, 321], [252, 323], [330, 322], [126, 408], [220, 420], [300, 425],
+  [4, 330], [394, 326], [18, 404], [372, 418], [190, 578], [36, 588], [160, 470],
 ].map(([cx, base]) => ({ x: (cx + 42.4) / 474.8, y: base / 844 }));
 
 export const ESTACOES: readonly Estacao[] = ["verao", "outono", "inverno", "primavera"];
@@ -213,5 +216,5 @@ export function porNaCena(arvores: ArvoreDaCena[], L: number, en: Enquadramento,
     .sort((x, y) => x.base - y.base);
 }
 
-export const estacaoDaCena = (rodada: number | null): Estacao => estacaoDaRodada(rodada ?? 1);
+export const estacaoDaCena = (rodada: number | null, total?: number): Estacao => estacaoDaRodada(rodada ?? 1, total);
 export { domingoDaRodada };

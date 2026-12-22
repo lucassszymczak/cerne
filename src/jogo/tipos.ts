@@ -115,6 +115,11 @@ export interface Plantio {
 /** Tudo o que o motor precisa. Cada lista pode vir vazia. */
 export interface Registros {
   rotinas: Rotina[];
+  /**
+   * Versões das rotinas (Etapa 7): cada dia conta pela regra daquele dia. Sem a
+   * lista, vale o estado atual das rotinas.
+   */
+  versoes?: import("./versoes").VersaoRotina[];
   registros: RegistroRotina[];
   missoes: Missao[];
   projetos: Projeto[];

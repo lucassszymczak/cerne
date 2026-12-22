@@ -8,7 +8,7 @@ import { useSessao } from "../app/sessao";
 import { useAnotar } from "../app/Casca";
 import { usarCoringa } from "../app/acoes";
 import { useAparencia } from "../app/tema";
-import { AREAS, OURO, coringasDisponiveis, mesDe, nivel, podeUsarCoringa, somarDias, versaoDoPremio, RODADAS_PREMIO_COMPLETO } from "../jogo";
+import { AREAS, OURO, coringasDisponiveis, mesDe, nivel, podeUsarCoringa, somarDias, versaoDoPremio, rodadasPremioCompleto } from "../jogo";
 import { Floresta, GotasNoCartao, descreverFloresta } from "../floresta/Floresta";
 import { NOME_FASE, especiePorSlug } from "../floresta/especies";
 import { TEMAS, luzDoTema } from "../floresta/cena";
@@ -28,7 +28,7 @@ export function Temporada({ jogo, aba }: { jogo: Jogo; aba: "temporada" | "loja"
   const nomeLuz = TEMAS.find((x) => x.tema === tema)!.nomeLuz;
   const estacao = NOME_ESTACAO[jogo.estacao];
   const abrirAnotar = useAnotar();
-  const sub = `${diaMes(t.inicio)} a ${diaMes(t.fim)} · ${jogo.rodada ? `rodada ${jogo.rodada} de 12 · ${estacao}` : "pré-temporada"}`;
+  const sub = `${diaMes(t.inicio)} a ${diaMes(t.fim)} · ${jogo.rodada ? `rodada ${jogo.rodada} de ${jogo.rodadasTotal} · ${estacao}` : "pré-temporada"}`;
   return (
     <main className={`conteudo temporada${aba === "temporada" ? " com-cena" : ""}`} aria-labelledby="t-temporada">
       {aba === "temporada" && (
@@ -102,7 +102,7 @@ export function EstaRodada({ jogo, link, cheia }: { jogo: Jogo; link?: boolean; 
         {(cheia || link) && luzDoTema(tema) === "chuva" && <GotasNoCartao />}
         <span className="legenda caixa" id="t-esta">Fim da temporada</span>
         <h2>{plural(adultas, "árvore", "árvores")} e {plural(perdidas, "muda", "mudas")}</h2>
-        <span className="apoio">Prêmio da temporada liberado, na versão {versaoDoPremio(jogo.vencidas) === "completa" ? "completa" : "mínima"}. A Temporada 2 recomeça no verão, com esta floresta ao fundo.</span>
+        <span className="apoio">Prêmio da temporada liberado, na versão {versaoDoPremio(jogo.vencidas, jogo.rodadasTotal) === "completa" ? "completa" : "mínima"}. A Temporada 2 recomeça no verão, com esta floresta ao fundo.</span>
       </section>
     );
   }
@@ -113,7 +113,7 @@ export function EstaRodada({ jogo, link, cheia }: { jogo: Jogo; link?: boolean; 
         {(cheia || link) && luzDoTema(tema) === "chuva" && <GotasNoCartao />}
       <div className="cartao-cab">
         <span className="legenda caixa" id="t-esta">Esta rodada</span>
-        <span className="pilula">{cheia ? `rodada ${res.rodada} de 12` : `${estacao} · ${nomeLuz}`}</span>
+        <span className="pilula">{cheia ? `rodada ${res.rodada} de ${jogo.rodadasTotal}` : `${estacao} · ${nomeLuz}`}</span>
       </div>
       <h2 className="tp-especie">{esp.nome} · {NOME_FASE[atual.fase]}</h2>
       <div className="status-linha">
@@ -147,7 +147,7 @@ function Passe({ jogo }: { jogo: Jogo }) {
       <Explica termo="passe" />
       <ol className="passe" aria-label="Rodadas do passe">
         {jogo.resultados.map((r) => {
-          const marco = marcos.some((m) => m.semana === r.rodada);
+          const marco = marcos.some((m) => m.semanaReal === r.rodada);
           const estado = r.status === "vencida" ? "vencida" : r.rodada === jogo.rodada ? "atual" : r.status === "perdida" ? "perdida" : "futura";
           const palavra = { vencida: "vencida", atual: "em andamento", perdida: "não vencida", futura: "pela frente" }[estado];
           return (
@@ -166,10 +166,10 @@ function Passe({ jogo }: { jogo: Jogo }) {
           return (
             <div key={m.semana} className="linha-marco">
               <div>
-                <span className={premio ? "ouro-txt titulo-marco" : "titulo-marco"}>{premio ? "Prêmio da temporada" : `Semana ${m.semana}`}</span>
+                <span className={premio ? "ouro-txt titulo-marco" : "titulo-marco"}>{premio ? "Prêmio da temporada" : `Semana ${m.semanaReal}`}</span>
                 <span className="apoio">
                   {premio
-                    ? [txt?.recompensa, txt?.recompensa_minima && `com menos de ${RODADAS_PREMIO_COMPLETO} rodadas: ${txt.recompensa_minima}`].filter(Boolean).join(" · ") || "Definido em Ajustes"
+                    ? [txt?.recompensa, txt?.recompensa_minima && `com menos de ${rodadasPremioCompleto(jogo.rodadasTotal)} rodadas: ${txt.recompensa_minima}`].filter(Boolean).join(" · ") || "Definido em Ajustes"
                     : txt?.recompensa || `+${m.semana === 4 ? 100 : 150} ouro e uma conquista`}
                 </span>
               </div>
@@ -183,7 +183,7 @@ function Passe({ jogo }: { jogo: Jogo }) {
         })}
       </div>
       <span className="legenda">
-        {prox ? `Faltam ${plural(prox.faltam, "rodada vencida", "rodadas vencidas")} para o marco da semana ${prox.semana}.` : "Todos os marcos liberados."} Cheio: vencida. Tracejado: rodada atual. Borda dourada: marcos.
+        {prox ? `Faltam ${plural(prox.faltam, "rodada vencida", "rodadas vencidas")} para o marco da semana ${prox.semanaReal}.` : "Todos os marcos liberados."} Cheio: vencida. Tracejado: rodada atual. Borda dourada: marcos.
       </span>
     </section>
   );

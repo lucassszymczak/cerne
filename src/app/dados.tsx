@@ -4,7 +4,7 @@ import { useSessao } from "./sessao";
 import type { Linha } from "../dados/tabelas";
 import { TABELAS_LOCAIS, type TabelaLocal } from "../dados/local";
 import {
-  diaLocal, marcosDoPasse, nivel, ouroDaTemporada, resultadosDaTemporada, rodadaDoDia, rodadasVencidas,
+  diaLocal, marcosDoPasse, rodadasDaTemporada, nivel, ouroDaTemporada, resultadosDaTemporada, rodadaDoDia, rodadasVencidas,
   statusDoDia, xpDoDia, xpDosDias, somarDias, diasEntre,
   type Area, type Bau, type Marco, type Rotina, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
 } from "../jogo";
@@ -55,6 +55,7 @@ export function useJogo() {
     const marcos = tabelas.marcos.length ? (tabelas.marcos as unknown as Marco[]) : MARCOS_PADRAO;
     const r: Registros = {
       rotinas: tabelas.rotinas as never,
+      versoes: tabelas.rotinas_versoes as never,
       registros: tabelas.rotinas_registro as never,
       missoes: tabelas.missoes as never,
       projetos: tabelas.projetos as never,
@@ -67,7 +68,8 @@ export function useJogo() {
     const rodada = rodadaDoDia(temporada, hoje);
     const resultados = resultadosDaTemporada(temporada, r, hoje);
     const vencidas = rodadasVencidas(resultados);
-    const passe = marcosDoPasse(marcos, vencidas);
+    const rodadasTotal = rodadasDaTemporada(temporada);
+    const passe = marcosDoPasse(marcos, vencidas, rodadasTotal);
     const ate = hoje < temporada.fim ? hoje : temporada.fim;
     const diasTemporada = preTemporada ? [] : Array.from({ length: diasEntre(temporada.inicio, ate) + 1 }, (_, i) => somarDias(temporada.inicio, i));
     const xpTemporada = xpDosDias(r, diasTemporada);
@@ -77,7 +79,7 @@ export function useJogo() {
       baus: tabelas.baus as unknown as Bau[], resgates: tabelas.resgates as unknown as Resgate[], hoje,
     });
     return {
-      agora, hoje, temporada, preTemporada, rodada, resultados, vencidas, passe, ouro,
+      agora, hoje, temporada, rodadasTotal, preTemporada, rodada, resultados, vencidas, passe, ouro,
       registros: r,
       tabelas,
       status: statusDoDia(r, hoje),
@@ -99,7 +101,7 @@ export function useJogo() {
       marcos: tabelas.marcos as unknown as MarcoApp[],
       plantios: tabelas.plantios as unknown as PlantioApp[],
       arvores: arvoresDaTemporada(resultados, tabelas.plantios as unknown as PlantioApp[], rodada),
-      estacao: estacaoDaCena(rodada),
+      estacao: estacaoDaCena(rodada, rodadasTotal),
       baus: tabelas.baus as unknown as BauApp[],
       cupons: tabelas.cupons as unknown as CupomApp[],
       resgates: tabelas.resgates as unknown as ResgateApp[],

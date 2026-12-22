@@ -382,3 +382,18 @@ select.campo option { color: #111; }
   font-family: "Courier Prime", "Courier New", monospace; font-weight: 700; color: var(--tinta); white-space: nowrap;
 }
 .cupom-texto small { font-weight: 700; }
+
+/* Confirmação (Etapa 7): folha curta, a pergunta e o que vai acontecer */
+.folha.confirmar { max-width: 420px; }
+.folha.confirmar h2 { font-size: 20px; line-height: 26px; font-weight: 500; margin: 0; }
+.folha.confirmar p { margin: 0; }
+/* Trava (Etapa 7): o valor como texto, com cadeado, e a frase do porquê embaixo */
+.trava { display: flex; flex-direction: column; gap: 4px; }
+.trava-valor { display: flex; align-items: center; gap: 6px; }
+.trava-valor svg { color: var(--tx3); flex: none; }
+.trava-frase { font-size: 13px; line-height: 17px; color: var(--tx2); }
+/* travada não é apagada: o cadeado e a frase explicam (contraste mantido) */
+button.pilula:disabled[data-travada] { opacity: 1; }
+button.pilula:disabled[data-travada] svg { color: var(--tx3); }
+.duas-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.duas-colunas .campo { min-width: 0; width: 100%; }

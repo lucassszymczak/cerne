@@ -23,7 +23,8 @@ export function VigiaConquistas({ jogo }: { jogo: Jogo }) {
       for (const sem of chave.split(",").map(Number)) {
         const k = chaveDoMarco(jogo.temporada.numero, sem);
         if (jogo.conquistas.some((c) => c.chave === k)) continue;
-        const nome = sem === 12 ? "Prêmio da temporada liberado" : `Marco da semana ${sem}`;
+        const real = jogo.passe.find((m) => m.semana === sem)?.semanaReal ?? sem;
+        const nome = sem === 12 ? "Prêmio da temporada liberado" : `Marco da semana ${real}`;
         const nova = await registrarConquista(sync, k, nome);
         const marco = jogo.marcos.find((m) => m.semana === sem);
         if (marco && !marco.liberado_em) await sync.gravar("marcos", { id: marco.id, liberado_em: new Date().toISOString() });

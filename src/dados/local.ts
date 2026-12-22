@@ -32,13 +32,16 @@ export const TABELAS_LOCAIS = TABELAS.filter((t) => !SO_NO_SERVIDOR.has(t)) as T
 
 /** Um banco por usuário: trocar de conta no mesmo aparelho não mistura dados. */
 export function abrirLocal(userId: string): Promise<BancoLocal> {
-  return openDB<CerneDB>(`cerne-${userId}`, 1, {
-    upgrade(db) {
-      for (const t of TABELAS_LOCAIS) db.createObjectStore(t, { keyPath: "id" });
-      const fila = db.createObjectStore("fila", { keyPath: "seq", autoIncrement: true });
-      fila.createIndex("porLinha", ["tabela", "id"]);
-      db.createObjectStore("rejeitadas", { keyPath: "seq", autoIncrement: true });
-      db.createObjectStore("meta");
+  // versão 2 (Etapa 7): entra rotinas_versoes; as gavetas que já existem ficam como estão
+  return openDB<CerneDB>(`cerne-${userId}`, 2, {
+    upgrade(db, versaoAntiga) {
+      for (const t of TABELAS_LOCAIS) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: "id" });
+      if (versaoAntiga < 1) {
+        const fila = db.createObjectStore("fila", { keyPath: "seq", autoIncrement: true });
+        fila.createIndex("porLinha", ["tabela", "id"]);
+        db.createObjectStore("rejeitadas", { keyPath: "seq", autoIncrement: true });
+        db.createObjectStore("meta");
+      }
     },
   });
 }

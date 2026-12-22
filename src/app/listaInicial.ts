@@ -1,6 +1,7 @@
 // A lista do Lucas (CLAUDE.md, 18/12), pré-preenchida no primeiro acesso.
 import type { Sync } from "../dados/sync";
-import type { Area } from "../jogo";
+import { diaLocal, versaoDeHoje, type Area, type Rotina } from "../jogo";
+import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { T1_PADRAO } from "./padroes";
 
@@ -63,7 +64,10 @@ export async function gravarListaInicial(sync: Sync, l: ListaInicial) {
   await sync.gravar("combos", { id: combos.manha, nome: "Manhã", periodo: "manha" });
   await sync.gravar("combos", { id: combos.noite, nome: "Noite", periodo: "noite" });
   for (const { chave, combo, ...r } of l.rotinas) {
-    await sync.gravar("rotinas", { id: idDe(u, "rotina", chave), ...r, nome: r.nome.trim(), combo_id: combos[combo], ativa: true });
+    const rotina = { id: idDe(u, "rotina", chave), ...r, nome: r.nome.trim(), combo_id: combos[combo], ativa: true };
+    await sync.gravar("rotinas", rotina);
+    // a rotina nasce com a primeira versão (Etapa 7)
+    await sync.gravar("rotinas_versoes", { ...versaoDeHoje(rotina as Rotina, [], diaLocal(new Date()), () => idDe(u, "rotina-versao", chave)) } as unknown as Linha);
   }
   for (const { chave, ...i } of l.loja) await sync.gravar("loja_itens", { id: idDe(u, "loja", chave), nome: i.nome.trim(), preco: i.preco, ativo: true });
   await sync.gravar("preferencias", { id: u });

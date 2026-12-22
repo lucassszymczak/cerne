@@ -2,14 +2,19 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { IconArrowDown, IconArrowUp, IconChevronDown, IconCopy, IconPlus, IconX } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconChevronDown, IconCopy, IconLock, IconPlus, IconX } from "@tabler/icons-react";
+import { Travado } from "./Detalhes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { sair, useEstadoSync, useSessao } from "../app/sessao";
-import { novoId } from "../app/acoes";
+import { apagarRotina, gravarRotina, novoId, rotinaTemRegistros } from "../app/acoes";
+import { useConfirmar } from "../ui/Confirmar";
 import { ENDERECO_CAPTURA, gerarToken, listarTokens, revogarToken, type TokenInfo } from "../app/captura";
 import { exportar, importar, lerBackup, nomeDoArquivo } from "../app/backup";
 import { Interruptor } from "../ui/Foco";
-import { AREAS, type Area } from "../jogo";
+import {
+  AREAS, FRASES_TRAVA, RODADAS_MAXIMAS, RODADAS_MINIMAS, estacaoDaRodada, fimDaTemporada, levesPadrao, mudouOQueConta, podeMudarFim, podeMudarInicio,
+  proporcional, rodadasDaTemporada, rodadasPremioCompleto, semanaJaComecou, semanasLevesPermitidas, type Area,
+} from "../jogo";
 import { NOME_AREA, dataCurta, numero } from "../ui/textos";
 import { AjustesDaEscrita } from "./Escrever";
 import { efeitosDe, META_PADRAO } from "../ui/maquina";
@@ -82,8 +87,10 @@ function Rotinas({ jogo }: { jogo: Jogo }) {
     if (!sync) return;
     const a = lista[i], b = lista[i + d];
     if (!a || !b) return;
-    await sync.gravar("rotinas", { id: a.id, ordem_no_combo: b.ordem_no_combo ?? i + d + 1 });
-    await sync.gravar("rotinas", { id: b.id, ordem_no_combo: a.ordem_no_combo ?? i + 1 });
+    // a ordem no combo conta no placar: vale a partir de hoje
+    const versoes = jogo.registros.versoes ?? [];
+    await gravarRotina(sync, todas, versoes, { id: a.id, ordem_no_combo: b.ordem_no_combo ?? i + d + 1 }, jogo.hoje);
+    await gravarRotina(sync, todas, versoes, { id: b.id, ordem_no_combo: a.ordem_no_combo ?? i + 1 }, jogo.hoje);
   };
   const linha = (r: RotinaApp, lista?: RotinaApp[], i?: number) => (
     <div key={r.id} className="linha-rotina">
@@ -126,6 +133,15 @@ function EditarRotina({ jogo, rotina, fechar }: { jogo: Jogo; rotina: RotinaApp 
     conta_para_o_dia: rotina?.conta_para_o_dia ?? false, combo_id: (rotina?.combo_id as string | null) ?? "", ativa: rotina?.ativa ?? true,
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  const confirmar = useConfirmar();
+  const versoes = jogo.registros.versoes ?? [];
+  const temRegistros = !!rotina && rotinaTemRegistros(jogo.registros.registros, rotina.id);
+  const comoFica = {
+    area: f.area, unidade: f.unidade || null, quantidade_completa: f.unidade ? Number(f.quantidade_completa) : null,
+    quantidade_minima: f.unidade ? Number(f.quantidade_minima) : null, conta_para_o_dia: f.conta_para_o_dia,
+    combo_id: f.combo_id || null, ordem_no_combo: (f.combo_id || null) === ((rotina?.combo_id as string | null) ?? null) ? rotina?.ordem_no_combo ?? null : -1, ativa: f.ativa,
+  };
+  const mudaPlacar = !!rotina && mudouOQueConta(rotina, comoFica);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     window.addEventListener("keydown", esc);
@@ -147,14 +163,14 @@ function EditarRotina({ jogo, rotina, fechar }: { jogo: Jogo; rotina: RotinaApp 
     const ordem = combo && (mudouCombo || !rotina?.ordem_no_combo)
       ? Math.max(0, ...todas.filter((r) => r.combo_id === combo).map((r) => r.ordem_no_combo ?? 0)) + 1
       : combo ? rotina?.ordem_no_combo ?? 1 : null;
-    await sync.gravar("rotinas", {
+    await gravarRotina(sync, todas, versoes, {
       id: rotina?.id ?? novoId(), nome: f.nome.trim(), area: f.area,
       versao_completa: f.versao_completa.trim(), versao_minima: f.versao_minima.trim(),
       unidade: f.unidade || null,
       quantidade_completa: f.unidade ? Number(f.quantidade_completa) : null,
       quantidade_minima: f.unidade ? Number(f.quantidade_minima) : null,
       conta_para_o_dia: f.conta_para_o_dia, combo_id: combo, ordem_no_combo: ordem, ativa: f.ativa,
-    });
+    }, jogo.hoje);
     fechar();
   };
   return createPortal(
@@ -192,9 +208,34 @@ function EditarRotina({ jogo, rotina, fechar }: { jogo: Jogo; rotina: RotinaApp 
             {jogo.combos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select></div>
         <Interruptor rotulo="Conta para o dia" descricao="Entra na rotina mínima (de 1 a 3)." ligado={f.conta_para_o_dia} mudar={(v) => set("conta_para_o_dia", v)} />
-        <Interruptor rotulo="Ativa" descricao="Pausada, some do Hoje; o histórico fica." ligado={f.ativa} mudar={(v) => set("ativa", v)} />
+        <Interruptor rotulo="Ativa" descricao={FRASES_TRAVA.desativarRotina} ligado={f.ativa} mudar={(v) => set("ativa", v)} />
+        {mudaPlacar && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
         {problema && <span className="apoio" role="status">{problema}</span>}
         <button type="submit" className="botao botao-principal" disabled={!!problema}>Salvar rotina</button>
+        {rotina && (temRegistros ? (
+          rotina.ativa && (
+            <div className="trava">
+              <button type="button" className="botao" onClick={async () => {
+                if (!sync) return;
+                const outras = todas.filter((r) => r.id !== rotina.id && r.ativa && r.conta_para_o_dia).length;
+                if (rotina.conta_para_o_dia && outras === 0) return;
+                if (!(await confirmar({ titulo: `Desativar ${rotina.nome}?`, texto: FRASES_TRAVA.desativarRotina, acao: "Desativar" }))) return;
+                await gravarRotina(sync, todas, versoes, { id: rotina.id, ativa: false }, jogo.hoje);
+                fechar();
+              }}>Desativar</button>
+              <span className="trava-frase">{rotina.conta_para_o_dia && todas.filter((r) => r.id !== rotina.id && r.ativa && r.conta_para_o_dia).length === 0
+                ? "Esta é a única rotina que conta para o dia. Escolha outra antes de desativar."
+                : FRASES_TRAVA.rotinaComRegistros}</span>
+            </div>
+          )
+        ) : (
+          <button type="button" className="botao" onClick={async () => {
+            if (!sync) return;
+            if (!(await confirmar({ titulo: `Apagar ${rotina.nome}?`, texto: "Ela ainda não tem nenhum dia registrado, então nada no placar muda.", acao: "Apagar" }))) return;
+            await apagarRotina(sync, jogo.registros.registros, versoes, rotina.id);
+            fechar();
+          }}>Apagar</button>
+        ))}
       </form>
     </div>,
     document.body,
@@ -203,48 +244,108 @@ function EditarRotina({ jogo, rotina, fechar }: { jogo: Jogo; rotina: RotinaApp 
 
 // ---------- Temporada ----------
 
+const NOME_EST: Record<string, string> = { verao: "Verão", outono: "Outono", inverno: "Inverno", primavera: "Primavera" };
+
+/** Divisão automática das estações pelas rodadas: "Verão 1 a 3 · Outono 4 a 6…" */
+function divisaoDasEstacoes(total: number) {
+  const partes: { estacao: string; de: number; ate: number }[] = [];
+  for (let r = 1; r <= total; r++) {
+    const e = estacaoDaRodada(r, total);
+    const ult = partes[partes.length - 1];
+    if (ult && ult.estacao === e) ult.ate = r;
+    else partes.push({ estacao: e, de: r, ate: r });
+  }
+  return partes.map((p) => `${NOME_EST[p.estacao]} ${p.de === p.ate ? `na ${p.de}` : `${p.de} a ${p.ate}`}`).join(" · ");
+}
+
 function AjustesTemporada({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const t = jogo.temporada;
+  const hoje = jogo.hoje;
   const [inicio, setInicio] = useState(t.inicio);
   const [fim, setFim] = useState(t.fim);
-  const [leves, setLeves] = useState(t.semanas_leves.join(", "));
+  const [leves, setLeves] = useState<number[]>(t.semanas_leves);
   const [marcos, setMarcos] = useState(() => jogo.marcos.map((m) => ({ id: m.id, semana: m.semana, recompensa: m.recompensa ?? "", recompensa_minima: m.recompensa_minima ?? "" })));
   const [salvo, setSalvo] = useState(false);
-  const semanas = leves.split(/[^\d]+/).filter(Boolean).map(Number);
-  const domingo = new Date(`${inicio}T12:00:00Z`).getUTCDay() === 0;
-  const problema = !domingo ? "A temporada começa num domingo."
-    : fim <= inicio ? "O fim vem depois do início."
-      : semanas.some((s) => s < 1 || s > 12) ? "Semanas leves entre 1 e 12." : null;
+  // a temporada já começou: início e fim travam; as semanas que já começaram, também
+  const travada = hoje >= t.inicio;
+  const checaInicio = inicio !== t.inicio ? podeMudarInicio(t, inicio, hoje) : { pode: true as const, motivo: undefined };
+  const checaFim = podeMudarFim(t, inicio, fim, hoje);
+  const problema = (!checaInicio.pode && checaInicio.motivo) || (!checaFim.pode && checaFim.motivo) || null;
+  const total = problema ? rodadasDaTemporada(t) : rodadasDaTemporada({ inicio, fim });
+  const base = problema ? t : { ...t, inicio, fim };
+  const travadas = Array.from({ length: total }, (_, i) => i + 1).filter((s) => semanaJaComecou(t, s, hoje));
+  // trocar o tamanho leva as semanas leves padrão junto (se ainda eram as padrão)
+  const mudarTamanho = (novoInicio: string, novoFim: string) => {
+    const antes = rodadasDaTemporada({ inicio, fim });
+    const depois = rodadasDaTemporada({ inicio: novoInicio, fim: novoFim });
+    if (depois !== antes && [...leves].sort((x, y) => x - y).join() === levesPadrao(antes).join()) setLeves(levesPadrao(depois));
+    setInicio(novoInicio); setFim(novoFim); setSalvo(false);
+  };
+  const alternar = (s: number) => { setLeves((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s])); setSalvo(false); };
   const salvar = async () => {
     if (!sync || problema || !jogo.temporadaId) return;
-    await sync.gravar("temporadas", { id: jogo.temporadaId, inicio, fim, semanas_leves: [...new Set(semanas)].sort((a, b) => a - b) });
+    const semanas_leves = semanasLevesPermitidas(base, leves.filter((s) => s <= total), hoje);
+    await sync.gravar("temporadas", { id: jogo.temporadaId, inicio: base.inicio, fim: base.fim, semanas_leves });
     for (const m of marcos) await sync.gravar("marcos", { id: m.id, recompensa: m.recompensa.trim(), recompensa_minima: m.semana === 12 ? m.recompensa_minima.trim() || null : null });
+    setLeves(semanas_leves);
     setSalvo(true);
   };
+  const semanaDoMarco = (sem: number) => proporcional(sem, total);
+  const premio = rodadasPremioCompleto(total);
   return (
     <>
-      <div className="dois">
-        <div><label className="rotulo" htmlFor="t-ini">Início (domingo)</label>
-          <input id="t-ini" type="date" className="campo" value={inicio} onChange={(e) => { setInicio(e.target.value); setSalvo(false); }} /></div>
-        <div><label className="rotulo" htmlFor="t-fim">Fim (sábado)</label>
-          <input id="t-fim" type="date" className="campo" value={fim} onChange={(e) => { setFim(e.target.value); setSalvo(false); }} /></div>
+      {travada ? (
+        <div className="trava">
+          <Travado rotulo="Início" valor={dataCurta(t.inicio)} />
+          <Travado rotulo="Fim" valor={`${dataCurta(t.fim)} · ${total} rodadas`} />
+          <span className="trava-frase">{FRASES_TRAVA.inicioTravado} {FRASES_TRAVA.fimTravado.replace("A temporada já começou. ", "")}</span>
+        </div>
+      ) : (
+        <div className="duas-colunas">
+          <div><label className="rotulo" htmlFor="t-ini">Início (domingo)</label>
+            <input id="t-ini" type="date" className="campo" value={inicio} min={hoje} step={7}
+              onChange={(e) => e.target.value && mudarTamanho(e.target.value, fimDaTemporada(e.target.value, rodadasDaTemporada({ inicio, fim })))} /></div>
+          <div><label className="rotulo" htmlFor="t-fim">Fim (sábado)</label>
+            <input id="t-fim" type="date" className="campo" value={fim} step={7}
+              min={fimDaTemporada(inicio, RODADAS_MINIMAS)} max={fimDaTemporada(inicio, RODADAS_MAXIMAS)}
+              onChange={(e) => e.target.value && mudarTamanho(inicio, e.target.value)} /></div>
+        </div>
+      )}
+      <div className="trava" role="status">
+        <span><b style={{ fontWeight: 500 }}>{total} rodadas</b>, de {dataCurta(base.inicio)} a {dataCurta(base.fim)}.</span>
+        <span className="apoio">Estações: {divisaoDasEstacoes(total)}.</span>
+        <span className="apoio">Marcos nas semanas {semanaDoMarco(4)}, {semanaDoMarco(8)} e {total}; prêmio completo com {premio} rodadas vencidas.</span>
       </div>
-      <div><label className="rotulo" htmlFor="t-leves">Semanas leves (meta de 3 dias)</label>
-        <input id="t-leves" className="campo" value={leves} onChange={(e) => { setLeves(e.target.value); setSalvo(false); }} /></div>
+      <div className="grupo">
+        <span className="rotulo" id="t-leves">Semanas leves (meta de 3 dias)</span>
+        <div className="chips-quebra" role="group" aria-labelledby="t-leves">
+          {Array.from({ length: total }, (_, i) => i + 1).map((s) => {
+            const presa = travadas.includes(s);
+            const marcada = presa ? t.semanas_leves.includes(s) : leves.includes(s);
+            return (
+              <button key={s} type="button" className={`pilula${marcada ? " ativa" : ""}`} aria-pressed={marcada} disabled={presa}
+                aria-label={`Semana ${s}${presa ? ", já começou" : ""}`} data-travada={presa || undefined} onClick={() => alternar(s)}>
+                {presa && <IconLock size={14} stroke={1.8} aria-hidden="true" />}{s}
+              </button>
+            );
+          })}
+        </div>
+        {travadas.length > 0 && <span className="trava-frase">{FRASES_TRAVA.semanaLeveTravada}</span>}
+      </div>
       {marcos.map((m, i) => (
         <div key={m.id} className="grupo">
-          <label className="rotulo" htmlFor={`m-${m.semana}`}>{m.semana === 12 ? "Prêmio da temporada (versão completa)" : `Recompensa do marco da semana ${m.semana}`}</label>
+          <label className="rotulo" htmlFor={`m-${m.semana}`}>{m.semana === 12 ? "Prêmio da temporada (versão completa)" : `Recompensa do marco da semana ${semanaDoMarco(m.semana)}`}</label>
           <input id={`m-${m.semana}`} className="campo" value={m.recompensa} maxLength={140}
             onChange={(e) => { setMarcos((x) => x.map((y, j) => (j === i ? { ...y, recompensa: e.target.value } : y))); setSalvo(false); }} />
           {m.semana === 12 && <>
-            <label className="rotulo" htmlFor="m-12-min">Versão mínima (menos de 9 rodadas)</label>
+            <label className="rotulo" htmlFor="m-12-min">Versão mínima (menos de {premio} rodadas)</label>
             <input id="m-12-min" className="campo" value={m.recompensa_minima} maxLength={140}
               onChange={(e) => { setMarcos((x) => x.map((y, j) => (j === i ? { ...y, recompensa_minima: e.target.value } : y))); setSalvo(false); }} />
           </>}
         </div>
       ))}
-      <span className="legenda">O ouro dos marcos (+100 e +150) e as rodadas necessárias (3, 6 e 9) são regras do jogo e não mudam aqui.</span>
+      <span className="legenda">O ouro dos marcos (+100 e +150) não muda. As semanas dos marcos, as rodadas necessárias e as estações acompanham o tamanho da temporada (em 12 rodadas: semanas 4, 8 e 12, com 3, 6 e 9 vencidas).</span>
       {problema && <span className="apoio" role="status">{problema}</span>}
       <button type="button" className="botao" disabled={!!problema || !jogo.temporadaId} onClick={salvar}>{salvo ? "Salvo" : "Salvar temporada"}</button>
     </>
@@ -400,7 +501,7 @@ function Conta() {
       <div className="status-linha"><span>Conta</span><span className="apoio">{sessao?.user.email ?? "—"}</span></div>
       <div className="status-linha"><span>Última sincronização</span><span className="apoio">{ultima}{estado?.pendentes ? ` · ${estado.pendentes} na fila` : ""}</span></div>
       <div className="status-linha"><span>Espaço usado</span><span className="apoio">{espaco ? `cerca de ${espaco} de 500 MB do plano gratuito` : "calculando…"}</span></div>
-      <span className="legenda">Cerne: o miolo do tronco e o essencial. Planner de temporadas de 12 rodadas, com a floresta e a Roda da vida. <Link to="/aparencia" className="link">Aparência</Link></span>
+      <span className="legenda">Cerne: o miolo do tronco e o essencial. Planner de temporadas de rodadas semanais, com a floresta e a Roda da vida. <Link to="/aparencia" className="link">Aparência</Link></span>
       <button type="button" className="botao" onClick={() => void sair()}>Sair desta conta</button>
     </>
   );

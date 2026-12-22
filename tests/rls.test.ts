@@ -23,6 +23,7 @@ function linhas(u: string): Array<[string, Record<string, unknown>]> {
     ["missoes", { id: id(u, 5), titulo: "Missão" }],
     ["combos", { id: id(u, 6), nome: "Manhã", periodo: "manha" }],
     ["rotinas", { id: id(u, 7), nome: "Oração", area: "fe", versao_completa: "a oração", versao_minima: "5 min" }],
+    ["rotinas_versoes", { id: id(u, 21), rotina_id: id(u, 7), vale_de: "2027-01-04", area: "fe", conta_para_o_dia: false, ativa: true }],
     ["rotinas_registro", { id: id(u, 8), rotina_id: id(u, 7), data: "2027-01-04", versao: "completa" }],
     ["blocos_foco", { id: id(u, 9), inicio: "2027-01-04T12:00:00Z", termino_previsto: "2027-01-04T13:30:00Z", duracao: 90, area: "trabalho" }],
     ["paginas", { id: id(u, 10), data: "2027-01-04", texto: "segredo" }],

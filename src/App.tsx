@@ -23,6 +23,7 @@ import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
 import { ProvedorCelebrar } from "./ui/Celebrar";
+import { ProvedorConfirmar } from "./ui/Confirmar";
 import { useEstadoSync } from "./app/sessao";
 
 function Telas() {
@@ -74,8 +75,10 @@ export function App() {
     <HashRouter>
       <ProvedorSessao>
         <ProvedorCelebrar>
-          <div className="fundo" aria-hidden="true" />
-          <Rotas />
+          <ProvedorConfirmar>
+            <div className="fundo" aria-hidden="true" />
+            <Rotas />
+          </ProvedorConfirmar>
         </ProvedorCelebrar>
       </ProvedorSessao>
     </HashRouter>

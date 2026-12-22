@@ -2,6 +2,7 @@
 import { diaLocal } from "./datas";
 import { registroDoDia, versaoFeita } from "./dia";
 import { AREAS, type Area, type Dia, type Registros, type Rotina } from "./tipos";
+import { rotinasNoDia } from "./versoes";
 
 export const TETO_XP_DIA = 40;
 export const XP = {
@@ -42,8 +43,10 @@ export function eventosDoDia(r: Registros, dia: Dia): EventoXp[] {
   const areaProjeto = new Map(r.projetos.map((p) => [p.id, p.area ?? null]));
 
   // Rotinas: +1 cada (completa ou mínima)
+  // cada rotina pela versão que valia no dia (desativar hoje não apaga o XP de antes)
+  const doDia = rotinasNoDia(r.rotinas, r.versoes, dia);
   const feitas = new Map<string, { rotina: Rotina; em: string }>();
-  for (const rotina of r.rotinas.filter((x) => x.ativa)) {
+  for (const rotina of doDia.filter((x) => x.ativa)) {
     const reg = registroDoDia(r.registros, rotina.id, dia);
     if (versaoFeita(rotina, reg) && reg) {
       feitas.set(rotina.id, { rotina, em: reg.atualizado_em });
@@ -53,7 +56,7 @@ export function eventosDoDia(r: Registros, dia: Dia): EventoXp[] {
 
   // Combos completos: bônus distribuído, 1 a 1, pelas áreas das rotinas na ordem do combo
   const combos = new Map<string, Rotina[]>();
-  for (const rotina of r.rotinas.filter((x) => x.ativa && x.combo_id)) {
+  for (const rotina of doDia.filter((x) => x.ativa && x.combo_id)) {
     combos.set(rotina.combo_id!, [...(combos.get(rotina.combo_id!) ?? []), rotina]);
   }
   for (const membros of combos.values()) {

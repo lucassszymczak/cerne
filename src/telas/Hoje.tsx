@@ -14,7 +14,7 @@ import { NumeroQueSobe, useEntrou, voarMoeda } from "../ui/ouro";
 import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
 import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
 import { NOME_AREA } from "../ui/textos";
-import { XP, diaDaTemporada, ehSemanaLeve, somarDias, top3 } from "../jogo";
+import { XP, diaDaTemporada, ehSemanaLeve, somarDias, top3, travaDaMissao } from "../jogo";
 
 export function Hoje({ jogo }: { jogo: Jogo }) {
   const r = jogo.rodada;
@@ -46,7 +46,7 @@ function Saudacao({ jogo }: { jogo: Jogo }) {
       {jogo.preTemporada ? (
         <span className="linha">Pré-temporada · a Temporada {t.numero} começa {dataCurta(t.inicio)}</span>
       ) : rodada ? (
-        <span className="linha">Rodada {rodada} de 12 · dia {diaDaTemporada(t, hoje).dia} de {diaDaTemporada(t, hoje).total} da temporada</span>
+        <span className="linha">Rodada {rodada} de {jogo.rodadasTotal} · dia {diaDaTemporada(t, hoje).dia} de {diaDaTemporada(t, hoje).total} da temporada</span>
       ) : (
         <span className="linha">Temporada {t.numero} encerrada</span>
       )}
@@ -84,7 +84,7 @@ export function Consistencia({ jogo }: { jogo: Jogo }) {
           <span className="numero-painel">{atual?.diasVencidos ?? 0}<sup>/{atual?.meta ?? 5}</sup></span>
           <span className="legenda">{atual ? `rodada ${atual.rodada}` : "rodada"}</span>
         </div>
-        <div><span className="numero-painel">{jogo.vencidas}<sup>/12</sup></span><span className="legenda">rodadas vencidas</span></div>
+        <div><span className="numero-painel">{jogo.vencidas}<sup>/{jogo.rodadasTotal}</sup></span><span className="legenda">rodadas vencidas</span></div>
       </div>
       <span className="legenda">Colunas: semanas; linhas: dom a sáb. Cheio: vencido. Tracejado: hoje e semanas leves {t.semanas_leves.join(" e ")}.</span>
     </section>
@@ -131,9 +131,9 @@ function Top3({ jogo }: { jogo: Jogo }) {
         m ? (
           <div key={m.id} className={`linha-item${m.status === "feita" ? " feita" : ""}`}>
             <div>
-              <button type="button" className="marcar" aria-pressed={m.status === "feita"}
+              <button type="button" className="marcar" aria-pressed={m.status === "feita"} disabled={travaDaMissao(m, jogo.hoje, jogo.baus).travada}
                 aria-label={`${m.status === "feita" ? "Desfazer" : "Concluir"} ${m.titulo}`}
-                onClick={() => sync && concluirMissao(sync, m.id, m.status !== "feita")}>
+                onClick={() => sync && !travaDaMissao(m, jogo.hoje, jogo.baus).travada && concluirMissao(sync, m.id, m.status !== "feita")}>
                 <span><Check /></span>
               </button>
               <Link to={`/missoes/${m.id}`} className="titulo" style={{ color: "inherit", textDecoration: "none" }}>
@@ -184,7 +184,7 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
       </div>
       <Deslizar feito={!!principal && principal.status === "feita"} desabilitado={!principal}
         texto={principal ? "Deslize para concluir a missão" : "Escolha a missão principal"}
-        onMudar={(f) => principal && sync && concluirMissao(sync, principal.id, f)} />
+        onMudar={(f) => principal && sync && !travaDaMissao(principal, jogo.hoje, jogo.baus).travada && concluirMissao(sync, principal.id, f)} />
       {status.vencido ? (
         <div className="aviso-ouro" role="status">
           <MoedaQueEntra entrou={entrou} />

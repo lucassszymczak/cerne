@@ -5,7 +5,7 @@ import { useSessao } from "../app/sessao";
 import { anotar, concluirMissao, novoId, triar, vagasLivres, type Destino } from "../app/acoes";
 import { Topo } from "../app/Casca";
 import type { Jogo } from "../app/dados";
-import { AREAS, type Area } from "../jogo";
+import { AREAS, travaDaMissao, type Area } from "../jogo";
 import { IconeBrilho } from "../ui/Icones";
 import { Anel, Check, Explica } from "../ui/Jogo";
 import { NOME_AREA, dataCurta, diaMes } from "../ui/textos";
@@ -168,12 +168,14 @@ export function Triagem({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
 }
 
 // ---------- Listas ----------
-function LinhaMissao({ m, sub }: { m: M; sub: string }) {
+function LinhaMissao({ m, sub, travada }: { m: M; sub: string; travada?: boolean }) {
   const { sync } = useSessao();
+  // feita fora do prazo de correção: o check fica, mas não desfaz
   return (
     <div className={`item-missao${m.status === "feita" ? " feita" : ""}`}>
-      <button type="button" className="marcar" aria-pressed={m.status === "feita"} aria-label={`${m.status === "feita" ? "Desfazer" : "Concluir"} ${m.titulo}`}
-        onClick={() => sync && concluirMissao(sync, m.id, m.status !== "feita")}>
+      <button type="button" className="marcar" aria-pressed={m.status === "feita"} disabled={travada}
+        aria-label={travada ? `${m.titulo}, feita. Dá para desfazer só hoje e ontem.` : `${m.status === "feita" ? "Desfazer" : "Concluir"} ${m.titulo}`}
+        onClick={() => sync && !travada && concluirMissao(sync, m.id, m.status !== "feita")}>
         <span><Check /></span>
       </button>
       <Link to={`/missoes/${m.id}`} className="abrir" style={{ textDecoration: "none" }}>
@@ -196,7 +198,7 @@ function ListaHoje({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
       ) : (
         <div className="lista">
           {ordem.map((m) => (
-            <LinhaMissao key={m.id} m={m} sub={[m.posicao_top3 === 1 ? "Missão principal" : m.posicao_top3 ? `Top 3 · ${m.posicao_top3}` : "hoje", m.area ? NOME_AREA[m.area] : "sem área", proj(m.projeto_id)].filter(Boolean).join(" · ")} />
+            <LinhaMissao key={m.id} m={m} travada={travaDaMissao(m, jogo.hoje, jogo.baus).travada} sub={[m.posicao_top3 === 1 ? "Missão principal" : m.posicao_top3 ? `Top 3 · ${m.posicao_top3}` : "hoje", m.area ? NOME_AREA[m.area] : "sem área", proj(m.projeto_id)].filter(Boolean).join(" · ")} />
           ))}
         </div>
       )}
@@ -215,7 +217,7 @@ function ListaAbertas({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
       ) : (
         <div className="lista">
           {ordem.map((m) => (
-            <LinhaMissao key={m.id} m={m} sub={[m.data_planejada ? (m.data_planejada < jogo.hoje ? `desde ${diaMes(m.data_planejada)}` : m.data_planejada === jogo.hoje ? "hoje" : dataCurta(m.data_planejada)) : "sem data",
+            <LinhaMissao key={m.id} m={m} travada={travaDaMissao(m, jogo.hoje, jogo.baus).travada} sub={[m.data_planejada ? (m.data_planejada < jogo.hoje ? `desde ${diaMes(m.data_planejada)}` : m.data_planejada === jogo.hoje ? "hoje" : dataCurta(m.data_planejada)) : "sem data",
               m.area ? NOME_AREA[m.area] : null, proj(m.projeto_id)].filter(Boolean).join(" · ")} />
           ))}
         </div>

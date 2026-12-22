@@ -1,6 +1,7 @@
 // Dia vencido, Top 3, rotina mínima e coringas.
 import { diaLocal, mesDe, somarDias } from "./datas";
 import type { Coringa, Dia, Missao, RegistroRotina, Registros, Rotina } from "./tipos";
+import { rotinasNoDia } from "./versoes";
 
 export const CORINGAS_POR_MES = 2;
 
@@ -43,8 +44,11 @@ export const rotinaFeita = (r: Registros, rotina: Rotina, dia: Dia) =>
 /** As rotinas que contam para o dia vencido (de 1 a 3). */
 export const rotinasMinimas = (rotinas: Rotina[]) => rotinas.filter((x) => x.ativa && x.conta_para_o_dia);
 
+/** As rotinas que contavam para o dia vencido em `dia`, pela versão daquele dia. */
+export const rotinasMinimasNoDia = (r: Registros, dia: Dia) => rotinasMinimas(rotinasNoDia(r.rotinas, r.versoes, dia));
+
 export function statusDoDia(r: Registros, dia: Dia) {
-  const minimas = rotinasMinimas(r.rotinas);
+  const minimas = rotinasMinimasNoDia(r, dia);
   const feitas = minimas.filter((x) => rotinaFeita(r, x, dia)).length;
   const principal = principalConcluida(r.missoes, dia);
   const coringa = r.coringas.some((c) => c.data_coberta === dia);

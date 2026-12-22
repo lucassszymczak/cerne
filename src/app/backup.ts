@@ -3,6 +3,7 @@
 import type { Sync } from "../dados/sync";
 import type { Linha } from "../dados/tabelas";
 import { TABELAS_LOCAIS, type TabelaLocal } from "../dados/local";
+import { diaLocal, versoesQueFaltam, type RegistroRotina, type Rotina, type VersaoRotina } from "../jogo";
 
 export const FORMATO = "cerne-backup";
 
@@ -51,6 +52,15 @@ export async function importar(sync: Sync, b: Backup) {
       await sync.gravar(t, { ...dados, id: linha.id }, { manterCriado: true });
       gravadas++;
     }
+  }
+  // Backup de antes da Etapa 7 (sem rotinas_versoes): cada rotina ganha a versão
+  // inicial, pelo mesmo critério da migração, e o placar fica igual.
+  const rotinas = (await sync.listar("rotinas")) as unknown as Array<Rotina & { criado_em?: string }>;
+  const versoes = (await sync.listar("rotinas_versoes")) as unknown as VersaoRotina[];
+  const registros = (await sync.listar("rotinas_registro")) as unknown as RegistroRotina[];
+  for (const v of versoesQueFaltam(rotinas, versoes, registros, () => crypto.randomUUID(), diaLocal(new Date()))) {
+    await sync.gravar("rotinas_versoes", { ...v } as unknown as Linha);
+    gravadas++;
   }
   return { gravadas, iguais };
 }

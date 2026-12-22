@@ -1,6 +1,8 @@
 // Ações que gravam: sempre pelo Sync (aparelho primeiro, depois o servidor).
 import type { Sync } from "../dados/sync";
-import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina } from "../jogo";
+import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina, VersaoRotina } from "../jogo";
+import { instanteDaCorrecao, mudouOQueConta, versaoDeHoje } from "../jogo";
+import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { contarPalavras } from "../ui/maquina";
 export { contarPalavras };
@@ -48,8 +50,41 @@ export function posicaoLivre(missoes: Missao[], dia: Dia): number | null {
   return [1, 2, 3].find((p) => !usadas.has(p)) ?? null;
 }
 
-export function concluirMissao(sync: Sync, id: string, feita: boolean) {
-  return sync.gravar("missoes", feita ? { id, status: "feita", feita_em: agoraIso() } : { id, status: "aberta", feita_em: null });
+/**
+ * Conclui ou reabre. `dia` (prazo de correção): concluir a missão de ontem grava
+ * `feita_em` às 21:00 de ontem, para contar no dia certo e no teto daquele dia.
+ */
+export function concluirMissao(sync: Sync, id: string, feita: boolean, dia?: Dia, hoje?: Dia) {
+  const feita_em = dia && hoje ? instanteDaCorrecao(dia, hoje) : agoraIso();
+  return sync.gravar("missoes", feita ? { id, status: "feita", feita_em } : { id, status: "aberta", feita_em: null });
+}
+
+// ---------- Rotinas (Etapa 7: os campos que contam valem a partir de hoje) ----------
+
+/**
+ * Grava a rotina (o estado atual, que as telas usam) e, se algum campo que conta
+ * mudou (ou é rotina nova), a versão com `vale_de = hoje`, reaproveitando a de
+ * hoje se já existe.
+ */
+export async function gravarRotina(sync: Sync, todas: Rotina[], versoes: VersaoRotina[], dados: Partial<Rotina> & { id: string } & Record<string, unknown>, hoje: Dia) {
+  const antes = todas.find((r) => r.id === dados.id);
+  const depois = { ...antes, ...dados } as Rotina;
+  await sync.gravar("rotinas", dados as Linha);
+  const semVersao = !versoes.some((v) => v.rotina_id === dados.id);
+  if (!antes || semVersao || mudouOQueConta(antes, depois)) {
+    await sync.gravar("rotinas_versoes", versaoDeHoje(depois, versoes, hoje, novoId) as unknown as Linha);
+  }
+}
+
+/** Uma rotina com dias registrados não se apaga: desativa a partir de hoje. */
+export const rotinaTemRegistros = (registros: RegistroRotina[], rotinaId: string) => registros.some((g) => g.rotina_id === rotinaId);
+
+/** Apaga só rotina sem registro (as versões dela vão junto). */
+export async function apagarRotina(sync: Sync, registros: RegistroRotina[], versoes: VersaoRotina[], rotinaId: string) {
+  if (rotinaTemRegistros(registros, rotinaId)) return false;
+  for (const v of versoes.filter((x) => x.rotina_id === rotinaId)) await sync.apagar("rotinas_versoes", v.id);
+  await sync.apagar("rotinas", rotinaId);
+  return true;
 }
 
 export type Destino =

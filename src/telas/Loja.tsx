@@ -3,7 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
+import { useConfirmar } from "../ui/Confirmar";
 import type { ItemLoja, Jogo } from "../app/dados";
 import { useSessao } from "../app/sessao";
 import { desfazerResgate, resgatar, salvarItemLoja } from "../app/acoes";
@@ -11,7 +12,7 @@ import { Moeda } from "../ui/Icones";
 import { NumeroQueSobe } from "../ui/ouro";
 import { Cupom } from "../ui/Cupom";
 import {
-  OURO, RODADAS_PREMIO_COMPLETO, cupomDisponivel, diaLocal, podeDesfazer, podeResgatar, precoComCupom, versaoDoPremio,
+  FRASES_TRAVA, OURO, cupomDisponivel, diaLocal, podeDesfazer, podeResgatar, precoComCupom, rodadasPremioCompleto, versaoDoPremio,
 } from "../jogo";
 import { dataCurta, diaMes, numero } from "../ui/textos";
 
@@ -30,6 +31,7 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const marco12 = jogo.marcos.find((m) => m.semana === 12);
+  const premioCompleto = rodadasPremioCompleto(jogo.rodadasTotal);
   const historico = [...jogo.resgates].sort((a, b) => b.resgatado_em.localeCompare(a.resgatado_em));
   const nomeItem = (id: string) => jogo.lojaItens.find((i) => i.id === id)?.nome ?? "Item";
   const minima = marco12?.recompensa_minima ? marco12.recompensa_minima.charAt(0).toLowerCase() + marco12.recompensa_minima.slice(1) : null;
@@ -52,12 +54,12 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
       <section className="cartao premio" aria-labelledby="t-premio">
         <span className="legenda ouro-txt" id="t-premio">Prêmio da temporada</span>
         <h2 className="premio-nome">{marco12?.recompensa || "Defina o prêmio em Ajustes"}</h2>
-        <div className="barra-ouro" role="img" aria-label={`${jogo.vencidas} de ${RODADAS_PREMIO_COMPLETO} rodadas vencidas`}>
-          <div style={{ width: `${Math.min(100, (jogo.vencidas / RODADAS_PREMIO_COMPLETO) * 100)}%` }} />
+        <div className="barra-ouro" role="img" aria-label={`${jogo.vencidas} de ${premioCompleto} rodadas vencidas`}>
+          <div style={{ width: `${Math.min(100, (jogo.vencidas / premioCompleto) * 100)}%` }} />
         </div>
         <span className="apoio">
-          Com {RODADAS_PREMIO_COMPLETO} rodadas vencidas, a versão completa.{minima ? ` Com menos, ${minima}.` : ""}{" "}
-          {jogo.vencidas} de {RODADAS_PREMIO_COMPLETO} rodadas vencidas · hoje, versão {versaoDoPremio(jogo.vencidas) === "completa" ? "completa" : "mínima"} · não custa ouro · libera em {diaMes(jogo.temporada.fim)}.
+          Com {premioCompleto} rodadas vencidas, a versão completa.{minima ? ` Com menos, ${minima}.` : ""}{" "}
+          {jogo.vencidas} de {premioCompleto} rodadas vencidas · hoje, versão {versaoDoPremio(jogo.vencidas, jogo.rodadasTotal) === "completa" ? "completa" : "mínima"} · não custa ouro · libera em {diaMes(jogo.temporada.fim)}.
         </span>
       </section>
 
@@ -133,7 +135,7 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
             setCupomId(null);
           }} />
       )}
-      {editando && sync && <EditarLoja itens={jogo.lojaItens} fechar={() => setEditando(false)} />}
+      {editando && sync && <EditarLoja itens={jogo.lojaItens} resgates={jogo.resgates} fechar={() => setEditando(false)} />}
     </>
   );
 }
@@ -169,7 +171,7 @@ function Confirmar({ item, preco, saldo, comCupom, fechar, ok }: {
   );
 }
 
-function EditarLoja({ itens, fechar }: { itens: ItemLoja[]; fechar: () => void }) {
+function EditarLoja({ itens, resgates, fechar }: { itens: ItemLoja[]; resgates: { item_id: string }[]; fechar: () => void }) {
   const { sync } = useSessao();
   const [nome, setNome] = useState("");
   const [preco, setPreco] = useState("");
@@ -192,7 +194,7 @@ function EditarLoja({ itens, fechar }: { itens: ItemLoja[]; fechar: () => void }
           <button type="button" className="redondo" aria-label="Fechar" onClick={fechar}><IconX size={20} stroke={1.8} /></button>
         </div>
         <div className="lista">
-          {lista.map((i) => <LinhaEditar key={i.id} item={i} />)}
+          {lista.map((i) => <LinhaEditar key={i.id} item={i} resgatado={resgates.some((r) => r.item_id === i.id)} />)}
         </div>
         <form className="linha-nova" onSubmit={adicionar}>
           <div className="crescer"><label className="rotulo" htmlFor="ln-nome">Nova recompensa</label>
@@ -201,15 +203,16 @@ function EditarLoja({ itens, fechar }: { itens: ItemLoja[]; fechar: () => void }
             <input id="ln-preco" className="campo campo-preco" inputMode="numeric" value={preco} onChange={(e) => setPreco(e.target.value.replace(/\D/g, ""))} /></div>
           <button type="submit" className="redondo" aria-label="Adicionar recompensa" disabled={!nome.trim() || !Number(preco)}><IconPlus size={20} stroke={2} /></button>
         </form>
-        <span className="legenda">"Tirar" esconde o item da loja. Os resgates continuam no histórico.</span>
+        <span className="legenda">"Tirar da loja" esconde o item. Os resgates continuam no histórico.</span>
       </div>
     </div>,
     document.body,
   );
 }
 
-function LinhaEditar({ item }: { item: ItemLoja }) {
+function LinhaEditar({ item, resgatado }: { item: ItemLoja; resgatado: boolean }) {
   const { sync } = useSessao();
+  const confirmar = useConfirmar();
   const [nome, setNome] = useState(item.nome);
   const [preco, setPreco] = useState(String(item.preco));
   const mudou = nome.trim() !== item.nome || Number(preco) !== item.preco;
@@ -222,7 +225,15 @@ function LinhaEditar({ item }: { item: ItemLoja }) {
       <input id={`p-${item.id}`} className="campo campo-preco" inputMode="numeric" value={preco} onChange={(e) => setPreco(e.target.value.replace(/\D/g, ""))} />
       {mudou
         ? <button type="button" className="pilula ativa" disabled={!nome.trim() || !Number(preco)} onClick={() => salvarItemLoja(sync, { id: item.id, nome, preco: Number(preco), ativo: item.ativo })}>Salvar</button>
-        : <button type="button" className="pilula" onClick={() => salvarItemLoja(sync, { ...item, ativo: !item.ativo })}>{item.ativo ? "Tirar" : "Voltar"}</button>}
+        : <button type="button" className="pilula" onClick={() => salvarItemLoja(sync, { ...item, ativo: !item.ativo })}>{item.ativo ? "Tirar da loja" : "Voltar"}</button>}
+      {/* só se apaga o que nunca foi resgatado */}
+      {!mudou && !resgatado && (
+        <button type="button" className="redondo pequeno" aria-label={`Apagar ${item.nome}`} onClick={async () => {
+          if (!(await confirmar({ titulo: `Apagar ${item.nome}?`, texto: "Ninguém resgatou este item ainda, então nada no ouro muda.", acao: "Apagar" }))) return;
+          await sync.apagar("loja_itens", item.id);
+        }}><IconTrash size={18} stroke={1.8} /></button>
+      )}
+      {resgatado && <span className="trava-frase linha-inteira">{FRASES_TRAVA.itemResgatado}</span>}
     </div>
   );
 }

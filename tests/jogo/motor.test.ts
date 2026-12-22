@@ -419,7 +419,7 @@ describe("Floresta", () => {
   it("estação pela rodada, recomeçando no verão a cada temporada", () => {
     const e = Array.from({ length: 12 }, (_, i) => estacaoDaRodada(i + 1));
     expect(e).toEqual(["verao", "verao", "verao", "outono", "outono", "outono", "inverno", "inverno", "inverno", "primavera", "primavera", "primavera"]);
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(estacaoMudaNaRodada)).toEqual([4, 7, 10]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((r) => estacaoMudaNaRodada(r))).toEqual([4, 7, 10]);
   });
 });
 

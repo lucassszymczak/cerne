@@ -7,9 +7,9 @@ import { ArvoreDaRodada, Bau, bausParaAbrir } from "./ArvoreEBau";
 import { NOME_ESTACAO } from "./Temporada";
 import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
 import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, gravarCheckin, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
-import type { Jogo } from "../app/dados";
+import type { Jogo, RotinaApp } from "../app/dados";
 import {
-  AREAS, OURO, coringasDisponiveis, diasEntre, ehSemanaLeve, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
+  AREAS, OURO, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
 } from "../jogo";
 import { IconeBrilho, Moeda } from "../ui/Icones";
 import { Check } from "../ui/Jogo";
@@ -45,7 +45,7 @@ export function CartaoRitual({ jogo }: { jogo: Jogo }) {
   const lista = rituaisDaVez(jogo);
   const baus = bausParaAbrir(jogo);
   const r = jogo.rodada;
-  const novaEstacao = r && estacaoMudaNaRodada(r) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r)] : null;
+  const novaEstacao = r && estacaoMudaNaRodada(r, jogo.rodadasTotal) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r, jogo.rodadasTotal)] : null;
   if (lista.length === 0 && baus.length === 0 && !novaEstacao) return null;
   return (
     <section className="cartao" aria-label="Ritual da vez">
@@ -298,7 +298,7 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   const vencida = res.status === "vencida";
   const ouro = res.diasVencidos * OURO.diaVencido + (vencida ? OURO.rodadaVencida : 0);
   const abertas = jogo.missoes.filter((m) => m.status === "aberta" || m.id === atual?.id);
-  const temArvore = proximaRodada <= 12;
+  const temArvore = proximaRodada <= jogo.rodadasTotal;
   const temBau = vencida;
   const total = 4 + Number(temArvore) + Number(temBau);
   const passoArvore = temArvore ? 5 : 0;
@@ -334,7 +334,10 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
       {passo === 2 && (
         <section className="cartao" aria-labelledby="t-r2">
           <h2 id="t-r2">2 · Rotinas na semana</h2>
-          {jogo.rotinas.map((r) => {
+          {/* as rotinas ativas em algum dia daquela semana, pela versão de cada dia */}
+          {(jogo.tabelas.rotinas as unknown as RotinaApp[])
+            .filter((r) => diasDaSemana(res.domingo).some((d) => rotinaNoDia(r, jogo.registros.versoes, d)?.ativa))
+            .map((r) => {
             const s = rotinaNaSemana(jogo.registros, r, res.domingo);
             return (
               <div key={r.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -376,7 +379,7 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
       )}
       {passo === passoArvore && (
         <>
-          <span className="apoio">Rodada {proximaRodada}, {NOME_ESTACAO[estacaoDaRodada(proximaRodada)]}{ehSemanaLeve(jogo.temporada, proximaRodada) ? " e semana leve" : ""}. Ela nasce no domingo e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
+          <span className="apoio">Rodada {proximaRodada}, {NOME_ESTACAO[estacaoDaRodada(proximaRodada, jogo.rodadasTotal)]}{ehSemanaLeve(jogo.temporada, proximaRodada) ? " e semana leve" : ""}. Ela nasce no domingo e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
           <ArvoreDaRodada jogo={jogo} rodada={proximaRodada} escolha={especie} onEscolher={setEspecie} />
         </>
       )}

@@ -42,7 +42,7 @@ export function ArvoreDaRodada({ jogo, rodada, escolha, onEscolher }: {
   jogo: Jogo; rodada: number; escolha: string; onEscolher: (slug: string) => void;
 }) {
   const esp = especiePorSlug(escolha);
-  const estacao = estacaoDaRodada(rodada);
+  const estacao = estacaoDaRodada(rodada, jogo.rodadasTotal);
   const leve = ehSemanaLeve(jogo.temporada, rodada);
   const regra = leve
     ? "Semana leve: domingo, semente · 1 dia vencido, broto · 2, muda · rodada vencida (3 dias), árvore."

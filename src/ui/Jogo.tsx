@@ -47,7 +47,7 @@ export function Medidor({ xp, teto = 40 }: { xp: number; teto?: number }) {
 
 export type EstadoQuadrado = "vencido" | "nao" | "futuro" | "hoje";
 
-/** Grade 12 × 7: colunas são semanas, linhas de domingo a sábado. */
+/** Grade semanas × 7: colunas são semanas (12 por padrão), linhas de domingo a sábado. */
 export function GradeConsistencia({ semanas, leves }: { semanas: EstadoQuadrado[][]; leves: number[] }) {
   const [acesos, setAcesos] = useState(() => (reduzir() ? Infinity : 0));
   const ordem: Array<[number, number]> = [];
@@ -60,7 +60,8 @@ export function GradeConsistencia({ semanas, leves }: { semanas: EstadoQuadrado[
   const indice = new Map(ordem.map(([c, l], i) => [`${c}-${l}`, i]));
   const vencidos = ordem.length;
   return (
-    <div className="grade" role="img" aria-label={`Consistência da temporada: ${vencidos} dias vencidos em 12 semanas`}>
+    <div className="grade" role="img" aria-label={`Consistência da temporada: ${vencidos} dias vencidos em ${semanas.length} semanas`}
+      style={{ gridTemplateColumns: `repeat(${semanas.length}, minmax(0, 1fr))`, gap: semanas.length > 16 ? 3 : undefined }}>
       {Array.from({ length: 7 }, (_, l) =>
         semanas.map((s, c) => {
           let e = s[l];
@@ -154,7 +155,7 @@ export const TERMOS = {
   top3: ["Top 3", "as 3 missões do dia. A 1 é a missão principal."],
   diaVencido: ["Dia vencido", "missão principal feita e rotina mínima cumprida."],
   rodada: ["Rodada", "a semana. Você vence com 5 dias vencidos."],
-  passe: ["Passe", "as 12 rodadas da temporada, com marcos nas semanas 4, 8 e 12."],
+  passe: ["Passe", "as rodadas da temporada, com 3 marcos: a um terço, a dois terços e no fim (em 12 rodadas, semanas 4, 8 e 12)."],
   coringa: ["Coringa", "cobre um dia não vencido. São 2 por mês."],
   combo: ["Combo", "rotinas que andam juntas. Todas feitas no dia valem 50% a mais de XP."],
   versaoMinima: ["Versão mínima", "o menor passo da rotina. Já conta o dia."],

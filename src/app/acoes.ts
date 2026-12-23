@@ -59,6 +59,12 @@ export function concluirMissao(sync: Sync, id: string, feita: boolean, dia?: Dia
   return sync.gravar("missoes", feita ? { id, status: "feita", feita_em } : { id, status: "aberta", feita_em: null });
 }
 
+/** Arquiva uma missão não feita: sai das listas e do Top 3. */
+export const arquivarMissao = (sync: Sync, id: string) => sync.gravar("missoes", { id, status: "arquivada", posicao_top3: null });
+
+/** Restaurar devolve a missão arquivada para Abertas, fora do Top 3. */
+export const restaurarMissao = (sync: Sync, id: string) => sync.gravar("missoes", { id, status: "aberta", posicao_top3: null });
+
 // ---------- Rotinas (Etapa 7: os campos que contam valem a partir de hoje) ----------
 
 /**

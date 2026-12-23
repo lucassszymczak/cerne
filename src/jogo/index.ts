@@ -13,3 +13,4 @@ export * from "./rotinas";
 export * from "./foco";
 export * from "./versoes";
 export * from "./correcao";
+export * from "./projetos";

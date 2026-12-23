@@ -314,3 +314,12 @@
   .ajustes-grade .ajustes-lista { position: sticky; top: 32px; }
   .ajustes-painel { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 640px; padding-top: 4px; }
 }
+
+/* ---------- Projeto em edição (Etapa 7c) ---------- */
+.linha-fase { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; min-height: 48px; justify-content: center; }
+.linha-fase + .linha-fase { border-top: 1px solid rgba(255,255,255,.10); }
+.linha-fase.editavel { flex-direction: row; align-items: center; gap: 8px; }
+.linha-fase.editavel .crescer { flex: 1 1 0; min-width: 0; }
+.linha-fase .num { flex: none; width: 18px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.botoes-fase { display: flex; gap: 4px; flex: none; }
+.busca-missao { display: flex; flex-direction: column; gap: 6px; }

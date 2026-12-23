@@ -2,11 +2,14 @@
 import { useCelebrar } from "../ui/Celebrar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { IconArrowLeft, IconLock } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowLeft, IconArrowUp, IconLock, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
-import { arquivarProjeto, concluirFase, concluirMissao, concluirProjeto, moverNoTop3, vagasLivres } from "../app/acoes";
+import { arquivarMissao, arquivarProjeto, concluirFase, restaurarMissao, concluirMissao, concluirProjeto, moverNoTop3, novoId, vagasLivres } from "../app/acoes";
 import type { Jogo } from "../app/dados";
-import { AREAS, diaLocal, podeCorrigir, top3, travaDaMissao } from "../jogo";
+import {
+  AREAS, FASES_MAXIMAS, FASES_MINIMAS, FRASES_TRAVA, areaTravada, diaLocal, moverFase, podeAdicionarFase, podeCorrigir, podeReabrirProjeto,
+  podeReativar, podeTirarFase, renumerar, top3, travaDaMissao,
+} from "../jogo";
 import { useConfirmar } from "../ui/Confirmar";
 import { Anel, Check } from "../ui/Jogo";
 import { NOME_AREA, dataCurta, diaMes } from "../ui/textos";
@@ -146,11 +149,20 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
       </section>
 
       <div className="botoes">
-        {m.status !== "feita" && <Link to={`/foco?missao=${m.id}&min=90`} className="botao botao-principal crescer">Focar nesta missão</Link>}
-        {(m.status !== "feita" || trava.podeReabrir) && (
+        {m.status !== "feita" && m.status !== "arquivada" && <Link to={`/foco?missao=${m.id}&min=90`} className="botao botao-principal crescer">Focar nesta missão</Link>}
+        {m.status !== "arquivada" && (m.status !== "feita" || trava.podeReabrir) && (
           <button type="button" className="botao crescer" onClick={() => concluirMissao(sync, m.id, m.status !== "feita")}>
             {m.status === "feita" ? "Reabrir" : "Concluir"}
           </button>
+        )}
+        {(m.status === "aberta" || m.status === "entrada") && (
+          <button type="button" className="botao" onClick={async () => {
+            await arquivarMissao(sync, m.id);
+            navegar("/missoes?ver=arquivadas", { replace: true });
+          }}>Arquivar</button>
+        )}
+        {m.status === "arquivada" && (
+          <button type="button" className="botao crescer" onClick={() => restaurarMissao(sync, m.id)}>Restaurar</button>
         )}
         {trava.podeApagar && (
           <button type="button" className="botao" onClick={async () => {
@@ -169,6 +181,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const navegar = useNavigate();
   const [concluindo, setConcluindo] = useState(false);
+  const [editando, setEditando] = useState(false);
   const celebrar = useCelebrar();
   const confirmar = useConfirmar();
   const [aprendizado, setAprendizado] = useState("");
@@ -180,6 +193,10 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
   const feitas = fases.filter((f) => f.concluida_em).length;
   const missoes = jogo.missoes.filter((m) => m.projeto_id === p.id && m.status !== "arquivada");
   const ativo = p.status === "ativo";
+  const fila = p.status === "fila";
+  const gravar = (dados: Record<string, unknown>) => sync.gravar("projetos", { id: p.id, ...dados });
+  const reativar = podeReativar(p, jogo.projetos);
+  const reabrir = podeReabrirProjeto(p, jogo.projetos, jogo.hoje, jogo.baus);
   const concluir = async (e: FormEvent) => {
     e.preventDefault();
     if (!aprendizado.trim()) return;
@@ -189,7 +206,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
   };
   return (
     <main className="conteudo estreito" aria-labelledby="t-proj">
-      <Voltar para={p.status === "fila" ? "/missoes?ver=fila" : "/missoes?ver=projetos"} nome={p.status === "fila" ? "Fila de ideias" : "Projetos"} />
+      <Voltar para={fila ? "/missoes?ver=fila" : "/missoes?ver=projetos"} nome={fila ? "Fila de ideias" : "Projetos"} />
       <section className="cartao">
         <div className="cartao-cab">
           <div>
@@ -197,22 +214,53 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
             <div>
               <h1 id="t-proj" style={{ fontSize: 24, lineHeight: "30px" }}>{p.nome}</h1>
               <span className="legenda">{[p.area ? NOME_AREA[p.area] : null,
-                p.status === "fila" ? "na fila de ideias" : p.status === "concluido" ? "concluído" : p.status === "arquivado" ? "arquivado" : `fase ${Math.min(fases.length, feitas + 1)} de ${fases.length}`,
+                fila ? "na fila de ideias" : p.status === "concluido" ? "concluído" : p.status === "arquivado" ? "arquivado" : `fase ${Math.min(fases.length, feitas + 1)} de ${fases.length}`,
                 p.data_fim ? `até ${diaMes(p.data_fim)}` : null].filter(Boolean).join(" · ")}</span>
             </div>
           </div>
+          {ativo && (
+            <button type="button" className={`pilula${editando ? " ativa" : ""}`} aria-pressed={editando} onClick={() => setEditando(!editando)}>
+              {editando ? "Pronto" : "Editar"}
+            </button>
+          )}
         </div>
-        {p.objetivo && <div><span className="rotulo">{p.status === "fila" ? "Nota" : "Objetivo"}</span><span>{p.objetivo}</span></div>}
-        {p.entrega_minima && <div><span className="rotulo">Entrega mínima</span><span>{p.entrega_minima}</span></div>}
-        {p.aprendizado && <div><span className="rotulo">Aprendizado</span><span>{p.aprendizado}</span></div>}
-        {p.status === "fila" && (
+        {fila ? (
+          <>
+            <CampoGravado id="p-nome" rotulo="Nome" valor={p.nome} max={120} gravar={(v) => v && gravar({ nome: v })} />
+            <CampoGravado id="p-nota" rotulo="Nota" valor={p.objetivo ?? ""} max={500} multilinha gravar={(v) => gravar({ objetivo: v || null })} />
+          </>
+        ) : ativo && editando ? (
+          <EditarProjeto jogo={jogo} p={p} fases={fases} gravar={gravar} />
+        ) : (
+          <>
+            {p.objetivo && <div><span className="rotulo">Objetivo</span><span>{p.objetivo}</span></div>}
+            {p.entrega_minima && <div><span className="rotulo">Entrega mínima</span><span>{p.entrega_minima}</span></div>}
+            {p.aprendizado && <div><span className="rotulo">Aprendizado</span><span>{p.aprendizado}</span></div>}
+          </>
+        )}
+        {fila && (
           vagasLivres(jogo.projetos) > 0
             ? <Link to={`/largada?ideia=${p.id}`} className="botao botao-principal">Promover a projeto</Link>
             : <span className="legenda">Sem vaga agora: as 3 vagas de projeto estão ocupadas.</span>
         )}
+        {p.status === "arquivado" && (
+          reativar.pode
+            ? <button type="button" className="botao botao-principal" onClick={() => gravar({ status: "ativo" })}>Reativar</button>
+            : <span className="trava-frase">{reativar.motivo}</span>
+        )}
+        {p.status === "concluido" && (
+          reabrir.pode
+            ? <button type="button" className="botao" onClick={async () => {
+                if (!(await confirmar({ titulo: "Reabrir este projeto?", texto: "Ele volta a ocupar uma vaga, e os +25 XP e +50 ouro da conclusão saem.", acao: "Reabrir" }))) return;
+                await gravar({ status: "ativo", concluido_em: null, aprendizado: null });
+              }}>Reabrir</button>
+            : reabrir.motivo === FRASES_TRAVA.semVaga && <span className="trava-frase">{reabrir.motivo}</span>
+        )}
       </section>
 
-      {fases.length > 0 && (
+      {ativo && editando ? (
+        <EditarFases fases={fases} projetoId={p.id} />
+      ) : fases.length > 0 && (
         <section className="cartao" aria-labelledby="t-fases">
           <div className="cartao-cab"><h2 id="t-fases">Fases</h2><span className="pilula">{feitas} de {fases.length}</span></div>
           <div className="lista">
@@ -233,7 +281,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
         </section>
       )}
 
-      {(ativo || missoes.length > 0) && (
+      {!editando && (ativo || missoes.length > 0) && (
         <section className="cartao" aria-labelledby="t-pm">
           <h2 id="t-pm">Missões do projeto</h2>
           {missoes.length === 0 ? <span className="apoio">Nenhuma missão ainda. Anote e escolha este projeto na triagem.</span> : (
@@ -249,7 +297,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
         </section>
       )}
 
-      {ativo && (concluindo ? (
+      {ativo && !editando && (concluindo ? (
         <form className="cartao" onSubmit={concluir} aria-labelledby="t-concluir">
           <h2 id="t-concluir">Concluir projeto</h2>
           <div><label className="rotulo" htmlFor="p-aprendizado">O que você aprendeu, em uma linha</label>
@@ -268,7 +316,7 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
           }}>Arquivar</button>
         </div>
       ))}
-      {p.status === "fila" && (
+      {fila && (
         <button type="button" className="botao" onClick={async () => {
           if (!(await confirmar({ titulo: "Apagar esta ideia?", texto: "Ela sai da fila de ideias.", acao: "Apagar" }))) return;
           await sync.apagar("projetos", p.id);
@@ -276,5 +324,110 @@ export function DetalheProjeto({ jogo }: { jogo: Jogo }) {
         }}>Apagar ideia</button>
       )}
     </main>
+  );
+}
+
+type ProjetoTela = Jogo["projetos"][number];
+type FaseTela = Jogo["fases"][number];
+
+/** Campos do projeto ativo. Todos obrigatórios: o banco não aceita projeto ativo sem eles. */
+function EditarProjeto({ jogo, p, fases, gravar }: { jogo: Jogo; p: ProjetoTela; fases: FaseTela[]; gravar: (d: Record<string, unknown>) => void }) {
+  const area = areaTravada(fases);
+  const texto = (campo: string) => (v: string) => v && gravar({ [campo]: v });
+  return (
+    <>
+      <CampoGravado id="p-nome" rotulo="Nome" valor={p.nome} max={120} gravar={texto("nome")} />
+      <CampoGravado id="p-obj" rotulo="Objetivo" valor={p.objetivo ?? ""} max={300} gravar={texto("objetivo")} />
+      <div>
+        <label className="rotulo" htmlFor="p-fim">Data de fim</label>
+        <input id="p-fim" type="date" className="campo" value={p.data_fim ?? ""} min={jogo.hoje} onChange={(e) => e.target.value && gravar({ data_fim: e.target.value })} />
+      </div>
+      <CampoGravado id="p-min" rotulo="Entrega mínima" valor={p.entrega_minima ?? ""} max={300} gravar={texto("entrega_minima")} />
+      <CampoGravado id="p-acao" rotulo="Primeira ação" valor={(p as { primeira_acao?: string }).primeira_acao ?? ""} max={300} gravar={texto("primeira_acao")} />
+      {area.pode ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <span className="rotulo" id="p-area">Área</span>
+          <div className="chips-quebra" role="radiogroup" aria-labelledby="p-area">
+            {AREAS.map((a) => (
+              <button key={a} type="button" role="radio" aria-checked={p.area === a} className={`pilula${p.area === a ? " ativa" : ""}`} onClick={() => gravar({ area: a })}>{NOME_AREA[a]}</button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="trava">
+          <Travado rotulo="Área" valor={p.area ? NOME_AREA[p.area] : "Sem área"} />
+          <span className="trava-frase">{area.motivo}</span>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Fases: renomear, adicionar (até 6), tirar (fica com 2 ou mais) e mudar a ordem, só entre as não concluídas. */
+function EditarFases({ fases, projetoId }: { fases: FaseTela[]; projetoId: string }) {
+  const { sync } = useSessao();
+  const confirmar = useConfirmar();
+  const [nova, setNova] = useState("");
+  if (!sync) return null;
+  const mover = async (id: string, d: -1 | 1) => {
+    const novas = moverFase(fases, id, d);
+    if (novas) for (const n of novas) await sync.gravar("fases", n);
+  };
+  const tirar = async (f: FaseTela) => {
+    if (!(await confirmar({ titulo: `Tirar a fase ${f.titulo}?`, texto: "Ela ainda não foi concluída, então nada no placar muda.", acao: "Tirar" }))) return;
+    await sync.apagar("fases", f.id);
+    for (const n of renumerar(fases.filter((x) => x.id !== f.id))) await sync.gravar("fases", n);
+  };
+  const adicionar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!nova.trim() || !podeAdicionarFase(fases)) return;
+    await sync.gravar("fases", { id: novoId(), projeto_id: projetoId, ordem: Math.max(0, ...fases.map((f) => f.ordem)) + 1, titulo: nova.trim() });
+    setNova("");
+  };
+  return (
+    <section className="cartao" aria-labelledby="t-fases-ed">
+      <div className="cartao-cab"><h2 id="t-fases-ed">Fases</h2><span className="pilula">{fases.length} de {FASES_MAXIMAS}</span></div>
+      <div className="lista">
+        {fases.map((f) => f.concluida_em ? (
+          <div key={f.id} className="linha-fase">
+            <span className="trava-valor"><IconLock size={16} stroke={1.8} aria-hidden="true" />{f.ordem}. {f.titulo}</span>
+            <span className="legenda">concluída · +10 XP</span>
+          </div>
+        ) : (
+          <div key={f.id} className="linha-fase editavel">
+            <span className="num" aria-hidden="true">{f.ordem}.</span>
+            <CampoFase f={f} />
+            <div className="botoes-fase">
+              <button type="button" className="redondo pequeno" aria-label={`Subir ${f.titulo}`} disabled={!moverFase(fases, f.id, -1)} onClick={() => mover(f.id, -1)}><IconArrowUp size={18} stroke={1.8} /></button>
+              <button type="button" className="redondo pequeno" aria-label={`Descer ${f.titulo}`} disabled={!moverFase(fases, f.id, 1)} onClick={() => mover(f.id, 1)}><IconArrowDown size={18} stroke={1.8} /></button>
+              <button type="button" className="redondo pequeno" aria-label={`Tirar ${f.titulo}`} disabled={!podeTirarFase(fases, f.id)} onClick={() => tirar(f)}><IconTrash size={18} stroke={1.8} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {fases.some((f) => f.concluida_em) && <span className="trava-frase">A fase concluída fica como está: ela rendeu +10 XP.</span>}
+      {fases.length <= FASES_MINIMAS && <span className="legenda">O projeto tem no mínimo {FASES_MINIMAS} fases.</span>}
+      {podeAdicionarFase(fases) ? (
+        <form className="linha-nova" onSubmit={adicionar}>
+          <div className="crescer"><label className="rotulo" htmlFor="f-nova">Adicionar fase</label>
+            <input id="f-nova" className="campo" value={nova} maxLength={80} onChange={(e) => setNova(e.target.value)} placeholder="Nome da fase" /></div>
+          <button type="submit" className="redondo" aria-label="Adicionar fase" disabled={!nova.trim()}><IconPlus size={20} stroke={2} /></button>
+        </form>
+      ) : <span className="legenda">O projeto já tem {FASES_MAXIMAS} fases, o máximo.</span>}
+    </section>
+  );
+}
+
+function CampoFase({ f }: { f: FaseTela }) {
+  const { sync } = useSessao();
+  const [v, setV] = useState(f.titulo);
+  useEffect(() => setV(f.titulo), [f.titulo]);
+  return (
+    <div className="crescer">
+      <label className="so-leitor" htmlFor={`f-${f.id}`}>Nome da fase {f.ordem}</label>
+      <input id={`f-${f.id}`} className="campo" value={v} maxLength={80} onChange={(e) => setV(e.target.value)}
+        onBlur={() => sync && v.trim() && v.trim() !== f.titulo && sync.gravar("fases", { id: f.id, titulo: v.trim() })}
+        onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()} />
+    </div>
   );
 }

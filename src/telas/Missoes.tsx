@@ -1,16 +1,17 @@
-// Missões: caixa de entrada com triagem, hoje, abertas, projetos e fila de ideias.
-import { useState, type FormEvent } from "react";
+// Missões: caixa de entrada com triagem, hoje, abertas, feitas, arquivadas, projetos,
+// fila de ideias e a busca pelo título (no aparelho).
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSessao } from "../app/sessao";
-import { anotar, concluirMissao, novoId, triar, vagasLivres, type Destino } from "../app/acoes";
+import { anotar, concluirMissao, novoId, restaurarMissao, triar, vagasLivres, type Destino } from "../app/acoes";
 import { Topo } from "../app/Casca";
 import type { Jogo } from "../app/dados";
-import { AREAS, travaDaMissao, type Area } from "../jogo";
+import { AREAS, diaLocal, somarDias, travaDaMissao, type Area } from "../jogo";
 import { IconeBrilho } from "../ui/Icones";
 import { Anel, Check, Explica } from "../ui/Jogo";
 import { NOME_AREA, dataCurta, diaMes } from "../ui/textos";
 
-type Ver = "entrada" | "hoje" | "abertas" | "projetos" | "fila";
+type Ver = "entrada" | "hoje" | "abertas" | "feitas" | "arquivadas" | "projetos" | "fila";
 type M = Jogo["missoes"][number];
 
 const porCriacao = (a: { criado_em?: string }, b: { criado_em?: string }) => (a.criado_em ?? "").localeCompare(b.criado_em ?? "");
@@ -22,13 +23,24 @@ export function Missoes({ jogo }: { jogo: Jogo }) {
   const deHoje = missoes.filter((m) => m.data_planejada === hoje && m.status !== "arquivada" && m.status !== "entrada");
   const abertas = missoes.filter((m) => m.status === "aberta");
   const fila = projetos.filter((p) => p.status === "fila").sort(porCriacao);
+  const arquivadas = missoes.filter((m) => m.status === "arquivada");
+  const [busca, setBusca] = useState("");
   const ver = (params.get("ver") as Ver) || (entrada.length ? "entrada" : "hoje");
   const mudar = (v: Ver) => setParams({ ver: v }, { replace: true });
+  // a aba escolhida fica à vista na faixa (só rolagem horizontal, a página não pula)
+  const faixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const f = faixa.current, b = f?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!f || !b) return;
+    if (b.offsetLeft < f.scrollLeft || b.offsetLeft + b.offsetWidth > f.scrollLeft + f.clientWidth) f.scrollLeft = b.offsetLeft - 16;
+  }, [ver]);
 
   const chips: Array<[Ver, string]> = [
     ["entrada", `Caixa de entrada · ${entrada.length}`],
     ["hoje", `Top 3 e hoje · ${deHoje.length}`],
     ["abertas", `Abertas · ${abertas.length}`],
+    ["feitas", "Feitas"],
+    ["arquivadas", `Arquivadas · ${arquivadas.length}`],
     ["projetos", "Projetos"],
     ["fila", `Fila de ideias · ${fila.length}`],
   ];
@@ -40,16 +52,25 @@ export function Missoes({ jogo }: { jogo: Jogo }) {
         <span className="linha">{dataCurta(hoje)} · {entrada.length === 0 ? "caixa de entrada vazia" : `${entrada.length} na caixa de entrada`}</span>
       </div>
       <CartaoAnotar />
-      <div className="chips" role="group" aria-label="Filtrar missões">
-        {chips.map(([v, nome]) => (
-          <button key={v} type="button" className={`pilula${ver === v ? " ativa" : ""}`} aria-pressed={ver === v} onClick={() => mudar(v)}>{nome}</button>
-        ))}
+      <div className="busca-missao">
+        <label className="rotulo" htmlFor="buscar-missao" style={{ margin: 0 }}>Buscar missão</label>
+        <input id="buscar-missao" type="search" className="campo" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pelo título" autoComplete="off" />
       </div>
-      {ver === "entrada" && <Triagem jogo={jogo} itens={entrada} />}
-      {ver === "hoje" && <ListaHoje jogo={jogo} itens={deHoje} />}
-      {ver === "abertas" && <ListaAbertas jogo={jogo} itens={abertas} />}
-      {ver === "projetos" && <ListaProjetos jogo={jogo} />}
-      {ver === "fila" && <FilaDeIdeias jogo={jogo} />}
+      {busca.trim() ? <Resultados jogo={jogo} busca={busca} /> : <>
+        <div className="chips" role="group" aria-label="Filtrar missões" ref={faixa}>
+          {chips.map(([v, nome]) => (
+            <button key={v} type="button" className={`pilula${ver === v ? " ativa" : ""}`} aria-pressed={ver === v} onClick={() => mudar(v)}
+>{nome}</button>
+          ))}
+        </div>
+        {ver === "entrada" && <Triagem jogo={jogo} itens={entrada} />}
+        {ver === "hoje" && <ListaHoje jogo={jogo} itens={deHoje} />}
+        {ver === "abertas" && <ListaAbertas jogo={jogo} itens={abertas} />}
+        {ver === "feitas" && <ListaFeitas jogo={jogo} />}
+        {ver === "arquivadas" && <ListaArquivadas itens={arquivadas} />}
+        {ver === "projetos" && <ListaProjetos jogo={jogo} />}
+        {ver === "fila" && <FilaDeIdeias jogo={jogo} />}
+      </>}
     </main>
   );
 }
@@ -222,6 +243,88 @@ function ListaAbertas({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+/** Sem acento e em minúsculas, para a busca achar "reuniao" em "Reunião". */
+export const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Busca pelo título, no aparelho (sem servidor), em todas as missões. */
+export function buscarMissoes<T extends { titulo: string }>(missoes: T[], busca: string) {
+  const q = normalizar(busca);
+  return q ? missoes.filter((m) => normalizar(m.titulo).includes(q)) : [];
+}
+
+const NOME_STATUS: Record<M["status"], string> = { entrada: "caixa de entrada", aberta: "aberta", feita: "feita", arquivada: "arquivada" };
+
+function Resultados({ jogo, busca }: { jogo: Jogo; busca: string }) {
+  const achadas = buscarMissoes(jogo.missoes, busca).sort((a, b) => (b.atualizado_em ?? "").localeCompare(a.atualizado_em ?? ""));
+  return (
+    <section className="cartao" aria-labelledby="t-busca">
+      <div className="cartao-cab"><h2 id="t-busca">Resultados</h2><span className="pilula" role="status">{achadas.length}</span></div>
+      {achadas.length === 0 ? <div className="vazio"><span>Nenhuma missão com "{busca.trim()}" no título</span></div> : (
+        <div className="lista">
+          {achadas.map((m) => (
+            <LinhaMissao key={m.id} m={m} travada={m.status === "arquivada" || m.status === "entrada" || travaDaMissao(m, jogo.hoje, jogo.baus).travada}
+              sub={[NOME_STATUS[m.status], m.feita_em ? dataCurta(diaLocal(m.feita_em)) : m.data_planejada ? dataCurta(m.data_planejada) : null, m.area ? NOME_AREA[m.area] : null].filter(Boolean).join(" · ")} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DIAS_POR_PAGINA = 30;
+
+/** Feitas: as dos últimos 30 dias, das mais recentes para as mais antigas; "Ver mais" soma 30 dias. */
+export function feitasRecentes<T extends { status: string; feita_em?: string | null }>(missoes: T[], hoje: string, dias: number) {
+  const desde = somarDias(hoje, -(dias - 1));
+  const todas = missoes.filter((m) => m.status === "feita" && m.feita_em).sort((a, b) => b.feita_em!.localeCompare(a.feita_em!));
+  return { lista: todas.filter((m) => diaLocal(m.feita_em!) >= desde), temMais: todas.some((m) => diaLocal(m.feita_em!) < desde) };
+}
+
+function ListaFeitas({ jogo }: { jogo: Jogo }) {
+  const [dias, setDias] = useState(DIAS_POR_PAGINA);
+  const { lista, temMais } = feitasRecentes(jogo.missoes, jogo.hoje, dias);
+  const proj = (id?: string | null) => jogo.projetos.find((p) => p.id === id)?.nome;
+  return (
+    <section className="cartao" aria-labelledby="t-feitas">
+      <div className="cartao-cab"><h2 id="t-feitas">Feitas</h2><span className="pilula">últimos {dias} dias</span></div>
+      {lista.length === 0 ? <div className="vazio"><span>Nenhuma missão feita nos últimos {dias} dias</span></div> : (
+        <div className="lista">
+          {lista.map((m) => (
+            <LinhaMissao key={m.id} m={m} travada={travaDaMissao(m, jogo.hoje, jogo.baus).travada}
+              sub={[dataCurta(diaLocal(m.feita_em!)), m.posicao_top3 === 1 && m.data_planejada === diaLocal(m.feita_em!) ? "principal" : null, m.area ? NOME_AREA[m.area] : "sem área", proj(m.projeto_id)].filter(Boolean).join(" · ")} />
+          ))}
+        </div>
+      )}
+      {temMais && <button type="button" className="botao" onClick={() => setDias(dias + DIAS_POR_PAGINA)}>Ver mais</button>}
+    </section>
+  );
+}
+
+function ListaArquivadas({ itens }: { itens: M[] }) {
+  const { sync } = useSessao();
+  const ordem = [...itens].sort((a, b) => (b.atualizado_em ?? "").localeCompare(a.atualizado_em ?? ""));
+  return (
+    <section className="cartao" aria-labelledby="t-arq">
+      <div className="cartao-cab"><h2 id="t-arq">Arquivadas</h2><span className="pilula">{itens.length}</span></div>
+      {ordem.length === 0 ? <div className="vazio"><span>Nenhuma missão arquivada</span><span className="legenda">Arquive pela tela da missão. Ela sai das listas e volta com Restaurar.</span></div> : (
+        <div className="lista">
+          {ordem.map((m) => (
+            <div key={m.id} className="item-missao">
+              <Link to={`/missoes/${m.id}`} className="abrir" style={{ textDecoration: "none" }}>
+                <span>{m.titulo}</span>
+                <span className="sub">{[m.area ? NOME_AREA[m.area] : "sem área", m.atualizado_em ? `arquivada em ${diaMes(diaLocal(m.atualizado_em))}` : null].filter(Boolean).join(" · ")}</span>
+              </Link>
+              <button type="button" className="pilula" aria-label={`Restaurar ${m.titulo}`}
+                onClick={() => sync && restaurarMissao(sync, m.id)}>Restaurar</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <span className="legenda">Restaurar devolve a missão para Abertas, fora do Top 3.</span>
     </section>
   );
 }

@@ -181,8 +181,8 @@ function RotinasDoDia({ jogo, dia }: { jogo: Jogo; dia: Dia }) {
               <div className="status-linha">
                 <span className="apoio">{numero(reg?.quantidade ?? 0)} {rot.unidade === "paginas" ? "páginas" : rot.unidade} · mínima {numero(rot.quantidade_minima ?? 0)}, completa {numero(rot.quantidade_completa ?? 0)}</span>
                 <span className="botoes" style={{ flexWrap: "nowrap" }}>
-                  <button type="button" className="pilula" aria-label={`Somar 1 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 1)}>+1</button>
-                  <button type="button" className="pilula" aria-label={`Somar 5 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 5)}>+5</button>
+                  <button type="button" className="pilula alvo-44" aria-label={`Somar 1 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 1)}>+1</button>
+                  <button type="button" className="pilula alvo-44" aria-label={`Somar 5 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 5)}>+5</button>
                 </span>
               </div>
             )}

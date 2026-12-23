@@ -323,3 +323,6 @@
 .linha-fase .num { flex: none; width: 18px; color: var(--tx2); font-variant-numeric: tabular-nums; }
 .botoes-fase { display: flex; gap: 4px; flex: none; }
 .busca-missao { display: flex; flex-direction: column; gap: 6px; }
+
+/* alvo mínimo de 44 px em pílulas de número curto (semana leve, +1 e +5) */
+.pilula.alvo-44 { min-width: 44px; justify-content: center; }

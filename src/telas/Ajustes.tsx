@@ -501,7 +501,7 @@ function AjustesTemporada({ jogo }: { jogo: Jogo }) {
             const presa = travadas.includes(s);
             const marcada = presa ? t.semanas_leves.includes(s) : leves.includes(s);
             return (
-              <button key={s} type="button" className={`pilula${marcada ? " ativa" : ""}`} aria-pressed={marcada} disabled={presa}
+              <button key={s} type="button" className={`pilula alvo-44${marcada ? " ativa" : ""}`} aria-pressed={marcada} disabled={presa}
                 aria-label={`Semana ${s}${presa ? ", já começou" : ""}`} data-travada={presa || undefined} onClick={() => alternar(s)}>
                 {presa && <IconLock size={14} stroke={1.8} aria-hidden="true" />}{s}
               </button>

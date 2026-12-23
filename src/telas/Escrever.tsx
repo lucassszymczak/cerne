@@ -115,16 +115,17 @@ function FecharPagina({ jogo, dia, palavras, area, escolher, fechar }: {
   );
 }
 
-export function AjustesDaEscrita({ efeitos, meta, gravar }: { efeitos: Efeitos; meta: number; gravar: (d: Record<string, unknown>) => void }) {
-  const [aberto, setAberto] = useState(false);
+export function AjustesDaEscrita({ efeitos, meta, gravar, sempreAberto }: { efeitos: Efeitos; meta: number; gravar: (d: Record<string, unknown>) => void; sempreAberto?: boolean }) {
+  const [abertoAqui, setAberto] = useState(false);
+  const aberto = sempreAberto || abertoAqui;
   const [metaTxt, setMetaTxt] = useState(String(meta));
   const muda = (k: keyof Efeitos) => (v: boolean) => gravar({ escrever_efeitos: { ...efeitos, [k]: v } });
   return (
-    <section className="cartao">
-      <button type="button" className="abrir-secao" aria-expanded={aberto} aria-controls="efeitos-lista" onClick={() => setAberto(!aberto)}>
+    <section className="cartao" aria-label="Efeitos e meta">
+      {!sempreAberto && <button type="button" className="abrir-secao" aria-expanded={aberto} aria-controls="efeitos-lista" onClick={() => setAberto(!aberto)}>
         <span><IconAdjustments size={20} stroke={1.8} aria-hidden="true" /> Efeitos e meta</span>
         <IconChevronDown size={20} stroke={1.8} aria-hidden="true" style={{ transform: aberto ? "rotate(180deg)" : undefined }} />
-      </button>
+      </button>}
       {aberto && (
         <div id="efeitos-lista" className="lista-interruptores">
           <Interruptor rotulo="Som de tecla" ligado={efeitos.som} mudar={muda("som")} />
@@ -139,7 +140,7 @@ export function AjustesDaEscrita({ efeitos, meta, gravar }: { efeitos: Efeitos; 
               onChange={(e) => setMetaTxt(e.target.value.replace(/\D/g, ""))}
               onBlur={() => { const n = Math.min(5000, Math.max(50, Number(metaTxt) || META_PADRAO)); setMetaTxt(String(n)); gravar({ meta_palavras: n }); }} />
           </div>
-          <span className="legenda">Também ficam em Ajustes. Com "Reduzir animações", a letra não bate e o cursor não pisca.</span>
+          <span className="legenda">{sempreAberto ? "" : "Também ficam em Ajustes. "}Com "Reduzir animações", a letra não bate e o cursor não pisca.</span>
         </div>
       )}
     </section>

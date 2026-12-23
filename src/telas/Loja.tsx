@@ -24,10 +24,10 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
   const [cupomId, setCupomId] = useState<string | null>(() => params.get("cupom"));
   const cupom = cupons.find((c) => c.id === cupomId) ?? null;
   const [confirmar, setConfirmar] = useState<ItemLoja | null>(null);
-  const [editando, setEditando] = useState(false);
+  const [editando, setEditando] = useState(() => params.get("editar") === "1");
   const itens = jogo.lojaItens.filter((i) => i.ativo).sort((a, b) => a.preco - b.preco || a.nome.localeCompare(b.nome));
   useEffect(() => {
-    if (params.get("cupom")) setParams({}, { replace: true });
+    if (params.get("cupom") || params.get("editar")) setParams({}, { replace: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const marco12 = jogo.marcos.find((m) => m.semana === 12);

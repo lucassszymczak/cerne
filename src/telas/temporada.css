@@ -270,3 +270,47 @@
 .cartao.sobre-cena { position: relative; z-index: 0; }
 .linha-editar { flex-wrap: wrap; }
 .linha-editar .linha-inteira { flex-basis: 100%; }
+
+/* ---------- Ajustes (Etapa 7b): lista de grupos e subtelas ---------- */
+.ajustes-lista { display: flex; flex-direction: column; gap: 18px; }
+.ajustes-grupo { display: flex; flex-direction: column; gap: 8px; }
+.ajustes-grupo > h2 { font-size: 13px; line-height: 17px; font-weight: 500; color: var(--tx2); padding: 0 6px; }
+.ajustes-grupo > .cartao { padding: 4px 0; gap: 0; overflow: hidden; }
+.ajuste-linha {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px;
+  color: var(--tx); text-decoration: none;
+}
+.ajuste-linha + .ajuste-linha { border-top: 1px solid rgba(255,255,255,.10); }
+.ajuste-linha:hover, .ajuste-linha:active, .ajuste-linha[aria-current="page"] { background: rgba(255,255,255,.06); }
+.ajuste-linha[aria-current="page"] .t { color: var(--acc); }
+.ajuste-linha:focus-visible { outline-offset: -3px; }
+.ajuste-linha > svg { flex: none; color: var(--tx2); }
+.ajuste-linha .meio { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ajuste-linha .t { font-size: 15px; line-height: 21px; font-weight: 500; }
+.ajuste-linha .r { font-size: 13px; line-height: 17px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voltar-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; align-self: flex-start; color: var(--tx); text-decoration: none; font-weight: 500; }
+.subtela-cab { display: flex; flex-direction: column; gap: 4px; }
+.titulo-subtela, .conteudo .titulo-subtela { font-size: 32px; line-height: 38px; font-weight: 500; margin: 0; }
+/* o título recebe o foco só para o leitor de tela começar dali; não é um controle */
+.titulo-subtela:focus, .titulo-subtela:focus-visible { outline: none; }
+.subtitulo { margin: 4px 0 0; font-size: 15px; line-height: 21px; font-weight: 500; }
+.linha-premio { display: flex; align-items: center; gap: 10px; }
+.linha-premio .ouro-txt { flex: none; font-variant-numeric: tabular-nums; }
+.linha-escolha {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 8px 0; width: 100%;
+  background: none; border: 0; border-top: 1px solid rgba(255,255,255,.10); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.linha-escolha:first-child { border-top: 0; }
+.linha-escolha:hover { color: var(--acc); }
+.linha-lista { min-height: 48px; }
+.linha-lista + .linha-lista { border-top: 1px solid rgba(255,255,255,.10); }
+.lista-regras { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 21px; }
+.rodape-resultado { margin: 0; font-weight: 500; }
+.rodape-resultado.vencido { border-color: var(--acc); }
+.semana .c-link { position: relative; text-decoration: none; }
+.semana .c-link::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+@media (min-width: 1024px) {
+  .conteudo.ajustes-grade { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; max-width: 1080px; }
+  .ajustes-grade .ajustes-lista { position: sticky; top: 32px; }
+  .ajustes-painel { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 640px; padding-top: 4px; }
+}

@@ -30,7 +30,7 @@ export function Travado({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 /** Campo de texto que grava ao sair (ou com Enter, no de uma linha). */
-function CampoGravado({ id, rotulo, valor, gravar, multilinha, max = 300 }: {
+export function CampoGravado({ id, rotulo, valor, gravar, multilinha, max = 300 }: {
   id: string; rotulo: string; valor: string; gravar: (v: string) => void; multilinha?: boolean; max?: number;
 }) {
   const [v, setV] = useState(valor);

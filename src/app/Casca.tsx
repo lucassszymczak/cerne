@@ -83,7 +83,7 @@ export function Casca({ jogo, children }: { jogo: Jogo | null; children: ReactNo
           <div className="rodape">
             <nav aria-label="Configurações">
               <NavLink to="/aparencia" aria-current={pathname === "/aparencia" ? "page" : undefined}><IconPalette size={21} stroke={1.8} aria-hidden="true" /> Aparência</NavLink>
-              <NavLink to="/ajustes" aria-current={pathname === "/ajustes" ? "page" : undefined}><IconSettings size={21} stroke={1.8} aria-hidden="true" /> Ajustes</NavLink>
+              <NavLink to="/ajustes" aria-current={pathname === "/ajustes" || pathname.startsWith("/ajustes/") ? "page" : undefined}><IconSettings size={21} stroke={1.8} aria-hidden="true" /> Ajustes</NavLink>
             </nav>
             <span className="sync"><IndicadorSync estado={estado} /></span>
           </div>
@@ -142,7 +142,7 @@ function AnotarRapido({ fechar }: { fechar: () => void }) {
   );
 }
 
-/** Topo das telas no celular: marca, + e paleta. */
+/** Topo das telas no celular: marca, + (Anotar rápido), engrenagem (Ajustes) e paleta (Aparência). */
 export function Topo({ titulo, sub }: { titulo?: string; sub?: string }) {
   const abrir = useAnotar();
   return (
@@ -153,6 +153,7 @@ export function Topo({ titulo, sub }: { titulo?: string; sub?: string }) {
       </div>
       <div className="topo-acoes">
         <button type="button" className="redondo" aria-label="Anotar rápido" onClick={abrir}><IconPlus size={20} stroke={2} /></button>
+        <NavLink to="/ajustes" className="redondo so-celular" aria-label="Ajustes"><IconSettings size={20} stroke={1.8} /></NavLink>
         <NavLink to="/aparencia" className="redondo so-celular" aria-label="Aparência"><IconPalette size={20} stroke={1.8} /></NavLink>
       </div>
     </div>

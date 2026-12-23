@@ -55,7 +55,7 @@ function Telas() {
           <Route path="/bau/:domingo" element={<TelaBau jogo={jogo} />} />
           <Route path="/floresta" element={<Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense>} />
           <Route path="/aparencia" element={<Suspense fallback={<Carregando />}><Aparencia jogo={jogo} /></Suspense>} />
-          <Route path="/ajustes" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />
+          <Route path="/ajustes/*" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />
           <Route path="*" element={<Hoje jogo={jogo} />} />
         </Routes>
       )}

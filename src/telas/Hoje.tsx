@@ -14,7 +14,7 @@ import { NumeroQueSobe, useEntrou, voarMoeda } from "../ui/ouro";
 import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
 import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
 import { NOME_AREA } from "../ui/textos";
-import { XP, diaDaTemporada, ehSemanaLeve, somarDias, top3, travaDaMissao } from "../jogo";
+import { XP, diaDaTemporada, ehSemanaLeve, podeCorrigir, somarDias, top3, travaDaMissao } from "../jogo";
 
 export function Hoje({ jogo }: { jogo: Jogo }) {
   const r = jogo.rodada;
@@ -213,6 +213,7 @@ function Placar({ jogo }: { jogo: Jogo }) {
   const rodada = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
   const domingo = rodada?.domingo ?? (jogo.preTemporada ? t.inicio : null);
   const coringas = new Set(jogo.registros.coringas.map((c) => c.data_coberta));
+  const ontem = somarDias(hoje, -1);
   const pct = Math.round((nv.xpNoNivel / nv.custo) * 1000) / 10;
   return (
     <section className="cartao" aria-labelledby="t-placar">
@@ -247,11 +248,16 @@ function Placar({ jogo }: { jogo: Jogo }) {
               const ehHoje = dia === hoje;
               const cls = coringas.has(dia) ? "coringa" : estado === "vencido" ? "vencido" : ehHoje ? "hoje" : estado === "nao_vencido" ? "nao" : "";
               const palavra = coringas.has(dia) ? "coringa" : estado === "vencido" ? "vencido" : ehHoje ? "hoje" : estado === "nao_vencido" ? "não vencido" : "por vir";
+              const marca = cls === "vencido" ? <Check tamanho={17} /> : cls === "coringa" ? "C" : null;
+              // ontem, dentro do prazo de correção, abre Corrigir ontem
+              const corrige = dia === ontem && podeCorrigir(dia, hoje, jogo.baus).pode;
               return (
                 <div key={dia}>
-                  <span className={`c ${cls}`} role="img" aria-label={`${diaDaSemanaCurto(dia)}: ${palavra}`}>
-                    {cls === "vencido" ? <Check tamanho={17} /> : cls === "coringa" ? "C" : null}
-                  </span>
+                  {corrige ? (
+                    <Link to={`/ajustes/corrigir/${dia}`} className={`c ${cls} c-link`} aria-label={`${diaDaSemanaCurto(dia)}: ${palavra}. Corrigir ontem`}>{marca}</Link>
+                  ) : (
+                    <span className={`c ${cls}`} role="img" aria-label={`${diaDaSemanaCurto(dia)}: ${palavra}`}>{marca}</span>
+                  )}
                   <span className={ehHoje ? "hoje-rot" : undefined} aria-hidden="true">{diaDaSemanaCurto(dia)}</span>
                 </div>
               );

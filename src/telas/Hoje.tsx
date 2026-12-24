@@ -1,12 +1,13 @@
 // Hoje: "o que fazer agora", em cartões, na ordem fixa do CLAUDE.md.
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { IconTrendingUp } from "@tabler/icons-react";
+import { IconChevronRight, IconInbox, IconTrendingUp } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao } from "../app/acoes";
 import { Topo } from "../app/Casca";
-import { CartaoRotinas } from "./Rotinas";
+import { GradeCartoes, NovosCartoes, useCartoes } from "./Cartoes";
+import { numerosEscolhidos, opcoesDeNumeros, type Numero } from "./numeros";
 import { CartaoRitual } from "./Rituais";
 import { NOME } from "../app/padroes";
 import type { Jogo } from "../app/dados";
@@ -15,32 +16,35 @@ import { NumeroQueSobe, useEntrou, voarMoeda } from "../ui/ouro";
 import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
 import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
 import { NOME_AREA } from "../ui/textos";
-import { XP, diaDaTemporada, ehSemanaLeve, podeCorrigir, somarDias, top3, travaDaMissao } from "../jogo";
+import { XP, diaDaTemporada, diaDoAno, diaLocal, diasNoAno, ehSemanaLeve, feitosHoje, podeCorrigir, somarDias, top3, travaDaMissao } from "../jogo";
 
 export function Hoje({ jogo }: { jogo: Jogo }) {
   const r = jogo.rodada;
   const ligado = useModoJogo();
+  const entrada = jogo.missoes.filter((m) => m.status === "entrada").length;
+  // ordem fixa do CLAUDE.md (celular = ordem do documento); no computador, a grade reordena
   return (
     <main className="conteudo" aria-labelledby="titulo-hoje">
       <Topo sub={ligado ? `Temporada ${jogo.temporada.numero}` : jogo.hoje.slice(0, 4)} />
       <Saudacao jogo={jogo} ligado={ligado} />
-      {/* sem o jogo, duas colunas: o dia à esquerda, rotinas e projetos à direita (o Hoje novo vem na 8b) */}
-      {!ligado ? (
-        <div className="hoje-grade computador">
-          <div className="col c6"><CartaoRitual jogo={jogo} /><Top3 jogo={jogo} ligado={ligado} /></div>
-          <div className="col c6 rotinas-col"><CartaoRotinas jogo={jogo} /><Projetos jogo={jogo} /></div>
+      <div className={`hoje-novo${ligado ? " com-jogo" : ""}`}>
+        <div className="h-numeros">
+          <NumerosDoDia jogo={jogo} />
+          {entrada > 0 && (
+            <Link to="/missoes?ver=entrada" className="caixa-linha">
+              <span><IconInbox size={18} stroke={1.8} aria-hidden="true" />{entrada} para triar na Caixa de entrada</span>
+              <IconChevronRight size={18} stroke={1.8} aria-hidden="true" />
+            </Link>
+          )}
         </div>
-      ) : (
-      <div className="hoje-grade computador">
-        <div className="col c5"><Top3 jogo={jogo} ligado={ligado} /></div>
-        {ligado && <div className="col c4"><SeuDia jogo={jogo} /></div>}
-        {ligado && <div className="col c3"><Placar jogo={jogo} /></div>}
-        {ligado && <div className="col c7 ordem-primeiro"><Consistencia jogo={jogo} /></div>}
-        <div className="col c5 rotinas-col"><CartaoRotinas jogo={jogo} /></div>
-        <div className="col c7"><Projetos jogo={jogo} /></div>
-        <div className="col c5"><CartaoRitual jogo={jogo} /></div>
+        <div className="h-top3"><Top3 jogo={jogo} /></div>
+        {ligado && <div className="h-seudia"><SeuDia jogo={jogo} /></div>}
+        <div className="h-novos"><NovosCartoes jogo={jogo} /></div>
+        <div className="h-cartoes"><GradeCartoes jogo={jogo} /></div>
+        {ligado && <div className="h-placar"><Placar jogo={jogo} /></div>}
+        <div className="h-projetos"><Projetos jogo={jogo} /></div>
+        <div className="h-ritual"><CartaoRitual jogo={jogo} /></div>
       </div>
-      )}
       {ligado && <span className="so-leitor">{r ? `Rodada ${r}` : "Pré-temporada"}</span>}
     </main>
   );
@@ -67,6 +71,36 @@ function Saudacao({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** "4 de 10 feitos hoje", "20 de 365 dia do ano", os 2 números escolhidos e a barra do ano. */
+function NumerosDoDia({ jogo }: { jogo: Jogo }) {
+  const { dados, todos, doHoje } = useCartoes(jogo);
+  const f = feitosHoje(doHoje, dados, top3(jogo.missoes, jogo.hoje), jogo.hoje);
+  const total = diasNoAno(jogo.hoje), dia = diaDoAno(jogo.hoje);
+  const escolhidos = numerosEscolhidos(opcoesDeNumeros(jogo, todos, dados), jogo.preferencias.numeros_hoje).map((o) => o.calcular());
+  const lista: Numero[] = [
+    { valor: String(f.feitos), de: `de ${f.total}`, legenda: "feitos hoje" },
+    { valor: String(dia), de: `de ${total}`, legenda: "dia do ano" },
+    ...escolhidos,
+  ];
+  const pct = (dia / total) * 100;
+  return (
+    <section className="cartao" aria-label="Números do dia">
+      <div className="numeros-dia">
+        {lista.map((n) => (
+          <div key={n.legenda}>
+            <div><span className="nd-valor">{n.valor}</span>{n.de && <span className="nd-de"> {n.de}</span>}</div>
+            <span className="legenda">{n.legenda}</span>
+          </div>
+        ))}
+      </div>
+      <div className="barra-ano">
+        <div className="barra-xp fina" role="img" aria-label={`${Math.floor(pct)}% do ano`}><div style={{ width: `${pct}%` }} /></div>
+        <div className="status-linha"><span className="legenda">{jogo.hoje.slice(0, 4)}</span><span className="legenda">{Math.floor(pct)}% do ano</span></div>
+      </div>
+    </section>
   );
 }
 
@@ -101,8 +135,9 @@ export function Consistencia({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Top3({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
+function Top3({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
+  const ligado = useModoJogo();
   const [p, m2, m3] = top3(jogo.missoes, jogo.hoje) as Array<Jogo["missoes"][number] | null>;
   const area = (a?: string | null) => (a ? NOME_AREA[a as keyof typeof NOME_AREA] : "Sem área");
   return (
@@ -127,10 +162,8 @@ function Top3({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
               </div>
             </div>
           </div>
-          {!ligado && (
-            <Deslizar feito={p.status === "feita"} texto="Deslize para concluir a missão"
-              onMudar={(f) => sync && !travaDaMissao(p, jogo.hoje, jogo.baus).travada && concluirMissao(sync, p.id, f)} />
-          )}
+          <Deslizar feito={p.status === "feita"} texto="Deslize para concluir a missão"
+            onMudar={(f) => sync && !travaDaMissao(p, jogo.hoje, jogo.baus).travada && concluirMissao(sync, p.id, f)} />
           {p.status !== "feita" && (
             <div className="botoes">
               <Link to={`/foco?missao=${p.id}&min=90`} className="botao botao-principal crescer">Começar foco · 90 min</Link>
@@ -163,12 +196,39 @@ function Top3({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
           </Link>
         ) : null,
       )}
+      <Horarios jogo={jogo} />
     </section>
   );
 }
 
+const HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false });
+
+/** Horários de hoje: missões com hora, blocos de foco do dia e o fechamento, às 19:00. */
+function Horarios({ jogo }: { jogo: Jogo }) {
+  const itens = [
+    ...jogo.missoes
+      .filter((m) => m.data_planejada === jogo.hoje && m.status !== "arquivada" && (m as { hora?: string | null }).hora)
+      .map((m) => ({ hora: String((m as { hora?: string }).hora).slice(0, 5), texto: m.titulo, lado: "missão" })),
+    ...jogo.blocos.filter((b) => diaLocal(b.inicio) === jogo.hoje).map((b) => {
+      const m = jogo.missoes.find((x) => x.id === b.missao_id);
+      const r = jogo.rotinas.find((x) => x.id === b.rotina_id);
+      return { hora: HORA.format(new Date(b.inicio)), texto: `Bloco de foco${m ? ` · ${m.titulo}` : r ? ` · ${r.nome}` : ""}`, lado: `${b.minutos_validos ?? b.duracao} min` };
+    }),
+    { hora: "19:00", texto: "Fechamento do dia", lado: "ritual" },
+  ].sort((a, b) => a.hora.localeCompare(b.hora));
+  return (
+    <div className="horarios">
+      <h3 className="legenda">Horários de hoje</h3>
+      <ul>
+        {itens.map((x, i) => (
+          <li key={i}><span className="h-hora">{x.hora}</span><span className="h-texto">{x.texto}</span><span className="legenda">{x.lado}</span></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function SeuDia({ jogo }: { jogo: Jogo }) {
-  const { sync } = useSessao();
   const { status, xpHoje, hoje } = jogo;
   const entrou = useEntrou(status.vencido);
   const principal = top3(jogo.missoes, hoje)[0];
@@ -196,9 +256,6 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
           <span className="lado">{rm.total > 0 ? `${rm.feitas} de ${rm.total}` : "nenhuma ainda"}</span>
         </div>
       </div>
-      <Deslizar feito={!!principal && principal.status === "feita"} desabilitado={!principal}
-        texto={principal ? "Deslize para concluir a missão" : "Escolha a missão principal"}
-        onMudar={(f) => principal && sync && !travaDaMissao(principal, jogo.hoje, jogo.baus).travada && concluirMissao(sync, principal.id, f)} />
       {status.vencido ? (
         <div className="aviso-ouro" role="status">
           <MoedaQueEntra entrou={entrou} />
@@ -286,6 +343,7 @@ function Placar({ jogo }: { jogo: Jogo }) {
 
 function Projetos({ jogo }: { jogo: Jogo }) {
   const ativos = jogo.projetos.filter((p) => p.status === "ativo");
+  const meta = (p: { meta_id?: string | null }) => (p.meta_id ? jogo.metas.find((m) => m.id === p.meta_id)?.titulo : undefined);
   return (
     <section className="cartao" aria-labelledby="t-proj">
       <div className="cartao-cab">
@@ -301,7 +359,7 @@ function Projetos({ jogo }: { jogo: Jogo }) {
             <Anel valor={feitas} total={fases.length} />
             <div>
               <span className="nome">{p.nome}</span>
-              <span className="legenda">{p.area ? NOME_AREA[p.area] : ""} · fase {atual} de {fases.length}{p.data_fim ? ` · até ${diaMes(p.data_fim)}` : ""}</span>
+              <span className="legenda">{p.area ? NOME_AREA[p.area] : ""} · fase {atual} de {fases.length}{p.data_fim ? ` · até ${diaMes(p.data_fim)}` : ""}{meta(p) ? ` · meta: ${meta(p)}` : ""}</span>
             </div>
           </Link>
         );

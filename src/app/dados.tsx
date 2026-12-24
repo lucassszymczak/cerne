@@ -87,7 +87,7 @@ export function useJogo() {
       xpTemporada,
       nivel: nivel(xpTemporada.total),
       missoes: tabelas.missoes as unknown as (Missao & Linha & { titulo: string; notas?: string; origem?: string })[],
-      projetos: tabelas.projetos as unknown as (Projeto & Linha & { nome: string; objetivo?: string; data_fim?: string; entrega_minima?: string; aprendizado?: string })[],
+      projetos: tabelas.projetos as unknown as (Projeto & Linha & { nome: string; objetivo?: string; data_fim?: string; entrega_minima?: string; aprendizado?: string; meta_id?: string | null })[],
       fases: tabelas.fases as unknown as (Linha & { projeto_id: string; ordem: number; titulo: string; concluida_em?: string | null })[],
       rotinas: (tabelas.rotinas as unknown as RotinaApp[]).filter((x) => x.ativa),
       combos: tabelas.combos as unknown as (Linha & { nome: string; periodo: "manha" | "noite" })[],
@@ -108,13 +108,23 @@ export function useJogo() {
       lojaItens: tabelas.loja_itens as unknown as ItemLoja[],
       conquistas: tabelas.conquistas as unknown as (Linha & { chave: string; nome: string; ganha_em: string })[],
       coringas: tabelas.coringas as unknown as (Linha & { data_coberta: string; usado_em?: string })[],
+      // Etapa 8 (planner)
+      metas: (tabelas.metas as unknown as MetaApp[]).filter((m) => !m.arquivada),
+      metasTemporada: tabelas.metas_temporada as unknown as (Linha & { temporada_id: string; meta_id: string })[],
+      dinheiro: tabelas.dinheiro_meses as unknown as (Linha & { mes: string; guardado: number | string })[],
     };
   }, [tabelas, hoje, agora]);
 }
 
 export type Jogo = NonNullable<ReturnType<typeof useJogo>>;
 
-export type RotinaApp = Rotina & Linha & { nome: string; versao_completa: string; versao_minima: string };
+export type RotinaApp = Rotina & Linha & {
+  nome: string; versao_completa: string; versao_minima: string; tipo?: "fazer" | "evitar" | null; criado_em?: string | null;
+};
+export type MetaApp = Linha & {
+  ano: number; area: Area; titulo: string; contagem: "manual" | "rotina_dias" | "rotina_soma" | "foco_horas" | "dinheiro" | "projetos";
+  rotina_id?: string | null; alvo: number | string; unidade?: string | null; progresso_manual: number | string; ordem?: number | null; arquivada: boolean;
+};
 export type BlocoApp = Linha & {
   inicio: string; termino_previsto: string; duracao: 45 | 90; area: Area; concluido: boolean; minutos_validos?: number | null;
   missao_id?: string | null; projeto_id?: string | null; rotina_id?: string | null;

@@ -1,7 +1,7 @@
 // Ações que gravam: sempre pelo Sync (aparelho primeiro, depois o servidor).
 import type { Sync } from "../dados/sync";
 import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina, VersaoRotina } from "../jogo";
-import { instanteDaCorrecao, mudouOQueConta, versaoDeHoje } from "../jogo";
+import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje } from "../jogo";
 import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { contarPalavras } from "../ui/maquina";
@@ -184,6 +184,27 @@ export function somarQuantidade(sync: Sync, rotina: Rotina, dia: Dia, atual: Reg
   if (q === 0) return sync.apagar("rotinas_registro", id);
   const versao = rotina.quantidade_completa != null && q >= rotina.quantidade_completa ? "completa" : "minima";
   return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade: q });
+}
+
+/** Sono (Etapa 8b): a noite fica no dia em que você acorda; a quantidade é a diferença. */
+export function gravarSono(sync: Sync, rotina: Rotina, dia: Dia, deitou: string, acordou: string) {
+  const quantidade = minutosDeSono(deitou, acordou);
+  const versao = rotina.quantidade_completa != null && quantidade >= rotina.quantidade_completa ? "completa" : "minima";
+  return sync.gravar("rotinas_registro", { id: idRegistro(sync, rotina.id, dia), rotina_id: rotina.id, data: dia, versao, quantidade, detalhe: { deitou, acordou } });
+}
+
+/** Dias sem: "Hoje fiquei sem" marca o dia; "Escorreguei" só tira a marca de hoje. Nada zera. */
+export const fiqueiSem = (sync: Sync, rotina: Rotina, dia: Dia) => marcarRotina(sync, rotina, dia, "completa");
+export const escorreguei = (sync: Sync, rotina: Rotina, dia: Dia) => marcarRotina(sync, rotina, dia, null);
+
+/** Os cartões novos da Etapa 8 (Sono, Água e Dias sem), criados só quando o Lucas confirma. */
+export type CartaoNovo = { tipo: "sono" | "agua" | "diasSem"; area: Area; habito?: string };
+export function rotinaDoCartaoNovo(c: CartaoNovo, id: string): Partial<Rotina> & { id: string } & Record<string, unknown> {
+  const comum = { id, area: c.area, conta_para_o_dia: false, combo_id: null, ordem_no_combo: null, ativa: true };
+  if (c.tipo === "sono") return { ...comum, nome: "Sono", tipo: "fazer", unidade: "min", quantidade_completa: 450, quantidade_minima: 360, versao_completa: "7h30 de sono", versao_minima: "6h de sono" };
+  if (c.tipo === "agua") return { ...comum, nome: "Água", tipo: "fazer", unidade: "copos", quantidade_completa: 8, quantidade_minima: 4, versao_completa: "8 copos", versao_minima: "4 copos" };
+  const habito = (c.habito ?? "").trim();
+  return { ...comum, nome: `Dias sem ${habito}`, tipo: "evitar", unidade: null, quantidade_completa: null, quantidade_minima: null, versao_completa: `Um dia sem ${habito}`, versao_minima: `Um dia sem ${habito}` };
 }
 
 // ---------- Foco ----------

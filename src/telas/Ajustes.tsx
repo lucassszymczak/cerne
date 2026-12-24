@@ -1,7 +1,6 @@
 // Ajustes (Etapa 7b; grupos do planner e modo jogo na Etapa 8): uma lista de grupos; cada linha abre uma subtela. No computador,
 // a lista fica à esquerda e a subtela à direita.
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
-import { createPortal } from "react-dom";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   IconArrowDown, IconArrowUp, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
@@ -19,15 +18,17 @@ import { especiePorSlug } from "../floresta/especies";
 import { Travado } from "./Detalhes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { sair, useEstadoSync, useSessao } from "../app/sessao";
-import { apagarRotina, gravarRotina, novoId, rotinaTemRegistros } from "../app/acoes";
-import { useConfirmar } from "../ui/Confirmar";
+import { gravarRotina, novoId } from "../app/acoes";
 import { ENDERECO_CAPTURA, gerarToken, listarTokens, revogarToken, type TokenInfo } from "../app/captura";
 import { exportar, importar, lerBackup, nomeDoArquivo } from "../app/backup";
 import { Interruptor } from "../ui/Foco";
+import { EditarRotina } from "./EditarRotina";
+import { AjustesCartoes, AjustesNumeros, useCartoes } from "./Cartoes";
+import { numerosEscolhidos, opcoesDeNumeros } from "./numeros";
 import {
-  AREAS, CORINGAS_POR_MES, FRASES_TRAVA, OURO_DO_MARCO, RODADAS_MAXIMAS, RODADAS_MINIMAS, estacaoDaRodada, fimDaTemporada, levesPadrao, mudouOQueConta, podeMudarFim, podeMudarInicio,
+  CORINGAS_POR_MES, FRASES_TRAVA, OURO_DO_MARCO, RODADAS_MAXIMAS, RODADAS_MINIMAS, estacaoDaRodada, fimDaTemporada, levesPadrao, podeMudarFim, podeMudarInicio,
   coringasDisponiveis, mesDe, podeCorrigir, proporcional, rodadasDaTemporada, rodadasPremioCompleto, sabadoDaRodada, semanaJaComecou,
-  semanasLevesPermitidas, somarDias, type Area,
+  semanasLevesPermitidas, somarDias, horasEMinutos,
 } from "../jogo";
 import { NOME_AREA, dataCurta, nomeDoMes, numero, plural } from "../ui/textos";
 import { AjustesDaEscrita } from "./Escrever";
@@ -72,11 +73,13 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
   const luz = TEMAS.find((x) => x.tema === tema)!;
   const prefs = jogo.preferencias;
   const ligado = useModoJogo();
-  const nCartoes = todas.filter((r) => r.ativa).length + 1; // + Foco
+  const { dados: dadosC, todos: todosC, doHoje } = useCartoes(jogo);
+  const nCartoes = doHoje.length;
+  const nums = numerosEscolhidos(opcoesDeNumeros(jogo, todosC, dadosC), prefs.numeros_hoje).map((o) => o.rotulo.toLowerCase());
   const planner: Linha[] = [
     { para: "nome", titulo: "Seu nome", icone: IconUser, resumo: prefs.nome ?? "Lucas" },
     { para: "cartoes", titulo: "Cartões do seu dia", icone: IconLayoutGrid, resumo: `${nCartoes} cartões no Hoje` },
-    { para: "numeros", titulo: "Números do Hoje", icone: IconNumbers, resumo: "feitos hoje e dia do ano" },
+    { para: "numeros", titulo: "Números do Hoje", icone: IconNumbers, resumo: nums.join(" e ") || "feitos hoje e dia do ano" },
     { para: "/metas", titulo: "Metas do ano", icone: IconFlag, resumo: `metas de ${hoje.slice(0, 4)}` },
   ];
   if (podeCorrigir(ontem, hoje, jogo.baus).pode)
@@ -184,15 +187,6 @@ function SeuNome({ jogo }: { jogo: Jogo }) {
   );
 }
 
-/** Subtelas do planner que chegam nas próximas partes da Etapa 8. */
-function EmObra({ titulo, parte }: { titulo: string; parte: string }) {
-  return (
-    <Subtela titulo={titulo}>
-      <section className="cartao" aria-labelledby="t-subtela"><span className="apoio">Esta tela chega na parte {parte} da Etapa 8.</span></section>
-    </Subtela>
-  );
-}
-
 export default function Ajustes({ jogo }: { jogo: Jogo }) {
   const largo = useLargo();
   const { pathname } = useLocation();
@@ -206,8 +200,8 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
     <Routes>
       <Route index element={ligado ? <SubTemporada jogo={jogo} focar={false} /> : <SeuNomeIndex jogo={jogo} />} />
       <Route path="nome" element={<SeuNome jogo={jogo} />} />
-      <Route path="cartoes" element={<EmObra titulo="Cartões do seu dia" parte="8b" />} />
-      <Route path="numeros" element={<EmObra titulo="Números do Hoje" parte="8b" />} />
+      <Route path="cartoes" element={<Subtela titulo="Cartões do seu dia" apoio="O que aparece no Hoje, e em que ordem."><AjustesCartoes jogo={jogo} /></Subtela>} />
+      <Route path="numeros" element={<Subtela titulo="Números do Hoje" apoio="Dois números ao lado de feitos hoje e dia do ano."><AjustesNumeros jogo={jogo} titulo={false} /></Subtela>} />
       <Route path="temporada" element={doJogo(<SubTemporada jogo={jogo} />)} />
       <Route path="rotinas" element={<Subtela titulo="Rotinas e combos" apoio="Os campos que contam no placar valem a partir do dia em que mudam."><Rotinas jogo={jogo} /></Subtela>} />
       <Route path="corrigir/:dia" element={<CorrigirDia key={pathname} jogo={jogo} />} />
@@ -348,127 +342,6 @@ function Combos({ jogo }: { jogo: Jogo }) {
   );
 }
 
-const UNIDADES = [["", "Sem número"], ["paginas", "páginas"], ["min", "minutos"], ["km", "km"], ["vezes", "vezes"]] as const;
-
-function EditarRotina({ jogo, rotina, fechar }: { jogo: Jogo; rotina: RotinaApp | null; fechar: () => void }) {
-  const { sync } = useSessao();
-  const todas = (jogo.tabelas.rotinas as unknown as RotinaApp[]);
-  const [f, setF] = useState(() => ({
-    nome: rotina?.nome ?? "", area: (rotina?.area ?? "corpo") as Area,
-    versao_completa: rotina?.versao_completa ?? "", versao_minima: rotina?.versao_minima ?? "",
-    unidade: (rotina?.unidade as string | null) ?? "", quantidade_completa: rotina?.quantidade_completa != null ? String(rotina.quantidade_completa) : "",
-    quantidade_minima: rotina?.quantidade_minima != null ? String(rotina.quantidade_minima) : "",
-    conta_para_o_dia: rotina?.conta_para_o_dia ?? false, combo_id: (rotina?.combo_id as string | null) ?? "", ativa: rotina?.ativa ?? true,
-  }));
-  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
-  const confirmar = useConfirmar();
-  const versoes = jogo.registros.versoes ?? [];
-  const temRegistros = !!rotina && rotinaTemRegistros(jogo.registros.registros, rotina.id);
-  const comoFica = {
-    area: f.area, unidade: f.unidade || null, quantidade_completa: f.unidade ? Number(f.quantidade_completa) : null,
-    quantidade_minima: f.unidade ? Number(f.quantidade_minima) : null, conta_para_o_dia: f.conta_para_o_dia,
-    combo_id: f.combo_id || null, ordem_no_combo: (f.combo_id || null) === ((rotina?.combo_id as string | null) ?? null) ? rotina?.ordem_no_combo ?? null : -1, ativa: f.ativa,
-  };
-  const mudaPlacar = !!rotina && mudouOQueConta(rotina, comoFica);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && fechar();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [fechar]);
-  const outrasQueContam = todas.filter((r) => r.id !== rotina?.id && r.ativa && r.conta_para_o_dia).length;
-  const contaFinal = f.ativa && f.conta_para_o_dia;
-  const problema =
-    !f.nome.trim() || !f.versao_completa.trim() || !f.versao_minima.trim() ? "Preencha o nome e as duas versões."
-      : contaFinal && outrasQueContam >= 3 ? "Já há 3 rotinas que contam para o dia. Tire uma antes."
-        : !contaFinal && outrasQueContam === 0 ? "Pelo menos 1 rotina precisa contar para o dia."
-          : f.unidade && !(Number(f.quantidade_completa) > 0 && Number(f.quantidade_minima) > 0) ? "Com número, informe a completa e a mínima."
-            : null;
-  const salvar = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!sync || problema) return;
-    const combo = f.combo_id || null;
-    const mudouCombo = combo !== ((rotina?.combo_id as string | null) ?? null);
-    const ordem = combo && (mudouCombo || !rotina?.ordem_no_combo)
-      ? Math.max(0, ...todas.filter((r) => r.combo_id === combo).map((r) => r.ordem_no_combo ?? 0)) + 1
-      : combo ? rotina?.ordem_no_combo ?? 1 : null;
-    await gravarRotina(sync, todas, versoes, {
-      id: rotina?.id ?? novoId(), nome: f.nome.trim(), area: f.area,
-      versao_completa: f.versao_completa.trim(), versao_minima: f.versao_minima.trim(),
-      unidade: f.unidade || null,
-      quantidade_completa: f.unidade ? Number(f.quantidade_completa) : null,
-      quantidade_minima: f.unidade ? Number(f.quantidade_minima) : null,
-      conta_para_o_dia: f.conta_para_o_dia, combo_id: combo, ordem_no_combo: ordem, ativa: f.ativa,
-    }, jogo.hoje);
-    fechar();
-  };
-  return createPortal(
-    <div className="veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
-      <form className="folha folha-alta" role="dialog" aria-modal="true" aria-labelledby="t-rot" onSubmit={salvar}>
-        <div className="folha-cab">
-          <h2 id="t-rot">{rotina ? "Editar rotina" : "Nova rotina"}</h2>
-          <button type="button" className="redondo" aria-label="Fechar" onClick={fechar}><IconX size={20} stroke={1.8} /></button>
-        </div>
-        <div><label className="rotulo" htmlFor="r-nome">Nome</label>
-          <input id="r-nome" className="campo" value={f.nome} maxLength={60} onChange={(e) => set("nome", e.target.value)} /></div>
-        <div><label className="rotulo" htmlFor="r-area">Área</label>
-          <select id="r-area" className="campo" value={f.area} onChange={(e) => set("area", e.target.value as Area)}>
-            {AREAS.map((a) => <option key={a} value={a}>{NOME_AREA[a]}</option>)}
-          </select></div>
-        <div><label className="rotulo" htmlFor="r-comp">Versão completa</label>
-          <input id="r-comp" className="campo" value={f.versao_completa} maxLength={120} onChange={(e) => set("versao_completa", e.target.value)} /></div>
-        <div><label className="rotulo" htmlFor="r-min">Versão mínima</label>
-          <input id="r-min" className="campo" value={f.versao_minima} maxLength={120} onChange={(e) => set("versao_minima", e.target.value)} /></div>
-        <div><label className="rotulo" htmlFor="r-uni">Meta numérica</label>
-          <select id="r-uni" className="campo" value={f.unidade} onChange={(e) => set("unidade", e.target.value)}>
-            {UNIDADES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
-          </select></div>
-        {f.unidade && (
-          <div className="dois">
-            <div><label className="rotulo" htmlFor="r-qc">Completa</label>
-              <input id="r-qc" className="campo" inputMode="decimal" value={f.quantidade_completa} onChange={(e) => set("quantidade_completa", e.target.value.replace(/[^\d.]/g, ""))} /></div>
-            <div><label className="rotulo" htmlFor="r-qm">Mínima</label>
-              <input id="r-qm" className="campo" inputMode="decimal" value={f.quantidade_minima} onChange={(e) => set("quantidade_minima", e.target.value.replace(/[^\d.]/g, ""))} /></div>
-          </div>
-        )}
-        <div><label className="rotulo" htmlFor="r-combo">Combo</label>
-          <select id="r-combo" className="campo" value={f.combo_id} onChange={(e) => set("combo_id", e.target.value)}>
-            <option value="">Sem combo</option>
-            {jogo.combos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select></div>
-        <Interruptor rotulo="Conta para o dia" descricao="Entra na rotina mínima (de 1 a 3)." ligado={f.conta_para_o_dia} mudar={(v) => set("conta_para_o_dia", v)} />
-        <Interruptor rotulo="Ativa" descricao={FRASES_TRAVA.desativarRotina} ligado={f.ativa} mudar={(v) => set("ativa", v)} />
-        {mudaPlacar && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
-        {problema && <span className="apoio" role="status">{problema}</span>}
-        <button type="submit" className="botao botao-principal" disabled={!!problema}>Salvar rotina</button>
-        {rotina && (temRegistros ? (
-          rotina.ativa && (
-            <div className="trava">
-              <button type="button" className="botao" onClick={async () => {
-                if (!sync) return;
-                const outras = todas.filter((r) => r.id !== rotina.id && r.ativa && r.conta_para_o_dia).length;
-                if (rotina.conta_para_o_dia && outras === 0) return;
-                if (!(await confirmar({ titulo: `Desativar ${rotina.nome}?`, texto: FRASES_TRAVA.desativarRotina, acao: "Desativar" }))) return;
-                await gravarRotina(sync, todas, versoes, { id: rotina.id, ativa: false }, jogo.hoje);
-                fechar();
-              }}>Desativar</button>
-              <span className="trava-frase">{rotina.conta_para_o_dia && todas.filter((r) => r.id !== rotina.id && r.ativa && r.conta_para_o_dia).length === 0
-                ? "Esta é a única rotina que conta para o dia. Escolha outra antes de desativar."
-                : FRASES_TRAVA.rotinaComRegistros}</span>
-            </div>
-          )
-        ) : (
-          <button type="button" className="botao" onClick={async () => {
-            if (!sync) return;
-            if (!(await confirmar({ titulo: `Apagar ${rotina.nome}?`, texto: "Ela ainda não tem nenhum dia registrado, então nada no placar muda.", acao: "Apagar" }))) return;
-            await apagarRotina(sync, jogo.registros.registros, versoes, rotina.id);
-            fechar();
-          }}>Apagar</button>
-        ))}
-      </form>
-    </div>,
-    document.body,
-  );
-}
 
 // ---------- Temporada ----------
 
@@ -670,6 +543,14 @@ function AjustesFoco({ jogo, gravar }: { jogo: Jogo; gravar: (d: Record<string, 
         <div className="chips-quebra" role="radiogroup" aria-labelledby="r-dur" style={{ flexDirection: "row" }}>
           {[45, 90].map((d) => (
             <button key={d} type="button" role="radio" aria-checked={duracao === d} className={`pilula${duracao === d ? " ativa" : ""}`} onClick={() => gravar({ duracao_foco: d })}>{d} min</button>
+          ))}
+        </div>
+      </div>
+      <div className="linha-interruptor quebra">
+        <span id="r-meta-foco">Meta do dia (cartão Foco)</span>
+        <div className="chips-quebra" role="radiogroup" aria-labelledby="r-meta-foco" style={{ flexDirection: "row" }}>
+          {[45, 60, 90, 120, 180, 240].map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={(p.meta_foco_min ?? 90) === m} className={`pilula${(p.meta_foco_min ?? 90) === m ? " ativa" : ""}`} onClick={() => gravar({ meta_foco_min: m })}>{horasEMinutos(m)}</button>
           ))}
         </div>
       </div>

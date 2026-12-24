@@ -50,6 +50,13 @@ const FORMAS = {
     </g>
   ),
   carteira: (f) => <path fill={f} fillRule="evenodd" d="M7 9h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4zm11 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />,
+  gota: (f) => <path fill={f} d="M18 3.5c5.6 7 10.5 12.6 10.5 18.4A10.5 10.5 0 0 1 7.5 21.9C7.5 16.1 12.4 10.5 18 3.5z" />,
+  proibido: (f) => (
+    <g fill="none" stroke={f} strokeWidth="4.2" strokeLinecap="round">
+      <circle cx="18" cy="18" r="12.5" />
+      <path d="M9.6 9.6l16.8 16.8" />
+    </g>
+  ),
   folha: (f) => <path fill={f} d="M9 4h13l6 6v20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
   sol: (f) => (
     <g fill={f} stroke={f}>

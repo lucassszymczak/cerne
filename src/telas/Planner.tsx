@@ -1,19 +1,8 @@
-// Etapa 8a: telas do planner que chegam nas próximas partes, e a trava das telas do jogo.
+// Etapa 8a: a trava das telas do jogo.
 import type { ReactNode } from "react";
 import { Topo } from "../app/Casca";
 import { FRASE_TELA_DO_JOGO, escolherModoJogo, useModoJogo } from "../app/modoJogo";
 import { useSessao } from "../app/sessao";
-
-/** Agenda (8d), Metas do ano (8c), Dinheiro e Revisão do mês (8e). */
-export function EmObra({ titulo, parte }: { titulo: string; parte: string }) {
-  return (
-    <main className="conteudo estreito" aria-labelledby="t-obra">
-      <Topo />
-      <h1 id="t-obra">{titulo}</h1>
-      <section className="cartao"><span className="apoio">Esta tela chega na parte {parte} da Etapa 8.</span></section>
-    </main>
-  );
-}
 
 /** Temporada, Loja, Floresta e baú: com o jogo desligado, só a linha e o botão para ligar. */
 export function SoComJogo({ children }: { children: ReactNode }) {

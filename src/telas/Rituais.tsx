@@ -10,7 +10,7 @@ import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
 import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, focoDaTemporada, gravarCheckin, LIMITE_FOCO_TEMPORADA, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import {
-  AREAS, OURO, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
+  AREAS, OURO, janelaDaRevisao, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
 } from "../jogo";
 import { IconeBrilho, Moeda } from "../ui/Icones";
 import { Check } from "../ui/Jogo";
@@ -52,7 +52,9 @@ export function CartaoRitual({ jogo }: { jogo: Jogo }) {
   const baus = ligado ? bausParaAbrir(jogo) : [];
   const r = jogo.rodada;
   const novaEstacao = ligado && r && estacaoMudaNaRodada(r, jogo.rodadasTotal) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r, jogo.rodadasTotal)] : null;
-  if (lista.length === 0 && baus.length === 0 && !novaEstacao) return null;
+  const rev = janelaDaRevisao(jogo.hoje);
+  const revFeita = rev.aberta && jogo.rituais.some((x) => x.tipo === "mes" && x.chave === rev.mes && (x.notas as { nota?: number } | null)?.nota);
+  if (lista.length === 0 && baus.length === 0 && !novaEstacao && !rev.aberta) return null;
   return (
     <section className="cartao" aria-label="Ritual da vez">
       {novaEstacao && <span className="apoio">Chegou o {novaEstacao}. A floresta trocou de estação.</span>}
@@ -79,6 +81,18 @@ export function CartaoRitual({ jogo }: { jogo: Jogo }) {
           <Link to={`/ritual/${tipo}`} className="botao" style={{ minHeight: 44, flexShrink: 0 }}>{feito ? "Rever" : "Abrir"}</Link>
         </div>
       ))}
+      {rev.aberta && (
+        <div className="cartao-cab">
+          <div>
+            <IconeBrilho nome="folha" tamanho={30} />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 500 }}>Revisão de {nomeDoMes(rev.mes)}{revFeita ? " · feita" : ""}</span>
+              <span className="legenda">3 perguntas e a nota do mês · 5 min</span>
+            </div>
+          </div>
+          <Link to="/revisao" className="botao" style={{ minHeight: 44, flexShrink: 0 }}>{revFeita ? "Rever" : "Abrir"}</Link>
+        </div>
+      )}
     </section>
   );
 }

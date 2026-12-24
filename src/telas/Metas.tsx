@@ -1,7 +1,7 @@
 // Metas do ano (Etapa 8c, telas 04 e 05): lista por área com o anel, foco da temporada,
 // plano de cada meta, Levar ao Claude e o formulário de nova meta.
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { IconArchive, IconChevronLeft, IconMinus, IconPlus, IconTrendingUp } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import type { Jogo, MetaApp, RotinaApp } from "../app/dados";
@@ -231,9 +231,13 @@ export function NovaMeta({ jogo }: { jogo: Jogo }) {
   const confirmar = useConfirmar();
   const { fontes, ano, foco } = useMetas(jogo);
   const existente = id ? jogo.metas.find((m) => m.id === id) : undefined;
+  // o Dinheiro abre a Nova meta já com Finanças e Dinheiro (?area=financas&contagem=dinheiro)
+  const [params] = useSearchParams();
+  const areaPedida = AREAS.find((a) => a === params.get("area"));
+  const contagemPedida = (["manual", "rotina_dias", "rotina_soma", "foco_horas", "dinheiro", "projetos"] as const).find((c) => c === params.get("contagem"));
   const [titulo, setTitulo] = useState(existente?.titulo ?? "");
-  const [area, setArea] = useState<Area | "">(existente?.area ?? "");
-  const [contagem, setContagem] = useState<Contagem>(existente?.contagem ?? "rotina_dias");
+  const [area, setArea] = useState<Area | "">(existente?.area ?? areaPedida ?? "");
+  const [contagem, setContagem] = useState<Contagem>(existente?.contagem ?? contagemPedida ?? "rotina_dias");
   const [rotinaId, setRotinaId] = useState(existente?.rotina_id ?? "");
   const [alvo, setAlvo] = useState(existente ? String(Number(existente.alvo)) : "");
   const [unidade, setUnidade] = useState(existente?.unidade ?? "");

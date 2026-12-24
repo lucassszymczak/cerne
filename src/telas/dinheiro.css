@@ -1,0 +1,37 @@
+/* Etapa 8e: Dinheiro e Revisão do mês. */
+.pilula.estatica { pointer-events: none; }
+.din-grande { font-size: 48px; line-height: 56px; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--tx); }
+.din-linha { display: flex; justify-content: space-between; gap: 12px; }
+.din-ritmo { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.din-ritmo b { font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.din-campo { position: relative; margin-top: 6px; }
+.din-campo span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--tx2); pointer-events: none; }
+.din-campo input { font-size: 22px; padding-left: 52px; min-height: 56px; font-variant-numeric: tabular-nums; }
+.din-grafico { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.din-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; }
+.din-col span { font-size: 12px; color: var(--tx2); height: 18px; }
+.din-barra { width: 70%; max-width: 30px; border-radius: 6px 6px 2px 2px; background: var(--acc); }
+.din-barra.vazia { background: rgba(255,255,255,.18); width: 70%; border-radius: 1px; }
+.din-ritmo-linha { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.45); pointer-events: none; }
+.din-ritmo-linha span { position: absolute; right: 0; bottom: 4px; font-size: 12px; color: var(--tx2); }
+
+/* Revisão: campos de papel (Courier Prime, margem vermelha), sem os sons da máquina */
+.rev-campo { display: flex; flex-direction: column; gap: 8px; }
+.rev-campo label { font-weight: 500; }
+.papel-campo {
+  width: 100%; min-height: 104px; resize: vertical; border: 0; border-radius: 16px; padding: 14px 16px 14px 44px;
+  background: linear-gradient(90deg, transparent 30px, rgba(163,69,42,.55) 30px, rgba(163,69,42,.55) 31.5px, transparent 31.5px), var(--papel);
+  color: var(--tinta); font-family: "Courier Prime", "Courier New", monospace; font-size: 16px; line-height: 26px;
+}
+.papel-campo::placeholder { color: rgba(29,28,26,.6); }
+.papel-campo:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.papel-campo:read-only { opacity: .92; }
+.rev-notas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.rev-notas button {
+  min-height: 48px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+  color: var(--tx); font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.rev-notas button[aria-checked="true"] { background: linear-gradient(90deg, var(--acc), var(--acc2)); color: var(--ink); border-color: transparent; font-weight: 600; }
+.rev-notas button:disabled { cursor: default; }
+.rev-numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.rev-numeros > div { display: flex; flex-direction: column; }

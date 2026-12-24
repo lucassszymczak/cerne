@@ -1,7 +1,7 @@
 // Ações que gravam: sempre pelo Sync (aparelho primeiro, depois o servidor).
 import type { Sync } from "../dados/sync";
-import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina, VersaoRotina } from "../jogo";
-import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje } from "../jogo";
+import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina, VersaoRotina, NotasRevisao } from "../jogo";
+import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje, podeLancar } from "../jogo";
 import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { contarPalavras } from "../ui/maquina";
@@ -376,3 +376,16 @@ export function criarMissaoNoDia(sync: Sync, titulo: string, dia: Dia, hora?: st
     id: novoId(), titulo: titulo.trim(), status: "aberta", data_planejada: dia, hora: hora || null, area: area ?? null, origem: "manual",
   });
 }
+
+// ---------- Dinheiro e Revisão do mês (Etapa 8e) ----------
+
+/** Um lançamento por mês (o id sai do mês). Fora do prazo de correção, não grava. */
+export async function lancarDinheiro(sync: Sync, mes: Dia, guardado: number, hoje: Dia, existente?: { id: string }) {
+  if (!podeLancar(mes, hoje) || !(guardado >= 0)) return false;
+  await sync.gravar("dinheiro_meses", { id: existente?.id ?? idDe(sync.userId, "dinheiro", mes), mes, guardado: Math.round(guardado * 100) / 100 });
+  return true;
+}
+
+/** Revisão do mês: salva sozinha (o mês é o dia 1 do mês revisado). */
+export const gravarRevisao = (sync: Sync, mes: Dia, notas: NotasRevisao) =>
+  sync.gravar("rituais", { id: idRitual(sync, "mes", mes), tipo: "mes", chave: mes, notas, concluido_em: agoraIso() });

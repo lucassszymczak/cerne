@@ -19,22 +19,24 @@ export interface Rejeitada extends ItemFila {
 
 type Gavetas = { [T in Tabela]: { key: string; value: Linha } };
 
-interface CerneDB extends DBSchema, Omit<Gavetas, "tokens_captura"> {
+interface CerneDB extends DBSchema, Omit<Gavetas, SoNoServidor> {
   fila: { key: number; value: ItemFila; indexes: { porLinha: [string, string] } };
   rejeitadas: { key: number; value: Rejeitada };
   meta: { key: string; value: unknown };
 }
 
 export type BancoLocal = IDBPDatabase<CerneDB>;
-export type TabelaLocal = Exclude<Tabela, "tokens_captura">;
+type SoNoServidor = "tokens_captura" | "avisos_enviados" | "tokens_agenda";
+export type TabelaLocal = Exclude<Tabela, SoNoServidor>;
 
 export const TABELAS_LOCAIS = TABELAS.filter((t) => !SO_NO_SERVIDOR.has(t)) as TabelaLocal[];
 
 /** Um banco por usuário: trocar de conta no mesmo aparelho não mistura dados. */
 export function abrirLocal(userId: string): Promise<BancoLocal> {
   // versão 2 (Etapa 7): entra rotinas_versoes; versão 3 (Etapa 8): metas, metas_temporada
-  // e dinheiro_meses. As gavetas que já existem ficam como estão.
-  return openDB<CerneDB>(`cerne-${userId}`, 3, {
+  // e dinheiro_meses; versão 4 (Janela 1): contas, notas, treinos_apex e push_inscricoes.
+  // As gavetas que já existem ficam como estão.
+  return openDB<CerneDB>(`cerne-${userId}`, 4, {
     upgrade(db, versaoAntiga) {
       for (const t of TABELAS_LOCAIS) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: "id" });
       if (versaoAntiga < 1) {

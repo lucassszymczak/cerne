@@ -20,9 +20,12 @@ function linhas(u: string): Array<[string, Record<string, unknown>]> {
     ["marcos", { id: id(u, 2), temporada_id: id(u, 1), semana: 4, rodadas_necessarias: 3, recompensa: "+100 ouro" }],
     ["projetos", { id: id(u, 3), nome: "Projeto", status: "fila" }],
     ["fases", { id: id(u, 4), projeto_id: id(u, 3), ordem: 1, titulo: "Fase 1" }],
+    ["contas", { id: id(u, 25), nome: "Aluguel", dia_vencimento: 10 }],
     ["missoes", { id: id(u, 5), titulo: "Missão" }],
+    ["notas", { id: id(u, 26), titulo: "Bilhete", missao_id: id(u, 5) }],
     ["combos", { id: id(u, 6), nome: "Manhã", periodo: "manha" }],
     ["rotinas", { id: id(u, 7), nome: "Oração", area: "fe", versao_completa: "a oração", versao_minima: "5 min" }],
+    ["treinos_apex", { id: id(u, 27), apex_id: "w-" + u.slice(-1), data: "2027-01-04", modalidade: "corrida", duracao_s: 1800, conta_xp: true }],
     ["rotinas_versoes", { id: id(u, 21), rotina_id: id(u, 7), vale_de: "2027-01-04", area: "fe", conta_para_o_dia: false, ativa: true }],
     ["metas", { id: id(u, 22), ano: 2027, area: "corpo", titulo: "Treinar 150 vezes", contagem: "rotina_dias", rotina_id: id(u, 7), alvo: 150 }],
     ["metas_temporada", { id: id(u, 23), temporada_id: id(u, 1), meta_id: id(u, 22) }],
@@ -41,6 +44,8 @@ function linhas(u: string): Array<[string, Record<string, unknown>]> {
     ["tokens_captura", { id: id(u, 20), hash: (u.slice(-1) === "a" ? "a" : "b").repeat(64) }],
     ["preferencias", { id: u }],
     ["dinheiro_meses", { id: id(u, 24), mes: "2027-01-01", guardado: 500 }],
+    ["push_inscricoes", { id: id(u, 28), endpoint: "https://web.push.apple.com/" + u, p256dh: "p", auth: "a", aparelho: "iPhone" }],
+    ["tokens_agenda", { id: id(u, 29), hash: (u.slice(-1) === "a" ? "c" : "d").repeat(64) }],
   ];
 }
 
@@ -200,5 +205,68 @@ describe("Token de captura", () => {
     await expect(
       como(db, ANA, () => db.query("update public.tokens_captura set revogado_em = null, atualizado_em = now() + interval '2 s' where id = $1", [t])),
     ).rejects.toThrow(/revogado/);
+  });
+});
+
+describe("Janela 1: regras garantidas pelo banco", () => {
+  it("avisos_enviados: o dono lê, mas não grava nem apaga", async () => {
+    await db.query("insert into public.avisos_enviados (user_id, chave) values ($1, 'fixo:fechamento:2027-01-20'), ($2, 'fixo:fechamento:2027-01-20')", [ANA, BETO]);
+    const r = await como(db, ANA, () => db.query<{ user_id: string }>("select user_id from public.avisos_enviados"));
+    expect(r.rows.map((x) => x.user_id)).toEqual([ANA]);
+    await expect(como(db, ANA, () => db.query("insert into public.avisos_enviados (user_id, chave) values ($1, 'x')", [ANA]))).rejects.toThrow(/permission denied/);
+    const del = await como(db, ANA, () => db.query("delete from public.avisos_enviados").catch((e) => e));
+    expect(String(del)).toMatch(/permission denied/);
+    await expect(como(db, null, () => db.query("select * from public.avisos_enviados"))).rejects.toThrow(/permission denied/);
+  });
+
+  it("a mesma chave de aviso não entra duas vezes", async () => {
+    await expect(db.query("insert into public.avisos_enviados (user_id, chave) values ($1, 'fixo:fechamento:2027-01-20')", [ANA])).rejects.toThrow(/duplicate key/);
+  });
+
+  it("uma missão de conta por mês, e a competência é sempre o dia 1", async () => {
+    const m = (n: number, comp: string) => ({ id: id(ANA, 0x600 + n), titulo: "Pagar Aluguel", status: "aberta", origem: "recorrente", conta_id: id(ANA, 25), competencia: comp });
+    await como(db, ANA, () => inserir(db, "missoes", m(1, "2027-02-01")));
+    await expect(como(db, ANA, () => inserir(db, "missoes", m(2, "2027-02-01")))).rejects.toThrow(/missoes_conta_competencia/);
+    await expect(como(db, ANA, () => inserir(db, "missoes", m(3, "2027-03-15")))).rejects.toThrow();
+    await como(db, ANA, () => inserir(db, "missoes", m(4, "2027-03-01")));
+  });
+
+  it("conta paga alguma vez não se apaga; sem pagamento, apaga e a missão fica", async () => {
+    await como(db, ANA, () => db.query("update public.missoes set status = 'feita', feita_em = now(), atualizado_em = now() + interval '1 s' where id = $1", [id(ANA, 0x601)]));
+    await expect(como(db, ANA, () => db.query("delete from public.contas where id = $1", [id(ANA, 25)]))).rejects.toThrow(/pausada, não apagada/);
+    const c = id(ANA, 0x700);
+    await como(db, ANA, () => inserir(db, "contas", { id: c, nome: "Internet", dia_vencimento: 31 }));
+    await como(db, ANA, () => inserir(db, "missoes", { id: id(ANA, 0x701), titulo: "Pagar Internet", status: "aberta", conta_id: c, competencia: "2027-02-01" }));
+    await como(db, ANA, () => db.query("delete from public.contas where id = $1", [c]));
+    const r = await como(db, ANA, () => db.query<{ conta_id: string | null }>("select conta_id from public.missoes where id = $1", [id(ANA, 0x701)]));
+    expect(r.rows).toEqual([{ conta_id: null }]);
+  });
+
+  it("treino do Apex: conta_xp e data nunca mudam depois da importação", async () => {
+    await expect(como(db, ANA, () => db.query("update public.treinos_apex set conta_xp = false, atualizado_em = now() + interval '1 s' where id = $1", [id(ANA, 27)]))).rejects.toThrow(/não mudam/);
+    await expect(como(db, ANA, () => db.query("update public.treinos_apex set data = '2027-01-05', atualizado_em = now() + interval '1 s' where id = $1", [id(ANA, 27)]))).rejects.toThrow(/não mudam/);
+    await como(db, ANA, () => db.query("update public.treinos_apex set marcou_rotina = true, atualizado_em = now() + interval '1 s' where id = $1", [id(ANA, 27)]));
+    await expect(como(db, ANA, () => inserir(db, "treinos_apex", { id: id(ANA, 0x800), apex_id: "w-a", data: "2027-01-04", modalidade: "corrida", duracao_s: 60, conta_xp: false }))).rejects.toThrow(/duplicate key/);
+  });
+
+  it("bilhete com hora precisa de dia; cor só das quatro", async () => {
+    await expect(como(db, ANA, () => inserir(db, "notas", { id: id(ANA, 0x900), titulo: "x", hora: "14:00" }))).rejects.toThrow();
+    await expect(como(db, ANA, () => inserir(db, "notas", { id: id(ANA, 0x901), titulo: "x", cor: "rosa" }))).rejects.toThrow();
+  });
+
+  it("link da agenda: só o hash, e revogado não volta", async () => {
+    await expect(como(db, ANA, () => inserir(db, "tokens_agenda", { id: id(ANA, 0xa00), hash: "texto" }))).rejects.toThrow();
+    const t = id(ANA, 29);
+    await como(db, ANA, () => db.query("update public.tokens_agenda set revogado_em = now(), atualizado_em = now() + interval '1 s' where id = $1", [t]));
+    await expect(como(db, ANA, () => db.query("update public.tokens_agenda set revogado_em = null, atualizado_em = now() + interval '2 s' where id = $1", [t]))).rejects.toThrow(/não volta/);
+  });
+
+  it("preferências novas têm os padrões do documento", async () => {
+    const r = await como(db, ANA, () => db.query<Record<string, unknown>>("select avisos, antecedencia_padrao_min, apex_ativo from public.preferencias"));
+    expect(r.rows[0]).toEqual({
+      avisos: { abertura: { ligado: true, hora: "07:00" }, fechamento: { ligado: true, hora: "19:00" }, rodada: { ligado: true, hora: "12:00" }, mes: { ligado: true, hora: "12:00" } },
+      antecedencia_padrao_min: 10,
+      apex_ativo: false,
+    });
   });
 });

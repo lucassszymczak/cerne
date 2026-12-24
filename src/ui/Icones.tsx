@@ -58,6 +58,13 @@ const FORMAS = {
     </g>
   ),
   folha: (f) => <path fill={f} d="M9 4h13l6 6v20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
+  // Janela 1 (design/janela1/02-ajustes-avisos)
+  sino: (f) => (
+    <g fill={f}>
+      <path d="M18 4a9.5 9.5 0 0 1 9.5 9.5V21l3 4.5H5.5l3-4.5v-7.5A9.5 9.5 0 0 1 18 4z" />
+      <path d="M14 28.5h8a4 4 0 0 1-8 0z" />
+    </g>
+  ),
   sol: (f) => (
     <g fill={f} stroke={f}>
       <circle cx="18" cy="18" r="7.5" />

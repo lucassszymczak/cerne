@@ -1,4 +1,5 @@
 // Detalhe da missão e do projeto.
+import { AvisarNoCelular } from "./AjustesAvisos";
 import { useCelebrar } from "../ui/Celebrar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -113,6 +114,11 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
               onChange={(e) => gravar({ hora: e.target.value || null })} />
           </div>
         </div>
+        {(m as { hora?: string | null }).hora && m.data_planejada && m.status !== "feita" && (
+          <AvisarNoCelular antecedencia={(m as { antecedencia_min?: number | null }).antecedencia_min ?? null}
+            padrao={(jogo.preferencias as { antecedencia_padrao_min?: number }).antecedencia_padrao_min ?? 10}
+            mudar={(v) => gravar({ antecedencia_min: v })} />
+        )}
         <div className="botoes">
           <div className="crescer">
             <label className="rotulo" htmlFor="m-proj">Projeto</label>

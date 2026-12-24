@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
-  IconArrowDown, IconArrowUp, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
+  IconArrowDown, IconArrowUp, IconBell, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
   IconDatabase, IconDeviceMobile, IconFolder, IconHistory, IconHourglass, IconLock, IconNotebook, IconPalette, IconPlus, IconRepeat,
   IconTree, IconTypography, IconUserCircle, IconX, IconUser, IconLayoutGrid, IconNumbers, IconFlag, IconDeviceGamepad2, type IconProps,
 } from "@tabler/icons-react";
@@ -32,6 +32,7 @@ import {
 } from "../jogo";
 import { NOME_AREA, dataCurta, nomeDoMes, numero, plural } from "../ui/textos";
 import { AjustesDaEscrita } from "./Escrever";
+import AjustesAvisos, { useResumoAvisos } from "./AjustesAvisos";
 import { efeitosDe, META_PADRAO } from "../ui/maquina";
 import "../ui/maquina.css";
 import "./temporada.css";
@@ -59,6 +60,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
   const { sessao } = useSessao();
   const { tema } = useAparencia();
   const captura = useResumoCaptura();
+  const avisos = useResumoAvisos(jogo);
   const t = jogo.temporada;
   const hoje = jogo.hoje;
   const ontem = somarDias(hoje, -1);
@@ -111,6 +113,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
     {
       nome: "Aparelho", linhas: [
         { para: "aparencia", titulo: "Aparência", icone: IconPalette, resumo: `${luz.nomeTema} · ${luz.nomeLuz}` },
+        { para: "avisos", titulo: "Avisos", icone: IconBell, resumo: avisos },
         { para: "foco", titulo: "Foco e som", icone: IconHourglass,
           resumo: `bloco de ${prefs.duracao_foco ?? 90} min · som ${(prefs.som_fim_foco ?? true) ? "ligado" : "desligado"}` },
         { para: "escrever", titulo: "Escrever", icone: IconTypography, resumo: `meta de ${numero(prefs.meta_palavras ?? META_PADRAO)} palavras` },
@@ -209,6 +212,7 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
       <Route path="arvore" element={doJogo(<AjustesArvore jogo={jogo} />)} />
       <Route path="regras" element={doJogo(<ComoOJogoConta total={jogo.rodadasTotal} />)} />
       <Route path="aparencia" element={<Subtela titulo="Aparência" apoio={apoioAparencia}><ConteudoAparencia jogo={jogo} /></Subtela>} />
+      <Route path="avisos" element={<Subtela titulo="Avisos" apoio="O que o Cerne avisa no celular."><AjustesAvisos jogo={jogo} /></Subtela>} />
       <Route path="foco" element={<Subtela titulo="Foco e som"><section className="cartao" aria-labelledby="t-subtela"><AjustesFoco jogo={jogo} gravar={gravarPrefs} /></section></Subtela>} />
       <Route path="escrever" element={<Subtela titulo="Escrever" apoio="Também ficam na tela Escrever."><AjustesDaEscrita sempreAberto efeitos={efeitosDe(jogo.preferencias.escrever_efeitos)} meta={jogo.preferencias.meta_palavras ?? META_PADRAO} gravar={gravarPrefs} /></Subtela>} />
       <Route path="captura" element={<Subtela titulo="Captura pelo Atalho" apoio="Anotar do iPhone direto na Caixa de entrada."><section className="cartao" aria-labelledby="t-subtela"><Captura /></section></Subtela>} />

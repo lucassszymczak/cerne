@@ -30,6 +30,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Janela 1: os eventos dos avisos (push e toque no aviso) ficam num arquivo à parte.
+        importScripts: ["sw-avisos.js"],
         // A arte da floresta e os objetos do jogo (baú, moedas e cupom) não entram
         // no pacote inicial: são baixados quando usados e guardados para usar sem internet.
         globPatterns: ["**/*.{js,css,html,woff2,svg,png}"],

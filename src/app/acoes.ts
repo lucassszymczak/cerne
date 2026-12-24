@@ -371,9 +371,10 @@ export async function focoDaTemporada(
 // ---------- Agenda (Etapa 8d) ----------
 
 /** O "+" da Agenda e a linha vazia da Folha do dia: uma missão aberta com data (e hora, se houver). */
-export function criarMissaoNoDia(sync: Sync, titulo: string, dia: Dia, hora?: string | null, area?: Area | null) {
+export function criarMissaoNoDia(sync: Sync, titulo: string, dia: Dia, hora?: string | null, area?: Area | null, antecedencia?: number | null) {
   return sync.gravar("missoes", {
     id: novoId(), titulo: titulo.trim(), status: "aberta", data_planejada: dia, hora: hora || null, area: area ?? null, origem: "manual",
+    antecedencia_min: hora ? antecedencia ?? null : null, // Janela 1: lembrar_em sai daqui na gravação
   });
 }
 

@@ -1,6 +1,7 @@
 // Offline primeiro: toda gravação vai ao aparelho e à fila; a fila é enviada ao
 // Supabase quando há internet. Em conflito vence o atualizado_em mais recente
 // (no aparelho, aqui; no banco, pelo gatilho vence_mais_recente).
+import { lembrarEm } from "../jogo/avisos";
 import { abrirLocal, TABELAS_LOCAIS, type BancoLocal, type ItemFila, type TabelaLocal } from "./local";
 import type { Linha } from "./tabelas";
 
@@ -32,6 +33,20 @@ type Ouvinte = () => void;
 const MARGEM_MS = 60_000;
 
 const maisRecente = (a?: string, b?: string) => (Date.parse(a ?? "") || 0) > (Date.parse(b ?? "") || 0);
+
+/**
+ * Janela 1: a hora exata do aviso acompanha a missão ou o bilhete. É recalculada a cada
+ * gravação (dia, hora ou antecedência mudaram) e some quando a hora some. Bilhete que
+ * virou tarefa não avisa: quem avisa é a missão.
+ */
+export function comLembrete(tabela: TabelaLocal, linha: Linha) {
+  if (tabela === "missoes") {
+    linha.lembrar_em = lembrarEm(linha.data_planejada as string | null, linha.hora as string | null, linha.antecedencia_min as number | null);
+  } else if (tabela === "notas") {
+    linha.lembrar_em = linha.missao_id ? null : lembrarEm(linha.data as string | null, linha.hora as string | null, linha.antecedencia_min as number | null);
+  }
+  return linha;
+}
 
 export class Sync {
   private ouvintes = new Set<Ouvinte>();
@@ -85,6 +100,7 @@ export class Sync {
       criado_em: (opcoes.manterCriado && typeof dados.criado_em === "string" ? dados.criado_em : undefined) ?? atual?.criado_em ?? em,
       atualizado_em: em,
     };
+    comLembrete(tabela, linha);
     await tx.objectStore(tabela).put(linha);
     const item: ItemFila = { tabela, id: linha.id, op: "gravar", em };
     if (opcoes.passoIntermediario) await tx.objectStore("fila").add({ ...item, linha });

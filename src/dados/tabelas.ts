@@ -6,11 +6,14 @@ export const TABELAS = [
   "combos",
   "rotinas",
   "rotinas_versoes",
+  "treinos_apex", // Janela 1: depende de rotinas
+  "contas", // Janela 1: missoes aponta para ela
   "metas", // Etapa 8: depende de rotinas; projetos e metas_temporada dependem dela
   "metas_temporada",
   "projetos",
   "fases",
   "missoes",
+  "notas", // Janela 1: aponta para missoes
   "rotinas_registro",
   "blocos_foco",
   "paginas",
@@ -26,12 +29,19 @@ export const TABELAS = [
   "tokens_captura",
   "preferencias",
   "dinheiro_meses",
+  "push_inscricoes",
+  "avisos_enviados",
+  "tokens_agenda",
 ] as const;
 
 export type Tabela = (typeof TABELAS)[number];
 
 /** Tabelas que não vão para o aparelho nem para o Realtime. */
-export const SO_NO_SERVIDOR: ReadonlySet<Tabela> = new Set(["tokens_captura"]);
+export const SO_NO_SERVIDOR: ReadonlySet<Tabela> = new Set([
+  "tokens_captura",
+  "avisos_enviados",
+  "tokens_agenda",
+]);
 
 /** Campos comuns a toda linha. */
 export interface Linha {

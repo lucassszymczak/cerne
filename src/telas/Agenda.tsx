@@ -1,5 +1,6 @@
 // Agenda (Etapa 8d): Mês com a % dos cartões e a consistência do mês (tela 06),
 // Semana e Folha do dia (design/agenda-janela1, sem Mural, bilhetes nem sino).
+import { AvisarNoCelular, useAvisoLigadoPorPadrao } from "./AjustesAvisos";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -68,7 +69,7 @@ export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia
       {aba === "mes" && <Mes jogo={jogo} />}
       {aba === "semana" && <Semana jogo={jogo} novo={setNovo} />}
       {aba === "dia" && <TelaDia jogo={jogo} />}
-      {novo && <NovaMissao dia={novo} fechar={() => setNovo(null)} />}
+      {novo && <NovaMissao dia={novo} fechar={() => setNovo(null)} padrao={(jogo.preferencias as { antecedencia_padrao_min?: number }).antecedencia_padrao_min ?? 10} />}
     </main>
   );
 }
@@ -388,18 +389,21 @@ function Semana({ jogo, novo }: { jogo: Jogo; novo: (d: Dia) => void }) {
 
 // ---------- "+" da Agenda: missão com data e hora ----------
 
-function NovaMissao({ dia, fechar }: { dia: Dia; fechar: () => void }) {
+function NovaMissao({ dia, fechar, padrao }: { dia: Dia; fechar: () => void; padrao: number }) {
   const { sync } = useSessao();
   const [titulo, setTitulo] = useState("");
   const [data, setData] = useState(dia);
   const [hora, setHora] = useState("");
   const [area, setArea] = useState<Area | "">("");
+  const avisarPorPadrao = useAvisoLigadoPorPadrao();
+  const [antes, setAntes] = useState<number | null | undefined>(undefined); // undefined: ainda não mexeu
+  const antecedencia = antes === undefined ? (avisarPorPadrao ? padrao : null) : antes;
   return createPortal(
     <div className="veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <form className="folha" role="dialog" aria-modal="true" aria-labelledby="t-nova-missao" onSubmit={async (e) => {
         e.preventDefault();
         if (!sync || !titulo.trim() || !data) return;
-        await criarMissaoNoDia(sync, titulo, data, hora || null, area || null);
+        await criarMissaoNoDia(sync, titulo, data, hora || null, area || null, hora ? antecedencia : null);
         fechar();
       }}>
         <div className="folha-cab">
@@ -419,6 +423,7 @@ function NovaMissao({ dia, fechar }: { dia: Dia; fechar: () => void }) {
             <option value="">Sem área</option>
             {AREAS.map((a) => <option key={a} value={a}>{NOME_AREA[a]}</option>)}
           </select></div>
+        {hora && <AvisarNoCelular antecedencia={antecedencia} padrao={padrao} mudar={setAntes} />}
         <div className="botoes">
           <button type="button" className="botao" onClick={fechar}>Cancelar</button>
           <button type="submit" className="botao botao-principal crescer" disabled={!titulo.trim() || !data || !sync}>Marcar na agenda</button>

@@ -102,7 +102,7 @@ const ROTAS = [
   "/missoes?ver=projetos", "/missoes?ver=fila", `/missoes/${id(3001)}`, `/missoes/${id(2015)}`, `/projetos/${id(4001)}`, `/projetos/${id(4004)}`,
   "/foco", "/escrever", "/ritual/abertura", "/ritual/fechamento", "/ritual/rodada",
   "/ajustes", "/ajustes/nome", "/ajustes/rotinas", "/ajustes/aparencia", "/ajustes/foco", "/ajustes/escrever", "/ajustes/dados", "/ajustes/conta",
-  "/ajustes/corrigir/2027-01-19", "/aparencia", "/agenda/semana", "/agenda/dia/2027-01-19", "/agenda/dia/2027-01-20", "/cartoes", `/cartoes/${id(3)}`, "/ajustes/cartoes", "/ajustes/numeros",
+  "/ajustes/corrigir/2027-01-19", "/aparencia", "/agenda/semana", "/agenda/dia/2027-01-19", "/agenda/dia/2027-01-20", "/cartoes", `/cartoes/${id(3)}`, "/ajustes/cartoes", "/ajustes/numeros", "/ajustes/avisos",
 ];
 
 describe("modo jogo desligado", () => {

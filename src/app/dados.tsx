@@ -135,6 +135,9 @@ export interface Preferencias {
   escrever_efeitos: Record<string, boolean>;
   // Etapa 8
   modo_jogo: boolean; nome: string; cartoes_hoje: string[]; numeros_hoje: string[]; meta_foco_min: number;
+  // Janela 1
+  avisos: unknown; antecedencia_padrao_min: number;
+  apex_ativo: boolean; apex_rotina_id: string | null; apex_desde: string | null; apex_ultima_busca: string | null;
 }
 export type MarcoApp = Linha & Marco & { temporada_id: string; recompensa: string; recompensa_minima?: string | null };
 export type PlantioApp = Linha & { temporada_id: string; rodada: string; especie: string; variacao: number; escolhida_em?: string };

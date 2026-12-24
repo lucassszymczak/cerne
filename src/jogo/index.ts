@@ -18,3 +18,4 @@ export * from "./planner";
 export * from "./cartoes";
 export * from "./metas";
 export * from "./consistencia";
+export * from "./avisos";

@@ -1,0 +1,38 @@
+/* Ajustes › Avisos (Janela 1, design/janela1/02-ajustes-avisos). Só tokens do tema. */
+.av-texto { font-size: 15px; line-height: 22px; color: var(--tx); }
+.av-titulo-linha { font-size: 16px; line-height: 21px; }
+
+.av-fixos { display: flex; flex-direction: column; }
+.av-fixo { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.10); }
+.av-fixo:last-child { border-bottom: 0; }
+.av-fixo-nome { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.av-hora { position: relative; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--tx); flex-shrink: 0; }
+.av-hora select {
+  appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: inherit; font: inherit;
+  padding: 0; cursor: pointer; min-height: 44px;
+}
+.av-hora select:disabled { opacity: .55; cursor: default; }
+.av-hora:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.av-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: var(--tx); text-decoration: none; }
+.av-link > div { display: flex; flex-direction: column; gap: 2px; }
+
+.av-exemplo {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+}
+.av-exemplo-icone {
+  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--bg0); border: 1px solid rgba(255,255,255,.12);
+}
+.av-exemplo > div { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.av-exemplo-topo { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--tx2); }
+.av-exemplo b { font-weight: 500; font-size: 16px; line-height: 21px; }
+
+.av-aparelhos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.av-aparelhos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-bottom: 1px solid rgba(255,255,255,.10); }
+.av-aparelhos li:last-child { border-bottom: 0; }
+.av-aparelhos li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* "Avisar no celular" na missão e no + da Agenda */
+.av-campo { display: flex; flex-direction: column; gap: 10px; }

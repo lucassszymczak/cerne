@@ -23,3 +23,7 @@ content_path = "./supabase/templates/codigo.html"
 [functions.captura]
 # o token do Atalho não é um JWT do Supabase: a própria função confere o hash
 verify_jwt = false
+
+[functions.avisos]
+# chamada pelo agendamento (cabeçalho x-cron-secret) e pelo app; a própria função confere
+verify_jwt = false

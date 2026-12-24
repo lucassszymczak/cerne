@@ -36,3 +36,19 @@
 
 /* "Avisar no celular" na missão e no + da Agenda */
 .av-campo { display: flex; flex-direction: column; gap: 10px; }
+
+/* Janela 1 · J1e: Agenda no iPhone */
+.ag-titulo { display: flex; align-items: center; gap: 12px; margin: 0; }
+.ag-titulo svg { color: var(--acc); flex: none; }
+.ag-previa { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 22px; border: 1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.18); }
+.ag-evento { display: grid; grid-template-columns: 52px 4px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.ag-horas { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; font-size: 15px; line-height: 20px; }
+.ag-horas b { font-weight: 500; }
+.ag-horas span { color: var(--tx2); }
+.ag-barra { border-radius: 2px; background: var(--acc); }
+.ag-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ag-txt b { font-weight: 500; font-size: 16px; line-height: 21px; }
+.ag-botoes > .botao { flex: 1 1 0; }
+.ag-estado { display: flex; align-items: center; gap: 8px; }
+.ag-ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--acc); flex: none; }
+.ag-lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

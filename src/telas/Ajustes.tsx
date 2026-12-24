@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
-  IconArrowDown, IconArrowUp, IconBell, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
+  IconArrowDown, IconArrowUp, IconBell, IconBook, IconBuildingStore, IconCalendar, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
   IconDatabase, IconDeviceMobile, IconFolder, IconHistory, IconHourglass, IconLock, IconNotebook, IconPalette, IconPlus, IconRepeat,
   IconTree, IconTypography, IconUserCircle, IconX, IconUser, IconLayoutGrid, IconNumbers, IconFlag, IconDeviceGamepad2, type IconProps,
 } from "@tabler/icons-react";
@@ -19,6 +19,7 @@ import { Travado } from "./Detalhes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { sair, useEstadoSync, useSessao } from "../app/sessao";
 import { gravarRotina, novoId } from "../app/acoes";
+import AjustesAgenda, { useResumoAgenda } from "./AjustesAgenda";
 import { ENDERECO_CAPTURA, gerarToken, listarTokens, revogarToken, type TokenInfo } from "../app/captura";
 import { exportar, importar, lerBackup, nomeDoArquivo } from "../app/backup";
 import { Interruptor } from "../ui/Foco";
@@ -61,6 +62,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
   const { tema } = useAparencia();
   const captura = useResumoCaptura();
   const avisos = useResumoAvisos(jogo);
+  const agendaIphone = useResumoAgenda();
   const t = jogo.temporada;
   const hoje = jogo.hoje;
   const ontem = somarDias(hoje, -1);
@@ -118,6 +120,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
           resumo: `bloco de ${prefs.duracao_foco ?? 90} min · som ${(prefs.som_fim_foco ?? true) ? "ligado" : "desligado"}` },
         { para: "escrever", titulo: "Escrever", icone: IconTypography, resumo: `meta de ${numero(prefs.meta_palavras ?? META_PADRAO)} palavras` },
         { para: "captura", titulo: "Captura pelo Atalho", icone: IconDeviceMobile, resumo: captura },
+        { para: "agenda", titulo: "Agenda no iPhone", icone: IconCalendar, resumo: agendaIphone },
         { para: "dados", titulo: "Dados", icone: IconDatabase, resumo: "baixar e importar backup" },
         { para: "conta", titulo: "Conta e sobre", icone: IconUserCircle, resumo: [sessao?.user.email, `Cerne ${VERSAO}`].filter(Boolean).join(" · ") },
       ],
@@ -216,6 +219,7 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
       <Route path="foco" element={<Subtela titulo="Foco e som"><section className="cartao" aria-labelledby="t-subtela"><AjustesFoco jogo={jogo} gravar={gravarPrefs} /></section></Subtela>} />
       <Route path="escrever" element={<Subtela titulo="Escrever" apoio="Também ficam na tela Escrever."><AjustesDaEscrita sempreAberto efeitos={efeitosDe(jogo.preferencias.escrever_efeitos)} meta={jogo.preferencias.meta_palavras ?? META_PADRAO} gravar={gravarPrefs} /></Subtela>} />
       <Route path="captura" element={<Subtela titulo="Captura pelo Atalho" apoio="Anotar do iPhone direto na Caixa de entrada."><section className="cartao" aria-labelledby="t-subtela"><Captura /></section></Subtela>} />
+      <Route path="agenda" element={<Subtela titulo="Agenda no iPhone" apoio="Seus horários no Calendário do iPhone."><AjustesAgenda jogo={jogo} /></Subtela>} />
       <Route path="dados" element={<Subtela titulo="Dados"><section className="cartao" aria-labelledby="t-subtela"><Dados /></section></Subtela>} />
       <Route path="conta" element={<Subtela titulo="Conta e sobre"><section className="cartao" aria-labelledby="t-subtela"><Conta /></section></Subtela>} />
       <Route path="*" element={<Navigate to="/ajustes" replace />} />

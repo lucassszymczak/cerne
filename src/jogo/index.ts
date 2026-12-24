@@ -21,3 +21,4 @@ export * from "./consistencia";
 export * from "./avisos";
 export * from "./bilhetes";
 export * from "./contas";
+export * from "./agenda";

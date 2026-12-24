@@ -7,7 +7,7 @@ import { useModoJogo } from "../app/modoJogo";
 import { ArvoreDaRodada, Bau, bausParaAbrir } from "./ArvoreEBau";
 import { NOME_ESTACAO } from "./Temporada";
 import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
-import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, gravarCheckin, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
+import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, focoDaTemporada, gravarCheckin, LIMITE_FOCO_TEMPORADA, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import {
   AREAS, OURO, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
@@ -111,6 +111,11 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const [precisaArvore] = useState(() => ligado && semArvore);
   const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, jogo.hoje) ?? ESPECIE_PADRAO);
   const [passo, setPasso] = useState(precisaArvore ? 0 : entrada.length > 0 ? 1 : 2);
+  // no primeiro dia da temporada, com ou sem o jogo: escolher de 1 a 3 metas de foco
+  const [precisaFoco] = useState(() => jogo.hoje === jogo.temporada.inicio && !!jogo.temporadaId
+    && !jogo.metasTemporada.some((x) => x.temporada_id === jogo.temporadaId));
+  const [focoFeito, setFocoFeito] = useState(false);
+  const noFoco = precisaFoco && !focoFeito && passo !== 0;
   const [t1, t2, t3] = top3(jogo.missoes, jogo.hoje);
   const noTop = new Set([t1, t2, t3].filter(Boolean).map((m) => m!.id));
   const candidatas = jogo.missoes
@@ -119,8 +124,10 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const livre = posicaoLivre(jogo.missoes, jogo.hoje);
   return (
     <main className="conteudo estreito" aria-label="Abertura">
-      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={passo + Number(precisaArvore)} total={2 + Number(precisaArvore)} />
-      {passo === 0 ? (
+      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={noFoco ? Number(precisaArvore) : passo + Number(precisaArvore) + Number(precisaFoco)} total={2 + Number(precisaArvore) + Number(precisaFoco)} />
+      {noFoco ? (
+        <FocoDaTemporada jogo={jogo} seguir={() => setFocoFeito(true)} />
+      ) : passo === 0 ? (
         <>
           <h2>Árvore da rodada {jogo.rodada}</h2>
           <span className="apoio">{jogo.hoje === jogo.temporada.inicio ? "A primeira árvore da temporada. " : ""}Ela nasce hoje e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
@@ -177,6 +184,48 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
         </>
       )}
     </main>
+  );
+}
+
+/** Passo da abertura da temporada: escolher de 1 a 3 metas do ano para empurrar. */
+function FocoDaTemporada({ jogo, seguir }: { jogo: Jogo; seguir: () => void }) {
+  const { sync } = useSessao();
+  const ano = Number(jogo.hoje.slice(0, 4));
+  const metas = jogo.metas.filter((m) => Number(m.ano) === ano);
+  const [sel, setSel] = useState<string[]>([]);
+  return (
+    <>
+      <h2>Foco da temporada</h2>
+      <span className="apoio">Escolha de 1 a {LIMITE_FOCO_TEMPORADA} metas do ano que a Temporada {jogo.temporada.numero} vai empurrar.</span>
+      {metas.length === 0 ? (
+        <section className="cartao">
+          <span className="apoio">Você ainda não tem metas do ano.</span>
+          <Link to="/metas/nova" className="pilula">Criar uma meta</Link>
+        </section>
+      ) : (
+        <section className="cartao" aria-labelledby="t-escolha-foco">
+          <span id="t-escolha-foco" className="rotulo">{sel.length} de {LIMITE_FOCO_TEMPORADA}</span>
+          {metas.map((m) => {
+            const marcada = sel.includes(m.id);
+            return (
+              <label key={m.id} className="linha-item" style={{ minHeight: 48, cursor: "pointer" }}>
+                <span style={{ display: "flex", flexDirection: "column" }}><span>{m.titulo}</span><span className="legenda">{NOME_AREA[m.area]}</span></span>
+                <input type="checkbox" checked={marcada} disabled={!marcada && sel.length >= LIMITE_FOCO_TEMPORADA} style={{ width: 22, height: 22, accentColor: "var(--acc)" }}
+                  onChange={() => setSel((x) => (marcada ? x.filter((y) => y !== m.id) : [...x, m.id]))} />
+              </label>
+            );
+          })}
+        </section>
+      )}
+      <div className="botoes">
+        <button type="button" className="botao" onClick={seguir}>Agora não</button>
+        <button type="button" className="botao botao-principal crescer" disabled={sel.length === 0 || !sync} onClick={async () => {
+          if (!sync || !jogo.temporadaId) return;
+          for (const id of sel) await focoDaTemporada(sync, jogo.metasTemporada, jogo.temporadaId, id, true);
+          seguir();
+        }}>{sel.length ? `Empurrar ${sel.length === 1 ? "esta meta" : `estas ${sel.length} metas`}` : "Escolha uma meta"}</button>
+      </div>
+    </>
   );
 }
 

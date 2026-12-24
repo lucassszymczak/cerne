@@ -19,7 +19,9 @@ export function Largada({ jogo }: { jogo: Jogo }) {
   const [d, setD] = useState<DadosLargada>(() => ({
     nome: ideia?.nome ?? "", area: (ideia?.area ?? "") as Area, objetivo: ideia?.objetivo ?? "",
     dataFim: "", entregaMinima: "", fases: ["", ""], primeiraAcao: "",
+    metaId: jogo.metas.some((m) => m.id === params.get("meta")) ? params.get("meta") : null,
   }));
+  const metasDoAno = jogo.metas.filter((m) => m.ano === Number(jogo.hoje.slice(0, 4)));
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const vagas = vagasLivres(jogo.projetos);
@@ -95,6 +97,13 @@ export function Largada({ jogo }: { jogo: Jogo }) {
           </div>
           <div><label className="rotulo" htmlFor="l-obj">Objetivo: o que muda quando terminar</label>
             <textarea id="l-obj" className="campo campo-area" value={d.objetivo} onChange={(e) => muda({ objetivo: e.target.value })} maxLength={300} /></div>
+          {metasDoAno.length > 0 && (
+            <div><label className="rotulo" htmlFor="l-meta">Meta do ano (opcional)</label>
+              <select id="l-meta" className="campo" value={d.metaId ?? ""} onChange={(e) => muda({ metaId: e.target.value || null })}>
+                <option value="">Sem meta</option>
+                {metasDoAno.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}
+              </select></div>
+          )}
         </>}
 
         {passo === 1 && <>

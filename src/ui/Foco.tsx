@@ -73,11 +73,11 @@ export function TimerCozinha({ minutos, escolher, tamanho = 290, rotulo }: {
   );
 }
 
-export function Interruptor({ ligado, mudar, rotulo, descricao }: { ligado: boolean; mudar: (v: boolean) => void; rotulo: string; descricao?: string }) {
+export function Interruptor({ ligado, mudar, rotulo, descricao, desabilitado }: { ligado: boolean; mudar: (v: boolean) => void; rotulo: string; descricao?: string; desabilitado?: boolean }) {
   return (
     <div className="linha-interruptor">
       <div><span>{rotulo}</span>{descricao && <span className="legenda">{descricao}</span>}</div>
-      <button type="button" role="switch" aria-checked={ligado} aria-label={rotulo} className="interruptor" onClick={() => mudar(!ligado)}><span /></button>
+      <button type="button" role="switch" aria-checked={ligado} aria-label={rotulo} className="interruptor" disabled={desabilitado} onClick={() => mudar(!ligado)}><span /></button>
     </div>
   );
 }

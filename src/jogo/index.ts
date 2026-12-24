@@ -16,3 +16,4 @@ export * from "./correcao";
 export * from "./projetos";
 export * from "./planner";
 export * from "./cartoes";
+export * from "./metas";

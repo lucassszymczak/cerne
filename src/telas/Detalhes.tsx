@@ -343,6 +343,13 @@ function EditarProjeto({ jogo, p, fases, gravar }: { jogo: Jogo; p: ProjetoTela;
         <input id="p-fim" type="date" className="campo" value={p.data_fim ?? ""} min={jogo.hoje} onChange={(e) => e.target.value && gravar({ data_fim: e.target.value })} />
       </div>
       <CampoGravado id="p-min" rotulo="Entrega mínima" valor={p.entrega_minima ?? ""} max={300} gravar={texto("entrega_minima")} />
+      {jogo.metas.length > 0 && (
+        <div><label className="rotulo" htmlFor="p-meta">Meta do ano</label>
+          <select id="p-meta" className="campo" value={p.meta_id ?? ""} onChange={(e) => gravar({ meta_id: e.target.value || null })}>
+            <option value="">Sem meta</option>
+            {jogo.metas.map((m) => <option key={m.id} value={m.id}>{m.titulo} ({m.ano})</option>)}
+          </select></div>
+      )}
       <CampoGravado id="p-acao" rotulo="Primeira ação" valor={(p as { primeira_acao?: string }).primeira_acao ?? ""} max={300} gravar={texto("primeira_acao")} />
       {area.pode ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

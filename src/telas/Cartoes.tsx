@@ -385,7 +385,7 @@ function CorpoFoco({ jogo, c, d }: { jogo: Jogo; c: Cartao; d: DadosCartao }) {
 }
 
 /** Copia o resumo e abre o Claude; se a área de transferência falhar, mostra o texto para copiar à mão. */
-function LevarAoClaude({ texto, nome }: { texto: string; nome: string }) {
+export function LevarAoClaude({ texto, nome, oQue = "o cartão" }: { texto: string; nome: string; oQue?: string }) {
   const [manual, setManual] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const caixa = useRef<HTMLTextAreaElement>(null);
@@ -393,7 +393,7 @@ function LevarAoClaude({ texto, nome }: { texto: string; nome: string }) {
   return (
     <>
       <div className="levar">
-        <button type="button" className="pilula" aria-label={`Levar o cartão ${nome} ao Claude`} onClick={async () => {
+        <button type="button" className="pilula" aria-label={`Levar ${oQue} ${nome} ao Claude`} onClick={async () => {
           try {
             await navigator.clipboard.writeText(texto);
             setCopiado(true);

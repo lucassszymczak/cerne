@@ -1,0 +1,34 @@
+/* Etapa 8c: Metas do ano. */
+.metas-topo { display: flex; justify-content: space-between; align-items: center; }
+.area-cab { display: flex; align-items: center; gap: 12px; }
+.area-cab h2 { margin: 0; }
+.area-cab > div:last-child { display: flex; flex-direction: column; }
+.anel-com-numero { position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex: none; }
+.anel-com-numero .anel { width: 52px; height: 52px; }
+.anel-com-numero > span { position: absolute; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.meta-linha { display: flex; flex-direction: column; gap: 6px; }
+.interno.meta { gap: 10px; }
+.meta-titulo { color: var(--tx); text-decoration: none; font-weight: 500; min-height: 24px; }
+.meta-titulo:hover { text-decoration: underline; }
+.interno.meta .barra-xp.fina > div, .meta-linha .barra-xp.fina > div { background: var(--acc2); box-shadow: 0 0 10px -2px var(--acc2); }
+.botoes.manual { align-items: center; flex-wrap: nowrap; }
+.botoes.manual .campo { width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+.plano { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.09); }
+.lista-simples { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lista-simples a { color: var(--tx); min-height: 32px; display: inline-flex; align-items: center; }
+.contagens { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.contagens legend { margin-bottom: 6px; }
+.opcao-radio { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.09); cursor: pointer; min-height: 44px; }
+.opcao-radio > span { display: flex; flex-direction: column; }
+.opcao-radio input { width: 22px; height: 22px; accent-color: var(--acc); flex: none; margin: 0; }
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.foco-temp-passo .opcao-radio input { accent-color: var(--acc); }
+.opcao-radio input[type="radio"] {
+  appearance: none; -webkit-appearance: none; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: transparent;
+  display: grid; place-items: center; cursor: pointer;
+}
+.opcao-radio input[type="radio"]::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); transform: scale(0); transition: transform .12s ease; }
+.opcao-radio input[type="radio"]:checked { border-color: var(--acc); }
+.opcao-radio input[type="radio"]:checked::after { transform: scale(1); }
+.opcao-radio input[type="radio"]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.interruptor:disabled { opacity: .4; cursor: not-allowed; }

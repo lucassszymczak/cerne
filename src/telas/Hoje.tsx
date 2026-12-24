@@ -7,6 +7,7 @@ import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao } from "../app/acoes";
 import { Topo } from "../app/Casca";
 import { GradeCartoes, NovosCartoes, useCartoes } from "./Cartoes";
+import { pctTexto, useMetas } from "./Metas";
 import { numerosEscolhidos, opcoesDeNumeros, type Numero } from "./numeros";
 import { CartaoRitual } from "./Rituais";
 import { NOME } from "../app/padroes";
@@ -37,6 +38,7 @@ export function Hoje({ jogo }: { jogo: Jogo }) {
             </Link>
           )}
         </div>
+        <div className="h-metas"><MetasDoAno jogo={jogo} /></div>
         <div className="h-top3"><Top3 jogo={jogo} /></div>
         {ligado && <div className="h-seudia"><SeuDia jogo={jogo} /></div>}
         <div className="h-novos"><NovosCartoes jogo={jogo} /></div>
@@ -71,6 +73,29 @@ function Saudacao({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Um anel por área com a média das metas do ano; só aparece quando há metas. */
+function MetasDoAno({ jogo }: { jogo: Jogo }) {
+  const { ano, metas, pct, areas } = useMetas(jogo);
+  if (metas.length === 0) return null;
+  const media = metas.reduce((s, m) => s + pct(m), 0) / metas.length;
+  return (
+    <section className="cartao" aria-labelledby="t-metas-hoje">
+      <div className="cartao-cab">
+        <div><IconeBrilho nome="bandeira" tamanho={28} /><h2 id="t-metas-hoje">Metas de {ano}</h2></div>
+        <Link to="/metas" className="pilula" aria-label={`Abrir as metas: ${metas.length} metas, ${pctTexto(media)}% do caminho`}>{metas.length} {metas.length === 1 ? "meta" : "metas"} · {pctTexto(media)}%</Link>
+      </div>
+      <div className="aneis-areas">
+        {areas.map(({ area, anel }) => (
+          <Link key={area} to="/metas" className="anel-area" aria-label={`${NOME_AREA[area]}: ${pctTexto(anel)}% em média`}>
+            <span className="anel-com-numero"><Anel valor={anel} total={100} /><span aria-hidden="true">{pctTexto(anel)}%</span></span>
+            <span className="legenda" aria-hidden="true">{NOME_AREA[area]}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

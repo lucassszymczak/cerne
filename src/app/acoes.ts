@@ -130,6 +130,8 @@ export interface Largada {
   dataFim: Dia;
   entregaMinima: string;
   fases: string[];
+  /** Meta do ano (opcional, Etapa 8c). */
+  metaId?: string | null;
   primeiraAcao: string;
 }
 
@@ -142,6 +144,7 @@ export async function largar(sync: Sync, l: Largada, hoje: Dia, ideiaId?: string
   await sync.gravar("projetos", {
     id, nome: l.nome.trim(), area: l.area, objetivo: l.objetivo.trim(), data_fim: l.dataFim,
     entrega_minima: l.entregaMinima.trim(), primeira_acao: l.primeiraAcao.trim(), status: "ativo",
+    ...(l.metaId ? { meta_id: l.metaId } : {}),
   });
   const fases = l.fases.map((t) => t.trim()).filter(Boolean);
   for (const [i, titulo] of fases.entries()) {
@@ -330,4 +333,37 @@ export const salvarItemLoja = (sync: Sync, item: { id?: string; nome: string; pr
 export async function incluirNoHoje(sync: Sync, escolha: readonly string[] | null | undefined, ids: string[]) {
   if (!escolha || escolha.length === 0 || ids.length === 0) return;
   await sync.gravar("preferencias", { id: sync.userId, cartoes_hoje: [...escolha, ...ids.filter((x) => !escolha.includes(x))] });
+}
+
+// ---------- Metas do ano (Etapa 8c) ----------
+
+export const LIMITE_FOCO_TEMPORADA = 3;
+
+export type MetaNova = {
+  id?: string; ano: number; area: Area; titulo: string; contagem: string; rotina_id?: string | null; alvo: number; unidade?: string | null;
+};
+
+export async function gravarMeta(sync: Sync, m: MetaNova) {
+  const id = m.id ?? novoId();
+  await sync.gravar("metas", { ...m, id, rotina_id: m.rotina_id ?? null, unidade: m.unidade ?? null });
+  return id;
+}
+
+export const arquivarMeta = (sync: Sync, id: string, arquivada = true) => sync.gravar("metas", { id, arquivada });
+
+/** Meta manual: +1, −1 ou um valor digitado (nunca abaixo de zero). */
+export const progressoManual = (sync: Sync, id: string, valor: number) =>
+  sync.gravar("metas", { id, progresso_manual: Math.max(0, Math.round(valor * 100) / 100) });
+
+/** Liga ou desliga uma meta do foco da temporada; no máximo 3 (o banco também trava). */
+export async function focoDaTemporada(
+  sync: Sync, ligacoes: Array<{ id: string; temporada_id: string; meta_id: string }>, temporadaId: string, metaId: string, ligar: boolean,
+) {
+  const daTemporada = ligacoes.filter((x) => x.temporada_id === temporadaId);
+  const atual = daTemporada.find((x) => x.meta_id === metaId);
+  if (!ligar) { if (atual) await sync.apagar("metas_temporada", atual.id); return true; }
+  if (atual) return true;
+  if (daTemporada.length >= LIMITE_FOCO_TEMPORADA) return false;
+  await sync.gravar("metas_temporada", { id: novoId(), temporada_id: temporadaId, meta_id: metaId });
+  return true;
 }

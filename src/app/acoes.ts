@@ -367,3 +367,12 @@ export async function focoDaTemporada(
   await sync.gravar("metas_temporada", { id: novoId(), temporada_id: temporadaId, meta_id: metaId });
   return true;
 }
+
+// ---------- Agenda (Etapa 8d) ----------
+
+/** O "+" da Agenda e a linha vazia da Folha do dia: uma missão aberta com data (e hora, se houver). */
+export function criarMissaoNoDia(sync: Sync, titulo: string, dia: Dia, hora?: string | null, area?: Area | null) {
+  return sync.gravar("missoes", {
+    id: novoId(), titulo: titulo.trim(), status: "aberta", data_planejada: dia, hora: hora || null, area: area ?? null, origem: "manual",
+  });
+}

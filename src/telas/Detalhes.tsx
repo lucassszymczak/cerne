@@ -107,6 +107,11 @@ export function DetalheMissao({ jogo }: { jogo: Jogo }) {
             <input id="m-data" type="date" className="campo" value={m.data_planejada ?? ""}
               onChange={(e) => gravar({ data_planejada: e.target.value || null, posicao_top3: null })} />
           </div>
+          <div>
+            <label className="rotulo" htmlFor="m-hora">Hora</label>
+            <input id="m-hora" type="time" className="campo" value={String((m as { hora?: string | null }).hora ?? "").slice(0, 5)}
+              onChange={(e) => gravar({ hora: e.target.value || null })} />
+          </div>
         </div>
         <div className="botoes">
           <div className="crescer">

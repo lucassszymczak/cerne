@@ -15,6 +15,7 @@ import { SincronizarAparencia } from "./app/SincronizarAparencia";
 import { EmObra, SoComJogo } from "./telas/Planner";
 import { TelaCartoes } from "./telas/Cartoes";
 import { Metas, NovaMeta } from "./telas/Metas";
+import { Agenda } from "./telas/Agenda";
 
 // A máquina de escrever (e a Courier Prime) só carrega quando a tela abre.
 const Escrever = lazy(() => import("./telas/Escrever"));
@@ -59,7 +60,9 @@ export function Telas() {
           <Route path="/floresta" element={<SoComJogo><Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense></SoComJogo>} />
           <Route path="/cartoes" element={<TelaCartoes jogo={jogo} />} />
           <Route path="/cartoes/:id" element={<TelaCartoes jogo={jogo} />} />
-          <Route path="/agenda" element={<EmObra titulo="Agenda" parte="8d" />} />
+          <Route path="/agenda" element={<Agenda jogo={jogo} aba="mes" />} />
+          <Route path="/agenda/semana" element={<Agenda jogo={jogo} aba="semana" />} />
+          <Route path="/agenda/dia/:dia" element={<Agenda jogo={jogo} aba="dia" />} />
           <Route path="/metas" element={<Metas jogo={jogo} />} />
           <Route path="/metas/nova" element={<NovaMeta jogo={jogo} />} />
           <Route path="/metas/:id" element={<NovaMeta jogo={jogo} />} />

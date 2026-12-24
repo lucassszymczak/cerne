@@ -29,6 +29,8 @@
 :root {
   --tx: #F7F4FB; --tx2: rgba(247, 244, 251, .80); --tx3: rgba(247, 244, 251, .70);
   --gold: #F3CD6B; --papel: #F6F1E6; --tinta: #1D1C1A;
+  /* tinta vermelha do papel (Agenda): 5,5:1 sobre o papel */
+  --carimbo: #A3452A;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);

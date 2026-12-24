@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { useModoJogo } from "../app/modoJogo";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 
-const reduzir = () =>
+export const reduzir = () =>
   typeof window !== "undefined" &&
   (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduzir === "sim");
 

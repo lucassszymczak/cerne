@@ -325,3 +325,9 @@ export async function desfazerResgate(sync: Sync, resgateId: string, cupomId: st
 
 export const salvarItemLoja = (sync: Sync, item: { id?: string; nome: string; preco: number; ativo: boolean }) =>
   sync.gravar("loja_itens", { id: item.id ?? novoId(), nome: item.nome.trim(), preco: Math.max(1, Math.round(item.preco)), ativo: item.ativo });
+
+/** Cartão criado entra no fim da ordem do Hoje, se a ordem já foi escolhida (lista vazia = todos). */
+export async function incluirNoHoje(sync: Sync, escolha: readonly string[] | null | undefined, ids: string[]) {
+  if (!escolha || escolha.length === 0 || ids.length === 0) return;
+  await sync.gravar("preferencias", { id: sync.userId, cartoes_hoje: [...escolha, ...ids.filter((x) => !escolha.includes(x))] });
+}

@@ -8,7 +8,7 @@ import {
 import { useSessao } from "../app/sessao";
 import type { Jogo, RotinaApp } from "../app/dados";
 import {
-  escorreguei, fiqueiSem, gravarRotina, gravarSono, marcarRotina, novoId, rotinaDoCartaoNovo, somarQuantidade, type CartaoNovo,
+  escorreguei, fiqueiSem, gravarRotina, incluirNoHoje, gravarSono, marcarRotina, novoId, rotinaDoCartaoNovo, somarQuantidade, type CartaoNovo,
 } from "../app/acoes";
 import {
   AREAS, cartaoDaRotina, cartoesDoHoje, CARTAO_FOCO, diasFeitosNoAno, diasSemNoMes, ehSemanaLeve, focoNaSemana, habitoDoDiasSem,
@@ -465,11 +465,15 @@ export function NovosCartoes({ jogo }: { jogo: Jogo }) {
         <button type="button" className="botao crescer" disabled={!algum || falta || !sync} onClick={async () => {
           if (!sync) return;
           const versoes = jogo.registros.versoes ?? [];
+          const criados: string[] = [];
           for (const [k] of itens) {
             if (!escolha[k]) continue;
             const novo: CartaoNovo = { tipo: k, area: areas[k], habito };
-            await gravarRotina(sync, todas, versoes, rotinaDoCartaoNovo(novo, novoId()), jogo.hoje);
+            const nova = rotinaDoCartaoNovo(novo, novoId());
+            await gravarRotina(sync, todas, versoes, nova, jogo.hoje);
+            criados.push(nova.id);
           }
+          await incluirNoHoje(sync, jogo.preferencias.cartoes_hoje, criados);
           fechar();
         }}>Adicionar ao Hoje</button>
         <button type="button" className="botao" onClick={fechar}>Agora não</button>

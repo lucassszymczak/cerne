@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { useSessao } from "../app/sessao";
-import { apagarRotina, gravarRotina, novoId, rotinaTemRegistros } from "../app/acoes";
+import { apagarRotina, gravarRotina, incluirNoHoje, novoId, rotinaTemRegistros } from "../app/acoes";
 import { useConfirmar } from "../ui/Confirmar";
 import { Interruptor } from "../ui/Foco";
 import { AREAS, FRASES_TRAVA, habitoDoDiasSem, mudouOQueConta, type Area } from "../jogo";
@@ -60,8 +60,9 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
       ? Math.max(0, ...todas.filter((r) => r.combo_id === combo).map((r) => r.ordem_no_combo ?? 0)) + 1
       : combo ? rotina?.ordem_no_combo ?? 1 : null;
     const habito = f.nome.trim();
+    const idNovo = rotina?.id ?? novoId();
     await gravarRotina(sync, todas, versoes, {
-      id: rotina?.id ?? novoId(), nome: tipo === "evitar" ? `Dias sem ${habito}` : habito, area: f.area,
+      id: idNovo, nome: tipo === "evitar" ? `Dias sem ${habito}` : habito, area: f.area,
       ...(rotina ? {} : { tipo: tipo === "evitar" ? "evitar" : "fazer" }),
       versao_completa: tipo === "evitar" ? `Um dia sem ${habito}` : f.versao_completa.trim(),
       versao_minima: tipo === "evitar" ? `Um dia sem ${habito}` : f.versao_minima.trim(),
@@ -70,6 +71,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
       quantidade_minima: f.unidade ? Number(f.quantidade_minima) : null,
       conta_para_o_dia: f.conta_para_o_dia, combo_id: combo, ordem_no_combo: ordem, ativa: f.ativa,
     }, jogo.hoje);
+    if (!rotina) await incluirNoHoje(sync, jogo.preferencias.cartoes_hoje, [idNovo]);
     fechar();
   };
   return createPortal(

@@ -209,3 +209,11 @@ describe("Levar ao Claude", () => {
     expect(txt).not.toMatch(/SEGREDO/);
   });
 });
+
+describe("ordem padrão dos cartões", () => {
+  it("as mais antigas primeiro; na mesma data, a ordem de chegada", () => {
+    const r = (id: string, nome: string, criado_em: string) => ({ id, nome, criado_em, ativa: true, unidade: null } as any);
+    const lista = cartoesDoHoje([r("z", "Água", "2027-01-05T10:00:00Z"), r("a", "Treino", "2027-01-01T10:00:00Z"), r("m", "Oração", "2027-01-01T10:00:00Z")], []);
+    expect(lista.map((c) => c.nome)).toEqual(["Treino", "Oração", "Água", "Foco"]);
+  });
+});

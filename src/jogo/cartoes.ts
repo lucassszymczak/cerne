@@ -49,7 +49,8 @@ export const CARTAO_FOCO: Cartao = { id: ID_FOCO, nome: "Foco", tipo: "foco" };
  * ativas, na ordem em que estão, e o Foco depois das 3 primeiras.
  */
 export function cartoesDoHoje(rotinas: RotinaCartao[], escolha: readonly string[] | null | undefined): Cartao[] {
-  const ativas = rotinas.filter((r) => r.ativa);
+  // as mais antigas primeiro, para um cartão novo não passar na frente dos que já existiam
+  const ativas = rotinas.filter((r) => r.ativa).sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
   if (!escolha || escolha.length === 0) {
     const lista = ativas.map(cartaoDaRotina);
     lista.splice(Math.min(3, lista.length), 0, CARTAO_FOCO);

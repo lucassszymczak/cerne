@@ -194,16 +194,20 @@ describe("cartões abertos", () => {
 });
 
 describe("Ajustes › Cartões do seu dia", () => {
-  it("desce um cartão e grava a ordem em cartoes_hoje", async () => {
+  it("desce o primeiro cartão e grava a ordem em cartoes_hoje", async () => {
     aplicarModoJogo(false);
     const r = abrir("/ajustes/cartoes");
     await pronto();
-    const descer = await r.findByRole("button", { name: "Descer Treino" });
-    const sub = r.getByRole("button", { name: "Subir Treino" });
-    if (!(sub as HTMLButtonElement).disabled) throw new Error([...document.querySelectorAll(".ordem-cartoes li")].map((x) => x.textContent).join(" | "));
-    await act(async () => { fireEvent.click(descer); await new Promise((x) => setTimeout(x, 100)); });
+    const subir = await r.findAllByRole("button", { name: /^Subir / });
+    const descer = r.getAllByRole("button", { name: /^Descer / });
+    expect(subir[0]).toBeDisabled();
+    expect(descer.at(-1)).toBeDisabled();
+    const nomes = subir.map((b) => b.getAttribute("aria-label")!.replace("Subir ", ""));
+    await act(async () => { fireEvent.click(descer[0]); await new Promise((x) => setTimeout(x, 100)); });
     const p = (await sync.obter("preferencias", USER)) as any;
-    expect(p.cartoes_hoje.slice(0, 2)).toEqual([id(2), id(1)]);
+    const rotinas = (await sync.listar("rotinas")) as any[];
+    const idDe = (n: string) => (n === "Foco" ? "foco" : rotinas.find((x) => x.nome === n).id);
+    expect(p.cartoes_hoje).toEqual([idDe(nomes[1]), idDe(nomes[0]), ...nomes.slice(2).map(idDe)]);
   });
 
   it("Novo cartão de Dias sem abre o editor com o tipo fixo", async () => {

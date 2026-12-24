@@ -226,13 +226,16 @@ export function useResumoAvisos(jogo: Jogo) {
  * `antecedencia` nula = aviso desligado. Se este aparelho ainda não recebe avisos,
  * ligar mostra a linha de explicação e o pedido só sai no toque em "Permitir avisos".
  */
-export function AvisarNoCelular({ antecedencia, mudar, padrao }: { antecedencia: number | null; mudar: (v: number | null) => void; padrao: number }) {
+export function AvisarNoCelular({ antecedencia, mudar, padrao, hora }: { antecedencia: number | null; mudar: (v: number | null) => void; padrao: number; hora?: string | null }) {
   const { estado, podePedir, permitir } = usePermissaoAvisos();
   const ligado = antecedencia != null;
   return (
     <div className="av-campo">
       <div className="linha-interruptor">
-        <span id="av-celular">Avisar no celular</span>
+        <span className="av-fixo-nome">
+          <span id="av-celular">Avisar no celular</span>
+          {ligado && hora && <span className="legenda">{resumoAviso(hora, antecedencia!)}</span>}
+        </span>
         <button type="button" role="switch" aria-checked={ligado} aria-labelledby="av-celular" className="interruptor"
           onClick={() => mudar(ligado ? null : padrao)}><span /></button>
       </div>
@@ -256,6 +259,14 @@ export function AvisarNoCelular({ antecedencia, mudar, padrao }: { antecedencia:
       )}
     </div>
   );
+}
+
+/** "às 13:50, 10 minutos antes" ou "às 14:00, na hora". */
+export function resumoAviso(hora: string, antes: number) {
+  const [h, m] = hora.slice(0, 5).split(":").map(Number);
+  const t = (((h * 60 + m - antes) % 1440) + 1440) % 1440;
+  const hhmm = `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+  return `às ${hhmm}, ${antes === 0 ? "na hora" : antes === 60 ? "1 hora antes" : `${antes} minutos antes`}`;
 }
 
 /** Se este aparelho já recebe avisos, o padrão de algo novo com hora é avisar. */

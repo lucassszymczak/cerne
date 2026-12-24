@@ -1,17 +1,18 @@
 // Agenda (Etapa 8d): Mês com a % dos cartões e a consistência do mês (tela 06),
 // Semana e Folha do dia (design/agenda-janela1, sem Mural, bilhetes nem sino).
 import { AvisarNoCelular, useAvisoLigadoPorPadrao } from "./AjustesAvisos";
+import { Bilhete, Mural, NovoBilhete, notasDe } from "./Mural";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { IconChevronLeft, IconChevronRight, IconPlus, IconTable, IconTrendingUp, IconX, IconLayoutGrid } from "@tabler/icons-react";
+import { IconBell, IconChevronLeft, IconChevronRight, IconPlus, IconTable, IconTrendingUp, IconX, IconLayoutGrid } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import type { Jogo } from "../app/dados";
 import { concluirMissao, criarMissaoNoDia } from "../app/acoes";
 import {
   AREAS, comparacaoDeMeses, consistenciaDoMes, diaDaTemporada, diaLocal, diaVencido, diasDoMes, domingoDe, leituraDoMes,
-  mesAnterior, pctDoDia, somarDias, type Area, type Dia, type EstadoCelula,
+  mesAnterior, pctDoDia, somarDias, bilhetesDoDia, type Area, type Dia, type EstadoCelula,
 } from "../jogo";
 import { Anel, Check, reduzir } from "../ui/Jogo";
 import { NOME_AREA, dataLonga } from "../ui/textos";
@@ -45,16 +46,21 @@ function missoesDoDia(jogo: Jogo, dia: Dia): MissaoDia[] {
 
 // ---------- Casca da Agenda ----------
 
-export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia" }) {
+export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia" | "mural" }) {
   const navegar = useNavigate();
   const [novo, setNovo] = useState<Dia | null>(null);
+  const [escolha, setEscolha] = useState(false);
+  const [bilhete, setBilhete] = useState<{ dia: Dia | null } | null>(null);
+  const { dia: diaAberto } = useParams();
+  const diaDoMais = aba === "dia" && diaAberto ? diaAberto : jogo.hoje;
   return (
     <main className="conteudo agenda" aria-labelledby="t-agenda">
       <div className="agenda-topo">
         <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
           <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />
         </button>
-        <button type="button" className="redondo" aria-label="Nova missão com data e hora" onClick={() => setNovo(jogo.hoje)}>
+        <button type="button" className="redondo" aria-label={aba === "mural" ? "Novo bilhete" : "Nova missão ou bilhete"}
+          onClick={() => (aba === "mural" ? setBilhete({ dia: null }) : setEscolha(true))}>
           <IconPlus size={22} stroke={1.8} aria-hidden="true" />
         </button>
       </div>
@@ -62,13 +68,19 @@ export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia
         <h1 id="t-agenda">Agenda</h1>
         <span className="apoio">{dataLonga(jogo.hoje)}</span>
       </div>
-      <nav className="abas-agenda" aria-label="Mês ou semana">
+      <nav className="abas-agenda" aria-label="Mês, semana ou mural">
         <NavLink to="/agenda" end aria-current={aba === "mes" ? "page" : undefined}>Mês</NavLink>
         <NavLink to="/agenda/semana" aria-current={aba === "semana" ? "page" : undefined}>Semana</NavLink>
+        <NavLink to="/agenda/mural" aria-current={aba === "mural" ? "page" : undefined}>Mural</NavLink>
       </nav>
       {aba === "mes" && <Mes jogo={jogo} />}
       {aba === "semana" && <Semana jogo={jogo} novo={setNovo} />}
       {aba === "dia" && <TelaDia jogo={jogo} />}
+      {aba === "mural" && <Mural jogo={jogo} novo={() => setBilhete({ dia: null })} />}
+      {escolha && <EscolhaDoMais fechar={() => setEscolha(false)}
+        missao={() => { setEscolha(false); setNovo(diaDoMais); }} bilhete={() => { setEscolha(false); setBilhete({ dia: diaDoMais }); }} />}
+      {bilhete && <NovoBilhete jogo={jogo} dia={bilhete.dia} fixar={aba === "mural"} fechar={() => setBilhete(null)}
+        aoColar={(id) => aba === "mural" && navegar(`/agenda/mural?nota=${id}`, { replace: true })} />}
       {novo && <NovaMissao dia={novo} fechar={() => setNovo(null)} padrao={(jogo.preferencias as { antecedencia_padrao_min?: number }).antecedencia_padrao_min ?? 10} />}
     </main>
   );
@@ -93,6 +105,7 @@ function Mes({ jogo }: { jogo: Jogo }) {
   };
   const dias = diasDoMes(mes);
   const vazios = diaSemana(dias[0]);
+  const notas = notasDe(jogo);
   return (
     <div className="agenda-grade">
       <div className="agenda-principal">
@@ -115,12 +128,20 @@ function Mes({ jogo }: { jogo: Jogo }) {
                 const venc = ligado && dia < jogo.hoje && diaVencido(jogo.registros, dia);
                 const forte = pct != null && pct >= 80;
                 const n = Number(dia.slice(8));
-                const rotulo = [`${n} de ${nomeMes(mes)}`, dia === jogo.hoje ? "hoje" : "", pct != null ? `${pctTexto(pct)}% dos cartões` : "", venc ? "dia vencido" : ""].filter(Boolean).join(", ");
+                const nb = bilhetesDoDia(notas, dia);
+                const rotulo = [`${n} de ${nomeMes(mes)}`, dia === jogo.hoje ? "hoje" : "", pct != null ? `${pctTexto(pct)}% dos cartões` : "", venc ? "dia vencido" : "",
+                  nb.length ? `bilhete${nb.length > 1 ? "s" : ""}: ${nb.map((b) => b.titulo).join(", ")}` : ""].filter(Boolean).join(", ");
                 return (
                   <button key={dia} type="button" role="gridcell" aria-label={rotulo}
                     className={`cal-dia${dia === jogo.hoje ? " hoje" : ""}${dia > jogo.hoje ? " futuro" : ""}`} onClick={() => navegar(`/agenda/dia/${dia}`)}>
                     <span className="cal-n"><span className="cal-num">{n}</span>{venc && <span className="cal-venc"><Check tamanho={12} /></span>}</span>
                     {pct != null && <span className={`cal-pct${forte ? " forte" : ""}`}>{pctTexto(pct)}%</span>}
+                    {bilhetesDoDia(notas, dia).length > 0 && (
+                      <>
+                        <span className="cal-pontas" aria-hidden="true">{bilhetesDoDia(notas, dia).slice(0, 3).map((b) => <span key={b.id} className={`ponta cor-${b.cor}`} />)}</span>
+                        <span className="cal-bilhetes" aria-hidden="true">{bilhetesDoDia(notas, dia).slice(0, 2).map((b) => <span key={b.id} className={`cal-bilhete cor-${b.cor}`}>{b.titulo}</span>)}</span>
+                      </>
+                    )}
                   </button>
                 );
               })}
@@ -261,6 +282,7 @@ function TelaDia({ jogo }: { jogo: Jogo }) {
 }
 
 function FolhaDoDia({ jogo, dia, compacta }: { jogo: Jogo; dia: Dia; compacta?: boolean }) {
+  const navegar = useNavigate();
   const ligado = useModoJogo();
   const itens = missoesDoDia(jogo, dia);
   const t = jogo.temporada;
@@ -268,14 +290,19 @@ function FolhaDoDia({ jogo, dia, compacta }: { jogo: Jogo; dia: Dia; compacta?: 
   const rodada = naTemporada ? jogo.resultados.find((x) => x.domingo === domingoDe(dia))?.rodada ?? null : null;
   const sem = SEMANA[diaSemana(dia)];
   const id = `t-folha-${dia}`;
+  // ao lado: o bilhete do dia que não é a própria linha de uma missão (fixado primeiro)
+  const doDia = bilhetesDoDia(notasDe(jogo), dia).filter((b) => !b.missao_id || !itens.some((m) => m.id === b.missao_id) || b.fixada);
+  const ladoBilhete = doDia[0];
   return (
     <section className={`folha-dia${compacta ? " compacta" : ""}`} aria-labelledby={id}>
-      <div className="fd-cab">
+      <div className={`fd-cab${ladoBilhete && !compacta ? " com-bilhete" : ""}`}>
         <span className="fd-mes">{nomeMes(dia.slice(0, 7))} de {dia.slice(0, 4)}</span>
         <h2 id={id}><span className="fd-num">{Number(dia.slice(8))}</span><span className="fd-sem">{sem}{["sábado", "domingo"].includes(sem) ? "" : "-feira"}</span></h2>
         {naTemporada && rodada && <span className="fd-sub">rodada {rodada} · dia {diaDaTemporada(t, dia).dia} de {diaDaTemporada(t, dia).total}</span>}
         {compacta && <Link to={`/agenda/dia/${dia}`} className="pilula fd-abrir">Abrir o dia</Link>}
+        {ladoBilhete && !compacta && <div className="fd-bilhete"><Bilhete n={ladoBilhete} jogo={jogo} abrir={() => navegar(`/agenda/mural?nota=${ladoBilhete.id}`)} /></div>}
       </div>
+      {ladoBilhete && compacta && <div className="fd-bilhete compacto"><Bilhete n={ladoBilhete} jogo={jogo} abrir={() => navegar(`/agenda/mural?nota=${ladoBilhete.id}`)} /></div>}
       <ul className="fd-linhas" aria-label={`Compromissos de ${Number(dia.slice(8))} de ${nomeMes(dia.slice(0, 7))}`}>
         {itens.map((m) => <LinhaMissao key={m.id} jogo={jogo} m={m} />)}
         <LinhaVazia dia={dia} />
@@ -289,7 +316,9 @@ function LinhaMissao({ jogo, m }: { jogo: Jogo; m: MissaoDia }) {
   const feita = m.status === "feita";
   // o passado não muda: missão feita num dia que já passou não se desmarca daqui
   const travada = feita && !!m.feita_em && diaLocal(m.feita_em) < jogo.hoje;
-  const sub = [m.posicao_top3 === 1 && m.data_planejada === jogo.hoje ? "missão principal" : null, m.area ? NOME_AREA[m.area] : null].filter(Boolean).join(" · ");
+  const lembrar = (m as { lembrar_em?: string | null }).lembrar_em;
+  const horaAviso = lembrar ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(lembrar)) : null;
+  const sub = [m.posicao_top3 === 1 && m.data_planejada === jogo.hoje ? "missão principal" : null, horaAviso && !feita ? `lembrete às ${horaAviso}` : null, m.area ? NOME_AREA[m.area] : null].filter(Boolean).join(" · ");
   return (
     <li className={`fd-linha${feita ? " feita" : ""}`}>
       <input type="checkbox" className="fd-caixa" checked={feita} disabled={travada || !sync} aria-label={`${feita ? "Reabrir" : "Concluir"} ${m.titulo}`}
@@ -299,6 +328,7 @@ function LinhaMissao({ jogo, m }: { jogo: Jogo; m: MissaoDia }) {
         <Link to={`/missoes/${m.id}`} className="fd-titulo">{m.titulo}</Link>
         {sub && <span className="fd-meta">{sub}</span>}
       </span>
+      {horaAviso && !feita && <IconBell className="fd-sino" size={18} stroke={1.9} aria-label={`com aviso às ${horaAviso}`} />}
     </li>
   );
 }
@@ -434,3 +464,25 @@ function NovaMissao({ dia, fechar, padrao }: { dia: Dia; fechar: () => void; pad
   );
 }
 
+
+// ---------- + da Agenda: missão ou bilhete ----------
+
+function EscolhaDoMais({ fechar, missao, bilhete }: { fechar: () => void; missao: () => void; bilhete: () => void }) {
+  return createPortal(
+    <div className="veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
+      <div className="folha" role="dialog" aria-modal="true" aria-labelledby="t-escolha">
+        <div className="folha-cab">
+          <h2 id="t-escolha">O que marcar?</h2>
+          <button type="button" className="redondo" aria-label="Fechar" onClick={fechar}><IconX size={20} stroke={1.8} /></button>
+        </div>
+        <button type="button" className="escolha-mais" onClick={missao} autoFocus>
+          <span>Missão</span><span className="legenda">o que precisa ser feito, com dia e hora</span>
+        </button>
+        <button type="button" className="escolha-mais" onClick={bilhete}>
+          <span>Bilhete</span><span className="legenda">o que você quer ver na parede</span>
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

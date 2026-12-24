@@ -1,7 +1,7 @@
 /* Etapa 8d: Agenda (Mês com consistência, Semana e Folha do dia). O papel usa --papel, --tinta e --carimbo. */
 .agenda-topo { display: flex; justify-content: space-between; align-items: center; }
 .abas-agenda {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px;
   background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13);
 }
 .abas-agenda a { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--tx2); text-decoration: none; font-weight: 500; }
@@ -103,7 +103,7 @@
 .fd-abrir { position: absolute; right: 0; top: 0; color: var(--tinta) !important; background: transparent !important; border-color: rgba(29,28,26,.2) !important; }
 .fd-linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .fd-linha {
-  display: grid; grid-template-columns: 28px 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px 0;
+  display: grid; grid-template-columns: 28px 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0;
   border-bottom: 1px solid rgba(163,69,42,.22); font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; min-height: 48px;
 }
 .fd-caixa { width: 24px; height: 24px; margin: 0; accent-color: var(--carimbo); cursor: pointer; }

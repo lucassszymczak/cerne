@@ -188,7 +188,8 @@ describe("o + da Agenda e a hora da missão", () => {
     aplicarModoJogo(false);
     const r = abrir("/agenda");
     await pronto();
-    fireEvent.click(await r.findByRole("button", { name: "Nova missão com data e hora" }));
+    fireEvent.click(await r.findByRole("button", { name: "Nova missão ou bilhete" }));
+    fireEvent.click(await r.findByRole("button", { name: /^Missão/ }));
     fireEvent.change(r.getByLabelText("O que é"), { target: { value: "Consulta" } });
     fireEvent.change(r.getByLabelText("Dia"), { target: { value: "2027-01-25" } });
     fireEvent.change(r.getByLabelText("Hora (opcional)"), { target: { value: "11:15" } });

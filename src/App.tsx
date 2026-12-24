@@ -65,6 +65,7 @@ export function Telas() {
           <Route path="/agenda" element={<Agenda jogo={jogo} aba="mes" />} />
           <Route path="/agenda/semana" element={<Agenda jogo={jogo} aba="semana" />} />
           <Route path="/agenda/dia/:dia" element={<Agenda jogo={jogo} aba="dia" />} />
+          <Route path="/agenda/mural" element={<Agenda jogo={jogo} aba="mural" />} />
           <Route path="/metas" element={<Metas jogo={jogo} />} />
           <Route path="/metas/nova" element={<NovaMeta jogo={jogo} />} />
           <Route path="/metas/:id" element={<NovaMeta jogo={jogo} />} />

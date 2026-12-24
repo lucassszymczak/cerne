@@ -76,6 +76,21 @@ export function consistenciaDoMes(cartoes: Cartao[], d: DadosCartao, mes: string
 /** % de cada dia do mês (para os números embaixo dos dias no calendário). */
 export const pctDoDia = (c: ConsistenciaDoMes, dia: Dia) => c.porDia.find((x) => x.dia === dia)?.pct ?? null;
 
+/**
+ * % dos cartões feitos num dia do mês, contando também hoje (parcial, até agora).
+ * Dia futuro: null. Mesma conta de `porDia`: feito é a completa ou a mínima.
+ */
+export function pctNoDia(c: ConsistenciaDoMes, dia: Dia): number | null {
+  let feitos = 0, existem = 0;
+  for (const l of c.linhas) {
+    const e = l.celulas.find((x) => x.dia === dia)?.estado;
+    if (!e || e === "antes" || e === "futuro") continue;
+    existem++;
+    if (e === "cheio" || e === "meio") feitos++;
+  }
+  return existem ? (feitos / existem) * 100 : null;
+}
+
 const pctTxt = (x: number) => `${Math.floor(x + 1e-9)}%`;
 
 /** "Oração é o cartão mais firme do mês (95%). Foco é o que mais oscila (55%)." */

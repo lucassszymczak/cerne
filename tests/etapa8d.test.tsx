@@ -124,6 +124,33 @@ describe("Mês", () => {
     expect(texto()).not.toMatch(PROIBIDAS);
   });
 
+  it("acerto D: o calendário não mostra %; a faixa tem uma barra por dia e o vermelho só a partir de 80%", async () => {
+    aplicarModoJogo(false);
+    const r = abrir("/agenda");
+    await pronto();
+    await r.findByRole("heading", { name: "Janeiro" });
+    expect(document.querySelector(".cal")!.textContent).not.toMatch(/%/);
+    expect(r.queryByText(/O visto marca/)).toBeNull();
+    expect(r.getByRole("heading", { name: "Cartões feitos por dia" })).toBeInTheDocument();
+    const cols = [...document.querySelectorAll(".fx-col")];
+    expect(cols).toHaveLength(31);
+    // futuros vazios; hoje (20) com o contorno
+    expect(cols.slice(20).every((c) => !c.querySelector(".fx-barra"))).toBe(true);
+    expect(cols[19].classList.contains("hoje")).toBe(true);
+    let vermelhas = 0, cinzas = 0;
+    for (const c of cols.slice(0, 19)) {
+      const n = Number(c.querySelector(".fx-num")!.textContent);
+      const forte = c.querySelector(".fx-barra")!.classList.contains("forte");
+      expect(forte).toBe(n >= 80);
+      forte ? vermelhas++ : cinzas++;
+    }
+    expect(vermelhas).toBeGreaterThan(0);
+    expect(cinzas).toBeGreaterThan(0);
+    expect([...document.querySelectorAll(".fx-rotulos span")].map((x) => x.textContent)).toEqual(["1", "8", "15", "22", "29", "hoje"]);
+    expect(document.querySelectorAll(".fx-barras button, .fx-barras a").length).toBe(0);
+    expect(r.getByText("15 : 100% dos cartões".replace(" :", ":"))).toBeInTheDocument();
+  });
+
   it("Ver em tabela mostra cartão, % e dias feitos", async () => {
     aplicarModoJogo(false);
     const r = abrir("/agenda");
@@ -141,6 +168,7 @@ describe("Mês", () => {
     await pronto();
     await r.findByRole("heading", { name: "Janeiro" });
     expect(r.queryAllByRole("gridcell", { name: /dia vencido/ }).length).toBeGreaterThan(0);
+    expect(r.getByText("O visto marca os dias vencidos.")).toBeInTheDocument();
     await sync.gravar("preferencias", { id: USER, modo_jogo: false });
     aplicarModoJogo(false);
   });
@@ -174,6 +202,17 @@ describe("Semana e Folha do dia", () => {
       const m = (await sync.listar("missoes")).find((x: any) => x.titulo === "Buscar o carro");
       expect(m).toMatchObject({ status: "aberta", data_planejada: HOJE });
     });
+  });
+
+  it("Folha do dia: % dos cartões feitos ao lado da data; dia futuro não mostra", async () => {
+    const r = abrir("/agenda/dia/2027-01-15");
+    await pronto();
+    expect(await r.findByText("100% dos cartões feitos")).toBeInTheDocument();
+    cleanup();
+    const f = abrir("/agenda/dia/2027-01-25");
+    await pronto();
+    await f.findByRole("heading", { name: /25/ });
+    expect(f.queryByText(/dos cartões feitos/)).toBeNull();
   });
 
   it("o passado não muda: missão feita em dia passado não se desmarca", async () => {

@@ -12,7 +12,7 @@ import type { Jogo } from "../app/dados";
 import { concluirMissao, criarMissaoNoDia } from "../app/acoes";
 import {
   AREAS, comparacaoDeMeses, consistenciaDoMes, diaDaTemporada, diaLocal, diaVencido, diasDoMes, domingoDe, leituraDoMes,
-  mesAnterior, pctDoDia, somarDias, bilhetesDoDia, type Area, type Dia, type EstadoCelula,
+  mesAnterior, pctDoDia, pctNoDia, LIMIAR_DIA_FORTE, somarDias, bilhetesDoDia, type Area, type Dia, type EstadoCelula,
 } from "../jogo";
 import { Anel, Check, reduzir } from "../ui/Jogo";
 import { NOME_AREA, dataLonga } from "../ui/textos";
@@ -126,7 +126,6 @@ function Mes({ jogo }: { jogo: Jogo }) {
               {dias.map((dia) => {
                 const pct = dia < jogo.hoje ? pctDoDia(cons, dia) : null;
                 const venc = ligado && dia < jogo.hoje && diaVencido(jogo.registros, dia);
-                const forte = pct != null && pct >= 80;
                 const n = Number(dia.slice(8));
                 const nb = bilhetesDoDia(notas, dia);
                 const rotulo = [`${n} de ${nomeMes(mes)}`, dia === jogo.hoje ? "hoje" : "", pct != null ? `${pctTexto(pct)}% dos cartões` : "", venc ? "dia vencido" : "",
@@ -135,7 +134,6 @@ function Mes({ jogo }: { jogo: Jogo }) {
                   <button key={dia} type="button" role="gridcell" aria-label={rotulo}
                     className={`cal-dia${dia === jogo.hoje ? " hoje" : ""}${dia > jogo.hoje ? " futuro" : ""}`} onClick={() => navegar(`/agenda/dia/${dia}`)}>
                     <span className="cal-n"><span className="cal-num">{n}</span>{venc && <span className="cal-venc"><Check tamanho={12} /></span>}</span>
-                    {pct != null && <span className={`cal-pct${forte ? " forte" : ""}`}>{pctTexto(pct)}%</span>}
                     {bilhetesDoDia(notas, dia).length > 0 && (
                       <>
                         <span className="cal-pontas" aria-hidden="true">{bilhetesDoDia(notas, dia).slice(0, 3).map((b) => <span key={b.id} className={`ponta cor-${b.cor}`} />)}</span>
@@ -147,9 +145,10 @@ function Mes({ jogo }: { jogo: Jogo }) {
               })}
             </div>
           </div>
-          <p className="folha-mes-legenda">O número embaixo do dia é a % dos cartões feitos. Em vermelho: 80% ou mais.{ligado ? " O visto marca os dias vencidos." : ""}</p>
+          {ligado && <p className="folha-mes-legenda">O visto marca os dias vencidos.</p>}
           <button type="button" className="arrancar" onClick={arrancar} aria-label="Arrancar a folha e ir para o próximo mês"><span aria-hidden="true">puxe para arrancar</span></button>
         </section>
+        <FaixaCartoes cons={cons} dias={dias} hoje={jogo.hoje} />
         <Consistencia jogo={jogo} mesInicial={mes} />
       </div>
       <aside className="agenda-lado" aria-label="Hoje">
@@ -281,6 +280,36 @@ function TelaDia({ jogo }: { jogo: Jogo }) {
   );
 }
 
+/** Faixa de papel "Cartões feitos por dia": uma barra por dia, do zero; vermelho a partir de 80%. */
+function FaixaCartoes({ cons, dias, hoje }: { cons: ReturnType<typeof consistenciaDoMes>; dias: Dia[]; hoje: Dia }) {
+  const barras = dias.map((dia) => ({ dia, pct: dia > hoje ? null : pctNoDia(cons, dia) }));
+  const marcas = [1, 8, 15, 22, 29].filter((n) => n <= dias.length);
+  const iHoje = dias.indexOf(hoje);
+  const colunas = { gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` };
+  return (
+    <section className="faixa-cartoes" aria-labelledby="t-faixa">
+      <h2 id="t-faixa">Cartões feitos por dia</h2>
+      <div className="fx-barras" style={colunas} aria-hidden="true">
+        {barras.map(({ dia, pct }) => (
+          <div key={dia} className={`fx-col${dia === hoje ? " hoje" : ""}${dia > hoje ? " futuro" : ""}`}>
+            <span className="fx-num">{pct != null ? pctTexto(pct) : ""}</span>
+            <span className="fx-trilho">
+              {pct != null && <span className={`fx-barra${pct >= LIMIAR_DIA_FORTE ? " forte" : ""}`} style={{ height: `${pct}%` }} />}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="fx-rotulos" style={colunas} aria-hidden="true">
+        {marcas.map((n) => <span key={n} style={{ gridColumn: `${n} / span 1` }}>{n}</span>)}
+      </div>
+      {iHoje >= 0 && <div className="fx-rotulos hoje" style={colunas} aria-hidden="true"><span style={{ gridColumn: `${iHoje + 1} / span 1` }}>hoje</span></div>}
+      <ul className="so-leitor">
+        {barras.filter((b) => b.pct != null).map((b) => <li key={b.dia}>{Number(b.dia.slice(8))}{b.dia === hoje ? " (hoje)" : ""}: {pctTexto(b.pct!)}% dos cartões</li>)}
+      </ul>
+    </section>
+  );
+}
+
 function FolhaDoDia({ jogo, dia, compacta }: { jogo: Jogo; dia: Dia; compacta?: boolean }) {
   const navegar = useNavigate();
   const ligado = useModoJogo();
@@ -293,11 +322,16 @@ function FolhaDoDia({ jogo, dia, compacta }: { jogo: Jogo; dia: Dia; compacta?: 
   // ao lado: o bilhete do dia que não é a própria linha de uma missão (fixado primeiro)
   const doDia = bilhetesDoDia(notasDe(jogo), dia).filter((b) => !b.missao_id || !itens.some((m) => m.id === b.missao_id) || b.fixada);
   const ladoBilhete = doDia[0];
+  const { dados, doHoje } = useCartoes(jogo);
+  const pctDia = useMemo(() => (dia > jogo.hoje ? null : pctNoDia(consistenciaDoMes(doHoje, dados, dia.slice(0, 7), jogo.hoje), dia)), [doHoje, dados, dia, jogo.hoje]);
   return (
     <section className={`folha-dia${compacta ? " compacta" : ""}`} aria-labelledby={id}>
       <div className={`fd-cab${ladoBilhete && !compacta ? " com-bilhete" : ""}`}>
         <span className="fd-mes">{nomeMes(dia.slice(0, 7))} de {dia.slice(0, 4)}</span>
-        <h2 id={id}><span className="fd-num">{Number(dia.slice(8))}</span><span className="fd-sem">{sem}{["sábado", "domingo"].includes(sem) ? "" : "-feira"}</span></h2>
+        <div className="fd-data">
+          <h2 id={id}><span className="fd-num">{Number(dia.slice(8))}</span><span className="fd-sem">{sem}{["sábado", "domingo"].includes(sem) ? "" : "-feira"}</span></h2>
+          {pctDia != null && <span className="fd-pct">{pctTexto(pctDia)}% dos cartões feitos</span>}
+        </div>
         {naTemporada && rodada && <span className="fd-sub">rodada {rodada} · dia {diaDaTemporada(t, dia).dia} de {diaDaTemporada(t, dia).total}</span>}
         {compacta && <Link to={`/agenda/dia/${dia}`} className="pilula fd-abrir">Abrir o dia</Link>}
         {ladoBilhete && !compacta && <div className="fd-bilhete"><Bilhete n={ladoBilhete} jogo={jogo} abrir={() => navegar(`/agenda/mural?nota=${ladoBilhete.id}`)} /></div>}

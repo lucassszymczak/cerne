@@ -43,8 +43,6 @@
 .cal-dia.futuro .cal-num { color: rgba(29,28,26,.45); }
 .cal-venc { color: var(--carimbo); display: inline-flex; }
 .cal-venc svg { stroke: var(--carimbo); }
-.cal-pct { font-size: 11px; line-height: 14px; color: rgba(29,28,26,.62); font-variant-numeric: tabular-nums; }
-.cal-pct.forte { color: var(--carimbo); font-weight: 600; }
 .folha-mes-legenda { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: rgba(29,28,26,.7); }
 .arrancar {
   position: absolute; right: 0; bottom: 0; width: 64px; height: 64px; border: 0; padding: 0; cursor: pointer;
@@ -150,3 +148,23 @@
 .cad-rodape .anel-com-numero span { color: var(--tinta); font-size: 13px; }
 .cad-rodape .anel circle:first-child { stroke: rgba(29,28,26,.12); }
 .cad-rodape .anel .prog { stroke: var(--carimbo); }
+
+/* ---------- Faixa "Cartões feitos por dia" (acerto D, 24/12) ---------- */
+.faixa-cartoes { background: var(--papel); color: var(--tinta); border-radius: 18px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+.faixa-cartoes h2 { margin: 0 0 4px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--tinta); }
+.fx-barras { display: grid; column-gap: 2px; align-items: end; border-bottom: 1px solid rgba(29,28,26,.28); }
+.fx-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.fx-num { display: none; font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; color: rgba(29,28,26,.62); white-space: nowrap; }
+.fx-trilho { position: relative; width: 100%; height: 72px; display: flex; align-items: flex-end; justify-content: center; border-radius: 3px 3px 0 0; }
+.fx-barra { display: block; width: 72%; min-height: 1px; background: #8A857C; border-radius: 2px 2px 0 0; }
+.fx-barra.forte { background: var(--carimbo); }
+.fx-col.hoje .fx-trilho { outline: 1.5px solid var(--carimbo); outline-offset: 0; }
+.fx-rotulos { display: grid; column-gap: 2px; }
+.fx-rotulos span { font-size: 11px; line-height: 14px; text-align: center; color: rgba(29,28,26,.62); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: visible; }
+.fx-rotulos.hoje span { color: var(--carimbo); font-weight: 600; }
+@media (min-width: 1024px) {
+  .fx-num { display: block; }
+  .fx-trilho { height: 96px; }
+}
+.fd-data { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fd-pct { font-size: 14px; line-height: 19px; color: var(--carimbo); font-weight: 500; padding-bottom: 6px; font-variant-numeric: tabular-nums; }

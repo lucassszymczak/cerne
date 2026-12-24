@@ -92,7 +92,8 @@ button.pilula:disabled { opacity: .5; cursor: default; }
 .linha-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 2px; }
 .linha-item > div { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .linha-item .titulo { overflow-wrap: anywhere; }
-.linha-item.feita .titulo { color: var(--tx2); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); }
+.linha-item a.titulo { color: inherit; text-decoration: none; }
+.linha-item.feita .titulo, .linha-item.feita a.titulo { color: var(--tx2); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); }
 .linha-item .lado { font-size: 13px; color: var(--tx3); white-space: nowrap; }
 .marcar { /* alvo de 44 com o círculo de 28 dentro */
   width: 44px; height: 44px; margin: -8px 0 -8px -8px; display: flex; align-items: center; justify-content: center;
@@ -424,3 +425,8 @@ button.pilula:disabled[data-travada] svg { color: var(--tx3); }
 .mais-grupo { padding: 12px 0 2px; }
 .mais-linha .ouro-txt { font-weight: 600; white-space: nowrap; }
 @media (min-width: 1024px) { .veu-mais { display: none; } }
+/* títulos curtos que não podem quebrar ("Seu dia" na coluna estreita do computador) */
+.cartao-cab > .cab-fixo { flex-shrink: 0; }
+.cartao-cab > .cab-fixo h2 { white-space: nowrap; }
+.cartao-cab > .cab-fixo + .pilula { min-width: 0; white-space: nowrap; }
+.cartao-cab > .cab-fixo + .pilula svg { flex-shrink: 0; }

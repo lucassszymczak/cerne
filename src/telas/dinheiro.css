@@ -21,7 +21,7 @@
 .papel-campo {
   width: 100%; min-height: 104px; resize: vertical; border: 0; border-radius: 16px; padding: 14px 16px 14px 44px;
   background: linear-gradient(90deg, transparent 30px, rgba(163,69,42,.55) 30px, rgba(163,69,42,.55) 31.5px, transparent 31.5px), var(--papel);
-  color: var(--tinta); font-family: "Courier Prime", "Courier New", monospace; font-size: 16px; line-height: 26px;
+  color: var(--tinta); font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; font-size: 16px; line-height: 26px;
 }
 .papel-campo::placeholder { color: rgba(29,28,26,.6); }
 .papel-campo:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

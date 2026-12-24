@@ -208,7 +208,7 @@ function Top3({ jogo }: { jogo: Jogo }) {
                 onClick={() => sync && !travaDaMissao(m, jogo.hoje, jogo.baus).travada && concluirMissao(sync, m.id, m.status !== "feita")}>
                 <span><Check /></span>
               </button>
-              <Link to={`/missoes/${m.id}`} className="titulo" style={{ color: "inherit", textDecoration: "none" }}>
+              <Link to={`/missoes/${m.id}`} className="titulo">
                 <span className="so-leitor">{i + 2}. </span>{m.titulo}
               </Link>
             </div>
@@ -266,7 +266,7 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
   return (
     <section className="cartao" aria-labelledby="t-dia">
       <div className="cartao-cab">
-        <div><IconeBrilho nome="sol" tamanho={28} /><h2 id="t-dia">Seu dia</h2></div>
+        <div className="cab-fixo"><IconeBrilho nome="sol" tamanho={28} /><h2 id="t-dia">Seu dia</h2></div>
         <span className="pilula"><IconTrendingUp size={14} stroke={1.9} aria-hidden="true" />
           {status.vencido ? "dia vencido" : xpHoje.tetoAtingido ? "teto atingido" : "em andamento"}</span>
       </div>

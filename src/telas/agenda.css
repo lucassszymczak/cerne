@@ -51,7 +51,7 @@
   background: linear-gradient(135deg, transparent 50%, rgba(29,28,26,.10) 50%, #E9E2D2 62%, var(--papel) 100%);
   border-bottom-right-radius: 22px;
 }
-.arrancar span { position: absolute; right: 66px; bottom: 14px; white-space: nowrap; font-family: "Courier Prime", "Courier New", monospace; font-size: 12px; color: rgba(29,28,26,.6); }
+.arrancar span { position: absolute; right: 66px; bottom: 14px; white-space: nowrap; font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; font-size: 12px; color: rgba(29,28,26,.6); }
 .arrancar:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .folha-mes.arrancando { animation: arrancar .52s cubic-bezier(.5,.05,.7,.4) forwards; }
 @keyframes arrancar {
@@ -104,7 +104,7 @@
 .fd-linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .fd-linha {
   display: grid; grid-template-columns: 28px 52px minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px 0;
-  border-bottom: 1px solid rgba(163,69,42,.22); font-family: "Courier Prime", "Courier New", monospace; min-height: 48px;
+  border-bottom: 1px solid rgba(163,69,42,.22); font-family: "Courier Prime", "Courier New", monospace; font-weight: 400; min-height: 48px;
 }
 .fd-caixa { width: 24px; height: 24px; margin: 0; accent-color: var(--carimbo); cursor: pointer; }
 .fd-caixa:disabled { cursor: default; }
@@ -117,7 +117,7 @@
 .fd-linha.vazia { grid-template-columns: 28px minmax(0, 1fr); border-bottom: 0; }
 .fd-mais { text-align: center; color: rgba(29,28,26,.62); font-size: 18px; }
 .fd-escrever {
-  border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--tinta); min-height: 36px; width: 100%; padding: 0;
+  border: 0; background: transparent; font: inherit; font-weight: 400; font-size: 15px; color: var(--tinta); min-height: 36px; width: 100%; padding: 0;
 }
 .fd-escrever::placeholder { color: rgba(29,28,26,.6); }
 .fd-escrever:focus-visible { outline: 2px solid var(--carimbo); outline-offset: 4px; border-radius: 4px; }

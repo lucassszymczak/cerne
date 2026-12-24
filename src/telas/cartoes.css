@@ -138,3 +138,7 @@
 .aneis-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
 @media (min-width: 1024px) { .aneis-areas { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .anel-area { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--tx); min-height: 44px; }
+/* Sono: nome travado (o tipo vem do nome) */
+.campo-travado { position: relative; }
+.campo-travado .campo { padding-right: 44px; color: var(--tx2); cursor: default; }
+.campo-travado svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--tx2); pointer-events: none; }

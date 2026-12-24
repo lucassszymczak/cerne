@@ -2,13 +2,15 @@
 // O tipo não muda depois de criado.
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { IconX } from "@tabler/icons-react";
+import { IconLock, IconX } from "@tabler/icons-react";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { useSessao } from "../app/sessao";
 import { apagarRotina, gravarRotina, incluirNoHoje, novoId, rotinaTemRegistros } from "../app/acoes";
 import { useConfirmar } from "../ui/Confirmar";
 import { Interruptor } from "../ui/Foco";
-import { AREAS, FRASES_TRAVA, habitoDoDiasSem, mudouOQueConta, type Area } from "../jogo";
+import { AREAS, FRASES_TRAVA, ehSono, habitoDoDiasSem, mudouOQueConta, type Area } from "../jogo";
+
+export const FRASE_NOME_DO_SONO = "O Sono precisa começar com 'Sono' para ter Deitei e Acordei.";
 import { NOME_AREA } from "../ui/textos";
 
 export type TipoNovo = "quantidade" | "simnao" | "evitar";
@@ -19,6 +21,8 @@ const UNIDADES = [["paginas", "páginas"], ["copos", "copos"], ["min", "minutos"
 export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jogo: Jogo; rotina: RotinaApp | null; fechar: () => void; tipoNovo?: TipoNovo }) {
   const { sync } = useSessao();
   const tipo: TipoNovo = rotina ? tipoDoEditor(rotina) : tipoNovo;
+  // o Sono é reconhecido pelo nome: trocar o nome tiraria o Deitei e o Acordei
+  const sono = !!rotina && ehSono(rotina as never);
   const todas = (jogo.tabelas.rotinas as unknown as RotinaApp[]);
   const [f, setF] = useState(() => ({
     nome: rotina ? (tipo === "evitar" ? habitoDoDiasSem(rotina.nome) : rotina.nome) : "", area: (rotina?.area ?? "corpo") as Area,
@@ -87,7 +91,15 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
             <span className="legenda">Conta os dias no mês em que você ficou sem. Escorregar não zera nada.</span></div>
         ) : (
           <div><label className="rotulo" htmlFor="r-nome">Nome</label>
-            <input id="r-nome" className="campo" value={f.nome} maxLength={60} onChange={(e) => set("nome", e.target.value)} /></div>
+            {sono ? (
+              <>
+                <div className="campo-travado">
+                  <input id="r-nome" className="campo" value={f.nome} readOnly aria-describedby="r-nome-trava" />
+                  <IconLock size={18} stroke={1.8} aria-hidden="true" />
+                </div>
+                <span id="r-nome-trava" className="legenda">{FRASE_NOME_DO_SONO}</span>
+              </>
+            ) : <input id="r-nome" className="campo" value={f.nome} maxLength={60} onChange={(e) => set("nome", e.target.value)} />}</div>
         )}
         <div><label className="rotulo" htmlFor="r-area">Área</label>
           <select id="r-area" className="campo" value={f.area} onChange={(e) => set("area", e.target.value as Area)}>

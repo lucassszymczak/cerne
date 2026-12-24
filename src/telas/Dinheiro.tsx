@@ -11,6 +11,7 @@ import { IconeBrilho } from "../ui/Icones";
 import { NOME_AREA, numero } from "../ui/textos";
 import { LevarAoClaude } from "./Cartoes";
 import { pctTexto } from "./Metas";
+import { ContasDoMes } from "./Contas";
 import "./dinheiro.css";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -47,6 +48,7 @@ export function Dinheiro({ jogo }: { jogo: Jogo }) {
           <Link to="/metas/nova?area=financas&contagem=dinheiro" className="botao botao-principal">Criar a meta de guardar</Link>
         </section>
       )}
+      {!meta && <ContasDoMes jogo={jogo} />}
     </main>
   );
 }
@@ -83,6 +85,7 @@ function ComMeta({ jogo, meta }: { jogo: Jogo; meta: Jogo["metas"][number] }) {
           </div>
         )}
       </section>
+      <ContasDoMes jogo={jogo} />
       <Lancamento jogo={jogo} />
       <MesAMes jogo={jogo} alvo={alvo} />
       <section className="cartao" aria-label="Leitura e Claude">

@@ -35,3 +35,27 @@
 .rev-notas button:disabled { cursor: default; }
 .rev-numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
 .rev-numeros > div { display: flex; flex-direction: column; }
+
+/* Janela 1 · J1c: Contas do mês e Nova conta. Valores em --tx, nunca em dourado. */
+.contas-total { display: flex; align-items: baseline; gap: 10px; }
+.contas-total b { font-size: 40px; line-height: 48px; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--tx); }
+.contas-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.conta-linha { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 68px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.10); }
+.conta-linha:last-child { border-bottom: 0; }
+.conta-circulo {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: transparent; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+}
+.conta-circulo[aria-checked="true"] { background: linear-gradient(135deg, var(--acc), var(--acc2)); border-color: transparent; }
+.conta-circulo:disabled { cursor: default; }
+.conta-circulo:not([aria-checked="true"]):disabled { opacity: .5; }
+.conta-circulo:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.conta-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--tx); text-decoration: none; min-height: 44px; justify-content: center; }
+.conta-nome { font-size: 17px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+.conta-valor { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--tx); white-space: nowrap; }
+.conta-passo { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; margin-top: 6px; }
+.conta-passo .redondo { width: 52px; height: 52px; }
+.conta-passo output { text-align: center; font-size: 28px; line-height: 34px; font-variant-numeric: tabular-nums; }
+.conta-como { margin: 0; font-size: 17px; line-height: 25px; }
+.conta-como b { font-weight: 600; }
+.conta-notas { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }

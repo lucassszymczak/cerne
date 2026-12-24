@@ -20,3 +20,4 @@ export * from "./metas";
 export * from "./consistencia";
 export * from "./avisos";
 export * from "./bilhetes";
+export * from "./contas";

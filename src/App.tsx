@@ -1,3 +1,4 @@
+import { TelaConta } from "./telas/Contas";
 import { lazy, Suspense } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { ProvedorSessao, useSessao } from "./app/sessao";
@@ -70,6 +71,7 @@ export function Telas() {
           <Route path="/metas/nova" element={<NovaMeta jogo={jogo} />} />
           <Route path="/metas/:id" element={<NovaMeta jogo={jogo} />} />
           <Route path="/dinheiro" element={<Dinheiro jogo={jogo} />} />
+          <Route path="/dinheiro/contas/:id" element={<TelaConta jogo={jogo} />} />
           <Route path="/revisao" element={<Revisao jogo={jogo} />} />
           <Route path="/aparencia" element={<Suspense fallback={<Carregando />}><Aparencia jogo={jogo} /></Suspense>} />
           <Route path="/ajustes/*" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />

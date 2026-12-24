@@ -1,7 +1,7 @@
 // Ações que gravam: sempre pelo Sync (aparelho primeiro, depois o servidor).
 import type { Sync } from "../dados/sync";
 import type { Area, Dia, Missao, Projeto, RegistroRotina, Rotina, VersaoRotina, NotasRevisao } from "../jogo";
-import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje, podeLancar } from "../jogo";
+import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje, podeLancar, contasDevidas, missaoDaConta, type Conta } from "../jogo";
 import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { contarPalavras } from "../ui/maquina";
@@ -390,3 +390,27 @@ export async function lancarDinheiro(sync: Sync, mes: Dia, guardado: number, hoj
 /** Revisão do mês: salva sozinha (o mês é o dia 1 do mês revisado). */
 export const gravarRevisao = (sync: Sync, mes: Dia, notas: NotasRevisao) =>
   sync.gravar("rituais", { id: idRitual(sync, "mes", mes), tipo: "mes", chave: mes, notas, concluido_em: agoraIso() });
+
+// ---------- Contas do mês (Janela 1 · J1c) ----------
+
+/**
+ * Pagar é concluir a missão "Pagar <nome>" do mês. Se ela ainda não existe (pagou antes
+ * do aviso), nasce e é concluída na hora, com o mesmo id que o servidor usaria.
+ */
+export async function pagarConta(sync: Sync, conta: Conta, competencia: string, missoes: readonly { id: string; conta_id?: string | null; competencia?: string | null }[], paga: boolean) {
+  const existente = missoes.find((m) => m.conta_id === conta.id && m.competencia === competencia);
+  if (existente) return concluirMissao(sync, existente.id, paga);
+  if (!paga) return;
+  const m = missaoDaConta(conta, competencia, sync.userId);
+  await sync.gravar("missoes", m as unknown as Linha);
+  return concluirMissao(sync, m.id, true);
+}
+
+/** Grava a conta. Se a missão do mês já devia existir (aviso passado, antes do vencimento), ela nasce na hora. */
+export async function salvarConta(sync: Sync, conta: Conta, missoes: readonly { conta_id?: string | null; competencia?: string | null }[], agora: Date) {
+  await sync.gravar("contas", conta as unknown as Linha);
+  for (const d of contasDevidas([conta], agora)) {
+    if (missoes.some((m) => m.conta_id === conta.id && m.competencia === d.competencia)) continue;
+    await sync.gravar("missoes", missaoDaConta(conta, d.competencia, sync.userId) as unknown as Linha);
+  }
+}

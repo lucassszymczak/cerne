@@ -14,6 +14,7 @@ import {
 import {
   AVISO_TESTE, JANELA_MIN, TESTES_POR_HORA, avisoDaMissao, avisoDoBilhete, avisosFixos, type Aviso,
 } from "../_compartilhado/avisos.ts";
+import { contasDevidas, missaoDaConta, vencimentoNoMes, type Conta } from "../_compartilhado/contas.ts";
 
 const ASSUNTO = "https://lucassszymczak.github.io/cerne/";
 const ORIGENS = ["https://lucassszymczak.github.io", "http://localhost:5173", "http://localhost:4173"];
@@ -102,6 +103,29 @@ async function reservar(userId: string, avisos: Aviso[]): Promise<Aviso[]> {
   return avisos.filter((a) => novas.has(a.chave));
 }
 
+// ---------- Contas do mês: a missão "Pagar <nome>" nasce no dia do aviso ----------
+/** Cria as missões de conta que já deviam existir. Uma por conta e mês (o índice único garante). */
+async function criarMissoesDasContas(agora: Date): Promise<number> {
+  const { data, error } = await sb.from("contas").select("id, user_id, nome, dia_vencimento, avisar_dias, hora_aviso, ativa").eq("ativa", true);
+  if (error) throw new Error("falha ao ler contas");
+  const devidas = contasDevidas((data ?? []) as (Conta & { user_id: string })[], agora);
+  if (devidas.length === 0) return 0;
+  const { data: existentes, error: e2 } = await sb.from("missoes").select("conta_id, competencia")
+    .in("conta_id", [...new Set(devidas.map((d) => d.conta.id))]);
+  if (e2) throw new Error("falha ao ler missões de contas");
+  const ja = new Set((existentes ?? []).map((m: { conta_id: string; competencia: string }) => `${m.conta_id}|${m.competencia}`));
+  const novas = devidas
+    .filter((d) => !ja.has(`${d.conta.id}|${d.competencia}`))
+    .map((d) => {
+      const userId = (d.conta as Conta & { user_id: string }).user_id;
+      return { ...missaoDaConta(d.conta, d.competencia, userId), user_id: userId };
+    });
+  if (novas.length === 0) return 0;
+  const { error: e3 } = await sb.from("missoes").upsert(novas, { onConflict: "id", ignoreDuplicates: true });
+  if (e3) throw new Error("falha ao criar missões de contas");
+  return novas.length;
+}
+
 // ---------- O minuto do agendamento ----------
 async function rodarMinuto(agora: Date) {
   const { data: inscricoes, error } = await sb.from("push_inscricoes").select("id, user_id, endpoint, p256dh, auth, falhas");
@@ -109,7 +133,8 @@ async function rodarMinuto(agora: Date) {
   const porUsuario = new Map<string, Inscricao[]>();
   for (const i of (inscricoes ?? []) as Inscricao[]) porUsuario.set(i.user_id, [...(porUsuario.get(i.user_id) ?? []), i]);
 
-  // 1. as missões das contas do mês entram aqui na parte J1c.
+  // 1. as missões das contas do mês (antes dos avisos, para a do minuto já avisar)
+  const criadas = await criarMissoesDasContas(agora);
 
   const desde = new Date(agora.getTime() - JANELA_MIN * 60000).toISOString();
   const ate = agora.toISOString();
@@ -121,7 +146,7 @@ async function rodarMinuto(agora: Date) {
       sb.from("preferencias").select("avisos, modo_jogo").eq("user_id", userId).maybeSingle(),
       sb.from("temporadas").select("inicio, fim").eq("user_id", userId),
       sb.from("rituais").select("tipo, chave, concluido_em, notas").eq("user_id", userId).gte("chave", recente),
-      sb.from("missoes").select("id, titulo, status, area, hora, lembrar_em, conta_id").eq("user_id", userId)
+      sb.from("missoes").select("id, titulo, status, area, hora, lembrar_em, conta_id, competencia").eq("user_id", userId)
         .gt("lembrar_em", desde).lte("lembrar_em", ate),
       sb.from("notas").select("id, titulo, area, hora, lembrar_em, arquivada, missao_id").eq("user_id", userId)
         .gt("lembrar_em", desde).lte("lembrar_em", ate),
@@ -130,7 +155,10 @@ async function rodarMinuto(agora: Date) {
     const vencimento = new Map((contas.data ?? []).map((c: { id: string; dia_vencimento: number }) => [c.id, c.dia_vencimento]));
     const avisos: Aviso[] = [
       ...avisosFixos(agora, pref.data?.avisos, rituais.data ?? [], temporadas.data ?? [], pref.data?.modo_jogo ?? true),
-      ...(missoes.data ?? []).map((m) => avisoDaMissao(m, agora, m.conta_id ? vencimento.get(m.conta_id) : null)),
+      ...(missoes.data ?? []).map((m) => {
+        const dia = m.conta_id ? vencimento.get(m.conta_id) : undefined;
+        return avisoDaMissao(m, agora, dia && m.competencia ? Number(vencimentoNoMes(dia, m.competencia).slice(8)) : null);
+      }),
       ...(notas.data ?? []).map((n) => avisoDoBilhete(n, agora)),
     ].filter((a): a is Aviso => a !== null);
 
@@ -138,7 +166,7 @@ async function rodarMinuto(agora: Date) {
       if (await enviar(aparelhos, aviso)) enviados++;
     }
   }
-  console.log(`${enviados} avisos enviados`);
+  console.log(`${enviados} avisos enviados · ${criadas} missões de contas criadas`);
 }
 
 // ---------- "Testar" ----------

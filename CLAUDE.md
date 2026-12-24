@@ -29,6 +29,7 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - entram o Hoje novo, os cartões do seu dia (com Sono, Água e Dias sem), as Metas do ano, a consistência do mês, o Dinheiro e a Revisão do mês;
     - a Agenda (Mês, Semana e Folha do dia) sai da Janela 1 e entra antes da estreia; Mural, bilhetes e lembretes continuam na Janela 1;
     - **a T1 passou para 10/01 a 03/04/2027**, para tudo caber antes da estreia.
+  - **22 e 23/12:** a temporada passou a ter de 4 a 26 semanas, decisão do Lucas com o Code na Etapa 7. A Etapa 7 foi aprovada em 23/12. As telas da Etapa 8 foram aprovadas no mesmo dia (`design/etapa8/`), e o prompt está em `docs/etapa8-planner.md`.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -36,7 +37,7 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
 
 - **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a estreia passou para 10/01 (decisão de 21/12).
 - **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 10/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 09/01, o app estreia com a 6a e a 6b entra logo depois.
-- **Etapa 7 · Ajustes (depois da Etapa 6, antes de 10/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 09/01, entra na Janela 1.
+- **Etapa 7 · Ajustes (depois da Etapa 6, antes de 10/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 09/01, entra na Janela 1. Aprovada em 23/12.
 - **Etapa 8 · Planner completo (depois da Etapa 7, antes de 10/01):**
   - modo jogo;
   - Hoje novo e cartões do seu dia;
@@ -44,7 +45,7 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - Agenda (Mês com a consistência do mês, Semana e Folha do dia);
   - Dinheiro e Revisão do mês.
 
-  O estúdio desenha as telas antes do prompt (`docs/etapa8-planner.md`). Veja a seção Planner e modo jogo.
+  Telas aprovadas em 23/12 em `design/etapa8/`; prompt em `docs/etapa8-planner.md`. Veja a seção Planner e modo jogo.
 - **Temporada 1:** de domingo, 10/01, a sábado, 03/04/2027 (antes, 03/01 a 27/03; mudou em 21/12). Durante a temporada, só correção de erro e arte nova (arquivos).
 - **Janela 1 (semana leve 4, de 31/01 a 06/02):**
   - **Mural e bilhetes** da Agenda (veja a seção Agenda);
@@ -104,7 +105,9 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
 - **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
 - **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves (4 e 8 da temporada)**, com 3.
-- **Temporada:** 12 rodadas. T1 de 10/01 a 03/04/2027, com as semanas leves 4 (31/01 a 06/02) e 8 (28/02 a 06/03).
+- **Temporada:** de 4 a 26 rodadas, com início e fim escolhidos em Ajustes (decisão do Lucas, 22/12).
+  - As regras foram escritas para 12 rodadas. Em outro tamanho, as estações, os marcos, o prêmio e as semanas leves ficam proporcionais.
+  - A T1 tem 12 rodadas: de 10/01 a 03/04/2027, com as semanas leves 4 (31/01 a 06/02) e 8 (28/02 a 06/03).
 - **Pré-temporada:** antes de 10/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 10/01 o placar começa do zero; o histórico fica guardado.
 - **Passe:** marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas. Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
   - marco da semana 4: **+100 ouro e uma conquista**;
@@ -171,7 +174,7 @@ O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um i
   - **sim ou não:** Treino e Oração (versão completa ou mínima);
   - **dias sem** (tipo `evitar`): "Hoje fiquei sem" marca o dia. **Conta dias no mês, nunca dias seguidos** (decisão do Lucas, mantendo a regra de 17/12). "Escorreguei" só desfaz a marca de hoje, sem zerar nada. Os marcos são de total no mês (7, 15, 21 e 30 dias).
   - Todo cartão tem meta, botões rápidos, barras dos últimos 7 dias, "Leitura dos seus dados" e "Levar ao Claude".
-  - Quais cartões aparecem no Hoje, e em que ordem, se escolhe em Ajustes › Cards do seu dia. Cartões da T1: Treino, Oração, Leitura, Foco, Sono, Água e Dias sem (o hábito é escolhido pelo Lucas).
+  - Quais cartões aparecem no Hoje, e em que ordem, se escolhe em Ajustes › Cartões do seu dia. Cartões da T1: Treino, Oração, Leitura, Foco, Sono, Água e Dias sem (o hábito é escolhido pelo Lucas).
   - Só as rotinas marcadas "conta para o dia" entram no dia vencido. Os outros cartões não mudam o jogo.
 - **Leitura dos seus dados:** uma frase calculada no aparelho, sem IA:
   - o dia da semana mais forte e o mais fraco nas últimas 8 semanas;
@@ -390,7 +393,7 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 
 Projeto pessoal, direção **vidro escuro + jogo**, aprovada pelo Lucas em 18/12 a partir de um segundo vídeo de referência: fundo escuro com brilho de cor, cartões de vidro fosco, números em pontos de luz, medidor e controles grandes. É a mesma linha do Liquid Glass da Apple (iOS 26). Sem emoji nem ícones de terceiros. **Imagens realistas na Floresta e nos objetos do jogo** (baú, moedas e cupom; decisão de 20/12): árvores, cenários e objetos gerados pelo Lucas para o app e tratados pelo estúdio. Abaixo de 24 px, a moeda continua desenhada em SVG. Nada da Cresol nem da Oracle Capital.
 
-A referência visual são as telas do canvas "Telas do Cerne · MVP", página "MVP · telas finais" (inclui Floresta, Floresta no fim da temporada e Árvore da rodada). A página "Temas e estados" mostra os 5 temas. No repositório, as telas estão exportadas em `design/`: a imagem de cada uma e o HTML com os valores exatos (`design/<grupo>/html/`).
+A referência visual são as telas do canvas "Telas do Cerne · MVP", página "MVP · telas finais" (inclui Floresta, Floresta no fim da temporada e Árvore da rodada). A página "Temas e estados" mostra os 5 temas, e a página "Etapa 8 · Planner completo" mostra o planner com o jogo ligado e desligado. No repositório, as telas estão exportadas em `design/`: a imagem de cada uma e o HTML com os valores exatos (`design/<grupo>/html/`).
 
 ### Temas
 
@@ -469,7 +472,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
      - 4 números: feitos hoje, dia do ano ([jogo]: rodada e dia da temporada) e os 2 números escolhidos em Ajustes;
      - a barra do ano.
   3. Áreas: um anel por área que tem metas do ano, com a % dela. Tocar abre Metas do ano.
-  4. Top 3 de hoje: o item 1 com "Deslize para concluir a missão" e, embaixo, os horários do dia (missões com hora, blocos de foco e rituais).
+  4. Top 3 de hoje: o item 1 com "Deslize para concluir a missão" e, embaixo, os horários do dia (missões com hora, blocos de foco e o fechamento, às 19:00).
   5. [jogo] Seu dia: medidor de XP e status do dia vencido.
   6. Cartões do seu dia.
   7. [jogo] Placar e grade dos dias vencidos.
@@ -497,7 +500,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 - **Ajustes** (Etapa 7, detalhes em `docs/etapa7-ajustes.md`):
   - abre pela engrenagem do topo no celular e pelo menu lateral no computador;
   - no celular, é uma lista de grupos que abre subtelas; no computador, a lista fica à esquerda e a subtela à direita;
-  - **Planner** (Etapa 8): Seu nome, Cards do seu dia (inclui criar e editar rotinas), Números do Hoje, Metas do ano e Corrigir ontem;
+  - **Planner** (Etapa 8): Seu nome, Cartões do seu dia (inclui criar e editar rotinas), Números do Hoje, Metas do ano e Corrigir ontem;
   - **Jogo:** o interruptor **Modo jogo** no topo do grupo. Com ele ligado: Temporada e prêmios, Rotina mínima e combos, Coringas, Árvore da rodada, Loja e Como o jogo conta. Desligado, o grupo mostra só o interruptor e a linha "XP, ouro, rodadas e floresta ficam escondidos. A temporada continua contando.";
   - **Seu conteúdo:** Missões, Projetos e Páginas do diário;
   - **Aparelho:** Aparência, Foco e som, Escrever, Captura pelo Atalho, Dados, e Conta e sobre;

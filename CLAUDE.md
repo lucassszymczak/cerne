@@ -35,6 +35,7 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - o `apexrun` ganha só um acesso de leitura (papel `cerne_leitor` e visão `cerne.treinos`);
     - a agenda assinada no iPhone mostra blocos de foco e missões com hora;
     - os avisos fixos são abertura, fechamento, fim de rodada e Revisão do mês.
+  - **24/12 (manhã): a T1 passou a ter 16 rodadas, de 10/01 a 01/05/2027** (decisão do Lucas, em Ajustes › Temporada e prêmios). As semanas leves, os marcos e as estações ficam proporcionais, como a tela mostra. **Os Treinos do Apex (J1d) saíram da Janela 1**, também por decisão do Lucas: o `apexrun` continua intocado.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -51,16 +52,15 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - Dinheiro e Revisão do mês.
 
   Telas aprovadas em 23/12 em `design/etapa8/`; prompt em `docs/etapa8-planner.md`. Veja a seção Planner e modo jogo.
-- **Temporada 1:** de domingo, 10/01, a sábado, 03/04/2027 (antes, 03/01 a 27/03; mudou em 21/12). Durante a temporada, só correção de erro e arte nova (arquivos).
+- **Temporada 1:** de domingo, 10/01, a sábado, 01/05/2027, com **16 rodadas** (decisão do Lucas, 24/12; antes 03/01 a 27/03 e depois 10/01 a 03/04). Durante a temporada, só correção de erro e arte nova (arquivos).
 - **Janela 1 (antecipada em 24/12: de 24/12 a 07/01, antes da estreia):** prompt em `docs/janela1.md`; telas novas em `design/janela1/` e as de 18/12 em `design/agenda-janela1/`.
   - **Avisos no celular** (push do próprio app): missões, bilhetes, contas e os avisos fixos;
   - **Mural e bilhetes** da Agenda (veja a seção Agenda);
   - **contas do mês** em Dinheiro, que viram missões com aviso;
-  - **treinos do Apex** marcam o cartão escolhido e viram XP;
   - **agenda no iPhone** (.ics assinado) com blocos de foco e missões com hora.
 
-  O que não estiver aprovado até 07/01 fica desligado no app e entra na semana leve 4 (31/01 a 06/02). Se apertar, corta-se primeiro a agenda no iPhone e depois o Apex.
-- **Janela 2 (semana leve 8, de 28/02 a 06/03):**
+  Os **treinos do Apex** saíram da Janela 1 por decisão do Lucas (24/12). Avisos, Mural, Contas e Agenda no iPhone foram entregues em 24/12. O que precisar de acerto depois de 07/01 entra na semana leve 5 (07/02 a 13/02).
+- **Janela 2 (semana leve 11 da T1, de 21/03 a 27/03; antes, semana leve 8 de uma temporada de 12):**
   - Duet (só leitura);
   - widgets na Tela de Início (Hoje e bloco de foco);
   - álbum de conquistas (as conquistas já são registradas desde o MVP);
@@ -68,7 +68,7 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - PDF datilografado e "Levar ao mentor de escrita";
   - **loja de sementes**: espécies novas por 150 ouro cada, à medida que a arte delas fica pronta.
 - **Arte das estações:** entregue em 18/12, antes da obra: as 4 estações nas 5 luzes e a araucária com pinhas. Já vale para todas as temporadas. As outras 5 espécies, adiadas, entram como arquivo quando ficarem prontas.
-- **Fim da T1 (03/04):** balanceador, brasão e retrospectiva.
+- **Fim da T1 (01/05):** balanceador, brasão e retrospectiva.
 - **Ideias novas não viram código:** vão para `docs/proxima-temporada.md`. Ela já contém:
   - respiração e mural de visão;
   - tela que muda com a hora;
@@ -111,12 +111,16 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - **Rotina mínima:** de 1 a 3 rotinas marcadas como "contam para o dia".
   - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
 - **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
-- **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves (4 e 8 da temporada)**, com 3.
+- **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves**, com 3. Numa temporada de 12, as semanas leves são a 4 e a 8; na T1, de 16, são a 5 e a 11.
 - **Temporada:** de 4 a 26 rodadas, com início e fim escolhidos em Ajustes (decisão do Lucas, 22/12).
   - As regras foram escritas para 12 rodadas. Em outro tamanho, as estações, os marcos, o prêmio e as semanas leves ficam proporcionais.
-  - A T1 tem 12 rodadas: de 10/01 a 03/04/2027, com as semanas leves 4 (31/01 a 06/02) e 8 (28/02 a 06/03).
+  - **A T1 tem 16 rodadas: de 10/01 a 01/05/2027** (decisão do Lucas, 24/12). Proporcionais, como mostra Ajustes › Temporada e prêmios:
+    - estações: verão nas rodadas 1 a 4, outono 5 a 8, inverno 9 a 12 e primavera 13 a 16;
+    - semanas leves 5 (07/02 a 13/02) e 11 (21/03 a 27/03);
+    - marcos nas semanas 5 (sáb, 13/02) e 11 (sáb, 27/03), e o prêmio na semana 16 (sáb, 01/05);
+    - versão completa do prêmio com 12 rodadas vencidas ou mais.
 - **Pré-temporada:** antes de 10/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 10/01 o placar começa do zero; o histórico fica guardado.
-- **Passe:** marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas. Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
+- **Passe:** numa temporada de 12, marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas (na T1, de 16, ficam proporcionais; veja acima). Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
   - marco da semana 4: **+100 ouro e uma conquista**;
   - marco da semana 8: **+150 ouro e uma conquista**;
   - marco da semana 12, o prêmio da temporada: **viagem em família**, para lazer ou para uma prova de corrida de rua, **em duas versões** (decisão de 18/12):
@@ -135,7 +139,6 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - foco: +1 a cada 10 minutos concluídos de um bloco (90 min = +9; 45 min = +4);
   - escrita: +1 a cada 100 palavras da página do dia, na área escolhida ao salvar;
   - fase de projeto concluída: +10; projeto concluído: +25;
-  - treino salvo no Apex: +3 em Corpo (Janela 1, decisão de 24/12). Vale só para treinos de hoje e de ontem no momento em que chegam; os outros ficam como registro, sem XP. O treino também marca o cartão escolhido em Ajustes, na versão completa;
   - **teto de 40 XP por dia**: o excedente não conta, e o Hoje mostra "Teto do dia atingido".
 - **Áreas:** todo XP cai em uma das 8 áreas da roda e soma no total.
 - **Nível:** subir do nível n para o n+1 custa `100 + 20 × n` XP. Vale para o total e para cada área. Começa no nível 1.
@@ -245,7 +248,7 @@ O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um i
   - toda temporada recomeça no verão;
   - a estação muda o cenário e o aspecto de **todas** as árvores da floresta, conforme a tabela da seção Floresta (arte realista). Não tem relação com o calendário real.
 - **A floresta continua:** as árvores das temporadas anteriores ficam ao fundo, menores e com bruma. No MVP só existe a T1.
-- **Exemplo do fim da T1:** 9 rodadas vencidas e 3 perdidas dão 9 árvores e 3 mudas.
+- **Exemplo do fim da T1 (16 rodadas):** 12 rodadas vencidas e 4 perdidas dão 12 árvores e 4 mudas.
 
 ## Roda da vida
 
@@ -330,10 +333,10 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 
 **Tabelas e campos da Janela 1** (detalhes em `docs/janela1.md`; o Code escreve o SQL e só aplica com o OK do Lucas):
 - `missoes` ganha `lembrar_em` (a hora exata do aviso), `antecedencia_min`, `conta_id` e `competencia` (a missão "Pagar …" de cada conta, uma por mês).
-- `preferencias` ganha `avisos` (os 4 avisos fixos, com interruptor e hora), `antecedencia_padrao_min` (padrão 10), `apex_ativo`, `apex_rotina_id`, `apex_desde` e `apex_ultima_busca`.
+- `preferencias` ganha `avisos` (os 4 avisos fixos, com interruptor e hora) e `antecedencia_padrao_min` (padrão 10). Os campos `apex_*` foram criados, mas ficam sem uso: os treinos do Apex saíram da Janela 1 (24/12).
 - `notas` (bilhetes): título, texto, cor (`amarelo`, `kraft`, `azul`, `salvia`), área (opcional), data e hora (opcionais), `lembrar_em`, fixada, posição no mural, missão ligada (opcional), arquivada, criada e atualizada em.
 - `contas`: nome, dia do vencimento, valor (opcional), avisar N dias antes (padrão 2), hora do aviso (padrão 09:00), ativa.
-- `treinos_apex`: id do treino no Apex, data, modalidade, duração, distância, se conta XP (decidido na importação, nunca recalculado), rotina marcada.
+- `treinos_apex`: criada na Janela 1 e sem uso, porque os treinos do Apex saíram (24/12).
 - `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, falhas. As chaves VAPID ficam só como segredo do Supabase.
 - `avisos_enviados` (só o servidor grava) e `tokens_agenda` (só o hash do token), fora do aparelho.
 
@@ -521,11 +524,11 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 
 ### Componentes
 
-- **Grade de consistência:** 12 colunas (semanas) × 7 linhas (dias, de domingo a sábado), quadrados de raio 6.
+- **Grade de consistência:** uma coluna por semana da temporada (16 na T1) × 7 linhas (dias, de domingo a sábado), quadrados de raio 6.
   - Vencido: `--acc` cheio, com brilho.
   - Não vencido: rgba(255,255,255,.11).
   - Hoje: tracejado `--acc`.
-  - Futuro: rgba(255,255,255,.045); semanas leves 4 e 8 com borda tracejada fraca.
+  - Futuro: rgba(255,255,255,.045); semanas leves com borda tracejada fraca.
   - Legenda escrita embaixo.
 - **Top 3 de hoje:**
   - o item 1 fica num cartão interno com borda `--acc`, número em círculo `--acc`, pílulas "Missão principal", área e "+5 XP", botão principal "Começar foco · 90 min" e secundário "45 min";
@@ -568,7 +571,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
   - linha bloqueada da loja de sementes;
   - botão principal "Plantar araucária no domingo" e, embaixo, a regra de quando não se escolhe;
   - sem a arte de uma espécie, mostra a silhueta tracejada da araucária e "arte em produção", sem poder ser escolhida (no lançamento, só a araucária tem arte).
-- **Passe:** 12 blocos (vencidas `--acc`, atual tracejada, marcos 4, 8 e 12 com borda dourada) e a lista dos marcos com a recompensa e o que falta.
+- **Passe:** um bloco por rodada (vencidas `--acc`, atual tracejada, marcos e prêmio com borda dourada) e a lista dos marcos com a recompensa e o que falta.
 - **Rodadas:** lista com o número em círculo, dias vencidos, resultado e ouro em `--gold`.
 - **Roda da vida:**
   - aro de casca rgba(255,255,255,.20) com 5 px de traço;
@@ -756,9 +759,9 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 **Janela 1**
 - **Mural, bilhetes e lembretes:** veja a seção Agenda.
-- **Treinos do Apex:** no `apexrun`, só o papel `cerne_leitor`, que lê a visão `cerne.treinos` (data, modalidade, duração e distância dos últimos 7 dias) e não escreve em nada. A função `apex` do Cerne lê essa visão com a senha guardada como segredo (`APEX_DB_URL`). O app chama a função ao abrir e a cada 15 minutos.
+- **Treinos do Apex:** saíram da Janela 1 por decisão do Lucas (24/12). O `apexrun` continua intocado.
 - **Contas do mês:** a função `avisos` cria a missão "Pagar …" de cada conta no dia do aviso, na área Finanças, com aviso. O valor nunca aparece no aviso.
-- **Avisos no celular:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). A função `avisos` roda a cada minuto pelo `pg_cron` e não repete aviso.
+- **Avisos no celular:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). A função `avisos` roda a cada minuto pelo `pg_cron` e não repete aviso. As chaves VAPID e o segredo do agendamento nascem no servidor e ficam no Vault do `cerne` (`docs/janela1-etapa0.md`, aprovado pelo Lucas em 24/12).
 - **Agenda no iPhone:** a função `agenda` entrega um .ics por link com token (só o hash fica guardado), com blocos de foco e missões com hora.
 
 **Janela 2**
@@ -785,7 +788,7 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 - Não deixar um ajuste recalcular o passado: dia vencido, XP, ouro, rodada, passe e fase de árvore de dias anteriores ao prazo de correção não mudam.
 - Não criar tabelas nem migrações sem o SQL aprovado pelo Lucas.
 - Não implementar funções fora das janelas de obra. Ideias vão para `docs/proxima-temporada.md`.
-- Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. A única exceção, aprovada pelo Lucas em 24/12, é o acesso de leitura da Janela 1: o papel `cerne_leitor` e a visão `cerne.treinos`, aplicados só depois que ele aprovar o SQL.
+- Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. O acesso de leitura planejado para a Janela 1 foi cancelado pelo Lucas em 24/12.
 - Não colocar chave secreta no front, no repositório ou no chat, e não guardar o token de captura em texto puro.
 - Não usar serviço pago nem API de IA dentro do app. O "Levar ao mentor" é copiar e abrir um link.
 - Não registrar em log o conteúdo do Lucas, principalmente as páginas escritas.

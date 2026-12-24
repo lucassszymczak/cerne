@@ -12,6 +12,7 @@ import { Temporada } from "./telas/Temporada";
 import { TelaBau } from "./telas/ArvoreEBau";
 import { VigiaConquistas } from "./app/conquistas";
 import { SincronizarAparencia } from "./app/SincronizarAparencia";
+import { EmObra, SoComJogo } from "./telas/Planner";
 
 // A máquina de escrever (e a Courier Prime) só carrega quando a tela abre.
 const Escrever = lazy(() => import("./telas/Escrever"));
@@ -26,7 +27,7 @@ import { ProvedorCelebrar } from "./ui/Celebrar";
 import { ProvedorConfirmar } from "./ui/Confirmar";
 import { useEstadoSync } from "./app/sessao";
 
-function Telas() {
+export function Telas() {
   const jogo = useJogo();
   const { sync } = useSessao();
   const estado = useEstadoSync(sync);
@@ -50,10 +51,14 @@ function Telas() {
           <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
           <Route path="/escrever" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
           <Route path="/escrever/:dia" element={<Suspense fallback={<Carregando />}><Escrever jogo={jogo} /></Suspense>} />
-          <Route path="/temporada" element={<Temporada jogo={jogo} aba="temporada" />} />
-          <Route path="/loja" element={<Temporada jogo={jogo} aba="loja" />} />
-          <Route path="/bau/:domingo" element={<TelaBau jogo={jogo} />} />
-          <Route path="/floresta" element={<Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense>} />
+          <Route path="/temporada" element={<SoComJogo><Temporada jogo={jogo} aba="temporada" /></SoComJogo>} />
+          <Route path="/loja" element={<SoComJogo><Temporada jogo={jogo} aba="loja" /></SoComJogo>} />
+          <Route path="/bau/:domingo" element={<SoComJogo><TelaBau jogo={jogo} /></SoComJogo>} />
+          <Route path="/floresta" element={<SoComJogo><Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense></SoComJogo>} />
+          <Route path="/agenda" element={<EmObra titulo="Agenda" parte="8d" />} />
+          <Route path="/metas" element={<EmObra titulo="Metas do ano" parte="8c" />} />
+          <Route path="/dinheiro" element={<EmObra titulo="Dinheiro" parte="8e" />} />
+          <Route path="/revisao" element={<EmObra titulo="Revisão do mês" parte="8e" />} />
           <Route path="/aparencia" element={<Suspense fallback={<Carregando />}><Aparencia jogo={jogo} /></Suspense>} />
           <Route path="/ajustes/*" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />
           <Route path="*" element={<Hoje jogo={jogo} />} />

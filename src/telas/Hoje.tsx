@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { IconTrendingUp } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
+import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao } from "../app/acoes";
 import { Topo } from "../app/Casca";
 import { CartaoRotinas } from "./Rotinas";
@@ -18,39 +19,48 @@ import { XP, diaDaTemporada, ehSemanaLeve, podeCorrigir, somarDias, top3, travaD
 
 export function Hoje({ jogo }: { jogo: Jogo }) {
   const r = jogo.rodada;
+  const ligado = useModoJogo();
   return (
     <main className="conteudo" aria-labelledby="titulo-hoje">
-      <Topo sub={`Temporada ${jogo.temporada.numero}`} />
-      <Saudacao jogo={jogo} />
+      <Topo sub={ligado ? `Temporada ${jogo.temporada.numero}` : jogo.hoje.slice(0, 4)} />
+      <Saudacao jogo={jogo} ligado={ligado} />
+      {/* sem o jogo, duas colunas: o dia à esquerda, rotinas e projetos à direita (o Hoje novo vem na 8b) */}
+      {!ligado ? (
+        <div className="hoje-grade computador">
+          <div className="col c6"><CartaoRitual jogo={jogo} /><Top3 jogo={jogo} ligado={ligado} /></div>
+          <div className="col c6 rotinas-col"><CartaoRotinas jogo={jogo} /><Projetos jogo={jogo} /></div>
+        </div>
+      ) : (
       <div className="hoje-grade computador">
-        <div className="col c5"><Top3 jogo={jogo} /></div>
-        <div className="col c4"><SeuDia jogo={jogo} /></div>
-        <div className="col c3"><Placar jogo={jogo} /></div>
-        <div className="col c7 ordem-primeiro"><Consistencia jogo={jogo} /></div>
+        <div className="col c5"><Top3 jogo={jogo} ligado={ligado} /></div>
+        {ligado && <div className="col c4"><SeuDia jogo={jogo} /></div>}
+        {ligado && <div className="col c3"><Placar jogo={jogo} /></div>}
+        {ligado && <div className="col c7 ordem-primeiro"><Consistencia jogo={jogo} /></div>}
         <div className="col c5 rotinas-col"><CartaoRotinas jogo={jogo} /></div>
         <div className="col c7"><Projetos jogo={jogo} /></div>
         <div className="col c5"><CartaoRitual jogo={jogo} /></div>
       </div>
-      <span className="so-leitor">{r ? `Rodada ${r}` : "Pré-temporada"}</span>
+      )}
+      {ligado && <span className="so-leitor">{r ? `Rodada ${r}` : "Pré-temporada"}</span>}
     </main>
   );
 }
 
-function Saudacao({ jogo }: { jogo: Jogo }) {
+function Saudacao({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
   const { temporada: t, hoje, rodada } = jogo;
   const leve = rodada != null && ehSemanaLeve(t, rodada);
   return (
     <div className="saudacao">
       <span className="data">{dataLonga(hoje)}</span>
-      <h1 id="titulo-hoje">{saudacao(jogo.agora)}, {NOME}</h1>
-      {jogo.preTemporada ? (
+      <h1 id="titulo-hoje">{saudacao(jogo.agora)}, {jogo.preferencias.nome || NOME}</h1>
+      {!ligado ? null : jogo.preTemporada ? (
         <span className="linha">Pré-temporada · a Temporada {t.numero} começa {dataCurta(t.inicio)}</span>
       ) : rodada ? (
         <span className="linha">Rodada {rodada} de {jogo.rodadasTotal} · dia {diaDaTemporada(t, hoje).dia} de {diaDaTemporada(t, hoje).total} da temporada</span>
       ) : (
         <span className="linha">Temporada {t.numero} encerrada</span>
       )}
-      {(jogo.preTemporada || leve) && (
+      {ligado && (jogo.preTemporada || leve) && (
         <div className="etiquetas" style={{ marginTop: 6 }}>
           {jogo.preTemporada && <span className="pilula">Pré-temporada</span>}
           {leve && <span className="pilula ativa">Semana leve · vence com 3</span>}
@@ -91,7 +101,7 @@ export function Consistencia({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Top3({ jogo }: { jogo: Jogo }) {
+function Top3({ jogo, ligado }: { jogo: Jogo; ligado: boolean }) {
   const { sync } = useSessao();
   const [p, m2, m3] = top3(jogo.missoes, jogo.hoje) as Array<Jogo["missoes"][number] | null>;
   const area = (a?: string | null) => (a ? NOME_AREA[a as keyof typeof NOME_AREA] : "Sem área");
@@ -113,10 +123,14 @@ function Top3({ jogo }: { jogo: Jogo }) {
               <div className="etiquetas">
                 <span className="pilula ativa">Missão principal</span>
                 <span className="pilula">{area(p.area)}</span>
-                <span className="pilula">{p.status === "feita" ? "feita" : `+${XP.missaoPrincipal} XP`}</span>
+                {(ligado || p.status === "feita") && <span className="pilula">{p.status === "feita" ? "feita" : `+${XP.missaoPrincipal} XP`}</span>}
               </div>
             </div>
           </div>
+          {!ligado && (
+            <Deslizar feito={p.status === "feita"} texto="Deslize para concluir a missão"
+              onMudar={(f) => sync && !travaDaMissao(p, jogo.hoje, jogo.baus).travada && concluirMissao(sync, p.id, f)} />
+          )}
           {p.status !== "feita" && (
             <div className="botoes">
               <Link to={`/foco?missao=${p.id}&min=90`} className="botao botao-principal crescer">Começar foco · 90 min</Link>
@@ -140,7 +154,7 @@ function Top3({ jogo }: { jogo: Jogo }) {
                 <span className="so-leitor">{i + 2}. </span>{m.titulo}
               </Link>
             </div>
-            <span className="lado">{area(m.area)} · +{XP.missao}</span>
+            <span className="lado">{area(m.area)}{ligado ? ` · +${XP.missao}` : ""}</span>
           </div>
         ) : p ? (
           <Link key={i} to="/missoes?ver=hoje" className="linha-item" style={{ color: "var(--tx3)", textDecoration: "none", minHeight: 44 }}>

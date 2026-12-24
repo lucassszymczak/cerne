@@ -3,12 +3,14 @@
 export const TABELAS = [
   "temporadas",
   "marcos",
-  "projetos",
-  "fases",
-  "missoes",
   "combos",
   "rotinas",
   "rotinas_versoes",
+  "metas", // Etapa 8: depende de rotinas; projetos e metas_temporada dependem dela
+  "metas_temporada",
+  "projetos",
+  "fases",
+  "missoes",
   "rotinas_registro",
   "blocos_foco",
   "paginas",
@@ -23,6 +25,7 @@ export const TABELAS = [
   "plantios",
   "tokens_captura",
   "preferencias",
+  "dinheiro_meses",
 ] as const;
 
 export type Tabela = (typeof TABELAS)[number];

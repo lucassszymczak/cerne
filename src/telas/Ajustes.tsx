@@ -1,4 +1,4 @@
-// Ajustes (Etapa 7b): uma lista de grupos; cada linha abre uma subtela. No computador,
+// Ajustes (Etapa 7b; grupos do planner e modo jogo na Etapa 8): uma lista de grupos; cada linha abre uma subtela. No computador,
 // a lista fica à esquerda e a subtela à direita.
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -6,13 +6,14 @@ import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   IconArrowDown, IconArrowUp, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
   IconDatabase, IconDeviceMobile, IconFolder, IconHistory, IconHourglass, IconLock, IconNotebook, IconPalette, IconPlus, IconRepeat,
-  IconTree, IconTypography, IconUserCircle, IconX, type IconProps,
+  IconTree, IconTypography, IconUserCircle, IconX, IconUser, IconLayoutGrid, IconNumbers, IconFlag, IconDeviceGamepad2, type IconProps,
 } from "@tabler/icons-react";
 import { CampoGravado } from "./Detalhes";
 import { AjustesArvore, AjustesCoringas, ComoOJogoConta, CorrigirDia } from "./Corrigir";
-import { APOIO_APARENCIA, ConteudoAparencia } from "./Aparencia";
+import { ConteudoAparencia, useApoioAparencia } from "./Aparencia";
 import { CtxLargo, Subtela, useLargo } from "../ui/Subtela";
 import { useAparencia } from "../app/tema";
+import { FRASE_JOGO_DESLIGADO, escolherModoJogo, useModoJogo } from "../app/modoJogo";
 import { TEMAS } from "../floresta/cena";
 import { especiePorSlug } from "../floresta/especies";
 import { Travado } from "./Detalhes";
@@ -70,21 +71,30 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
   const paginas = jogo.paginas.filter((x) => x.palavras > 0 || x.texto.trim()).length;
   const luz = TEMAS.find((x) => x.tema === tema)!;
   const prefs = jogo.preferencias;
-  const jogoLinhas: Linha[] = [
-    { para: "temporada", titulo: "Temporada e prêmios", icone: IconCalendarEvent,
-      resumo: [`T${t.numero}`, `${ddmm(t.inicio)} a ${ddmm(t.fim)}`, premio].filter(Boolean).join(" · ") },
-    { para: "rotinas", titulo: "Rotinas e combos", icone: IconRepeat,
-      resumo: `${contam} ${contam === 1 ? "conta" : "contam"} para o dia · ${plural(jogo.combos.length, "combo", "combos")}` },
+  const ligado = useModoJogo();
+  const nCartoes = todas.filter((r) => r.ativa).length + 1; // + Foco
+  const planner: Linha[] = [
+    { para: "nome", titulo: "Seu nome", icone: IconUser, resumo: prefs.nome ?? "Lucas" },
+    { para: "cartoes", titulo: "Cartões do seu dia", icone: IconLayoutGrid, resumo: `${nCartoes} cartões no Hoje` },
+    { para: "numeros", titulo: "Números do Hoje", icone: IconNumbers, resumo: "feitos hoje e dia do ano" },
+    { para: "/metas", titulo: "Metas do ano", icone: IconFlag, resumo: `metas de ${hoje.slice(0, 4)}` },
   ];
   if (podeCorrigir(ontem, hoje, jogo.baus).pode)
-    jogoLinhas.push({ para: `corrigir/${ontem}`, titulo: "Corrigir ontem", icone: IconHistory, resumo: dataCurta(ontem) });
-  jogoLinhas.push({ para: "coringas", titulo: "Coringas", icone: IconCards, resumo: `${usados} de ${CORINGAS_POR_MES} usados em ${nomeDoMes(hoje)}` });
-  if (atual) jogoLinhas.push({ para: "arvore", titulo: "Árvore da rodada", icone: IconTree, resumo: especiePorSlug(atual.especie).nome });
-  jogoLinhas.push(
+    planner.push({ para: `corrigir/${ontem}`, titulo: "Corrigir ontem", icone: IconHistory, resumo: dataCurta(ontem) });
+  const jogoLinhas: Linha[] = !ligado ? [] : [
+    { para: "temporada", titulo: "Temporada e prêmios", icone: IconCalendarEvent,
+      resumo: [`T${t.numero}`, `${ddmm(t.inicio)} a ${ddmm(t.fim)}`, premio].filter(Boolean).join(" · ") },
+    { para: "rotinas", titulo: "Rotina mínima e combos", icone: IconRepeat,
+      resumo: `${contam} ${contam === 1 ? "conta" : "contam"} para o dia · ${plural(jogo.combos.length, "combo", "combos")}` },
+    { para: "coringas", titulo: "Coringas", icone: IconCards, resumo: `${usados} de ${CORINGAS_POR_MES} usados em ${nomeDoMes(hoje)}` },
+  ];
+  if (ligado && atual) jogoLinhas.push({ para: "arvore", titulo: "Árvore da rodada", icone: IconTree, resumo: especiePorSlug(atual.especie).nome });
+  if (ligado) jogoLinhas.push(
     { para: "/loja?editar=1", titulo: "Loja", icone: IconBuildingStore, resumo: plural(jogo.lojaItens.filter((i) => i.ativo).length, "recompensa", "recompensas") },
     { para: "regras", titulo: "Como o jogo conta", icone: IconBook, resumo: "XP, ouro, rodadas e floresta" },
   );
   return [
+    { nome: "Planner", linhas: planner },
     { nome: "Jogo", linhas: jogoLinhas },
     {
       nome: "Seu conteúdo", linhas: [
@@ -112,7 +122,8 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
 function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
   const grupos = useGrupos(jogo);
   const { pathname } = useLocation();
-  const sub = pathname.replace(/^\/ajustes\/?/, "") || (largo ? "temporada" : "");
+  const ligado = useModoJogo();
+  const sub = pathname.replace(/^\/ajustes\/?/, "") || (largo ? (ligado ? "temporada" : "nome") : "");
   return (
     <div className="ajustes-lista">
       <div>
@@ -123,6 +134,7 @@ function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
         <section key={g.nome} className="ajustes-grupo" aria-labelledby={`g-${g.nome}`}>
           <h2 id={`g-${g.nome}`}>{g.nome}</h2>
           <nav className="cartao" aria-labelledby={`g-${g.nome}`}>
+            {g.nome === "Jogo" && <LinhaModoJogo />}
             {g.linhas.map((l) => {
               const destino = l.para.startsWith("/") ? l.para : `/ajustes/${l.para}`;
               const atual = !l.para.startsWith("/") && (sub === l.para || (l.para.startsWith("corrigir/") && sub.startsWith("corrigir/")));
@@ -142,22 +154,67 @@ function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
   );
 }
 
+/** O interruptor do modo jogo, no topo do grupo Jogo. */
+function LinhaModoJogo() {
+  const { sync } = useSessao();
+  const ligado = useModoJogo();
+  return (
+    <div className="ajuste-linha linha-interruptor">
+      <IconDeviceGamepad2 size={20} stroke={1.8} aria-hidden={true} />
+      <span className="meio">
+        <span className="t" id="rotulo-modo-jogo">Modo jogo</span>
+        <span className="r quebra" id="apoio-modo-jogo">{ligado ? "XP, ouro, rodadas, Loja e Floresta" : FRASE_JOGO_DESLIGADO}</span>
+      </span>
+      <button type="button" role="switch" aria-checked={ligado} aria-labelledby="rotulo-modo-jogo" aria-describedby="apoio-modo-jogo"
+        className="interruptor" onClick={() => escolherModoJogo(sync, !ligado)}><span /></button>
+    </div>
+  );
+}
+
+/** Seu nome: o Hoje diz "Bom dia, <nome>". */
+function SeuNome({ jogo }: { jogo: Jogo }) {
+  const { sync } = useSessao();
+  return (
+    <Subtela titulo="Seu nome" apoio="O Hoje diz bom dia com ele.">
+      <section className="cartao" aria-labelledby="t-subtela">
+        <CampoGravado id="a-nome" rotulo="Como o Cerne chama você" valor={jogo.preferencias.nome ?? "Lucas"} max={40}
+          gravar={(v) => { const n = v.trim(); if (sync && n) void sync.gravar("preferencias", { id: sync.userId, nome: n }); }} />
+      </section>
+    </Subtela>
+  );
+}
+
+/** Subtelas do planner que chegam nas próximas partes da Etapa 8. */
+function EmObra({ titulo, parte }: { titulo: string; parte: string }) {
+  return (
+    <Subtela titulo={titulo}>
+      <section className="cartao" aria-labelledby="t-subtela"><span className="apoio">Esta tela chega na parte {parte} da Etapa 8.</span></section>
+    </Subtela>
+  );
+}
+
 export default function Ajustes({ jogo }: { jogo: Jogo }) {
   const largo = useLargo();
   const { pathname } = useLocation();
   const { sync } = useSessao();
   const gravarPrefs = (d: Record<string, unknown>) => sync && void sync.gravar("preferencias", { id: sync.userId, ...d });
   const naLista = pathname.replace(/^\/ajustes\/?/, "") === "";
+  const ligado = useModoJogo();
+  const apoioAparencia = useApoioAparencia();
+  const doJogo = (el: JSX.Element) => (ligado ? el : <Navigate to="/ajustes" replace />);
   const painel = (
     <Routes>
-      <Route index element={<SubTemporada jogo={jogo} focar={false} />} />
-      <Route path="temporada" element={<SubTemporada jogo={jogo} />} />
+      <Route index element={ligado ? <SubTemporada jogo={jogo} focar={false} /> : <SeuNomeIndex jogo={jogo} />} />
+      <Route path="nome" element={<SeuNome jogo={jogo} />} />
+      <Route path="cartoes" element={<EmObra titulo="Cartões do seu dia" parte="8b" />} />
+      <Route path="numeros" element={<EmObra titulo="Números do Hoje" parte="8b" />} />
+      <Route path="temporada" element={doJogo(<SubTemporada jogo={jogo} />)} />
       <Route path="rotinas" element={<Subtela titulo="Rotinas e combos" apoio="Os campos que contam no placar valem a partir do dia em que mudam."><Rotinas jogo={jogo} /></Subtela>} />
       <Route path="corrigir/:dia" element={<CorrigirDia key={pathname} jogo={jogo} />} />
-      <Route path="coringas" element={<AjustesCoringas jogo={jogo} />} />
-      <Route path="arvore" element={<AjustesArvore jogo={jogo} />} />
-      <Route path="regras" element={<ComoOJogoConta total={jogo.rodadasTotal} />} />
-      <Route path="aparencia" element={<Subtela titulo="Aparência" apoio={APOIO_APARENCIA}><ConteudoAparencia jogo={jogo} /></Subtela>} />
+      <Route path="coringas" element={doJogo(<AjustesCoringas jogo={jogo} />)} />
+      <Route path="arvore" element={doJogo(<AjustesArvore jogo={jogo} />)} />
+      <Route path="regras" element={doJogo(<ComoOJogoConta total={jogo.rodadasTotal} />)} />
+      <Route path="aparencia" element={<Subtela titulo="Aparência" apoio={apoioAparencia}><ConteudoAparencia jogo={jogo} /></Subtela>} />
       <Route path="foco" element={<Subtela titulo="Foco e som"><section className="cartao" aria-labelledby="t-subtela"><AjustesFoco jogo={jogo} gravar={gravarPrefs} /></section></Subtela>} />
       <Route path="escrever" element={<Subtela titulo="Escrever" apoio="Também ficam na tela Escrever."><AjustesDaEscrita sempreAberto efeitos={efeitosDe(jogo.preferencias.escrever_efeitos)} meta={jogo.preferencias.meta_palavras ?? META_PADRAO} gravar={gravarPrefs} /></Subtela>} />
       <Route path="captura" element={<Subtela titulo="Captura pelo Atalho" apoio="Anotar do iPhone direto na Caixa de entrada."><section className="cartao" aria-labelledby="t-subtela"><Captura /></section></Subtela>} />
@@ -182,6 +239,8 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
   );
 }
 
+const SeuNomeIndex = ({ jogo }: { jogo: Jogo }) => <SeuNome jogo={jogo} />;
+
 function SubTemporada({ jogo, focar }: { jogo: Jogo; focar?: boolean }) {
   return (
     <Subtela titulo="Temporada e prêmios" focar={focar} apoio="As datas mudam até a temporada começar. Os prêmios mudam a qualquer momento.">
@@ -193,6 +252,7 @@ function SubTemporada({ jogo, focar }: { jogo: Jogo; focar?: boolean }) {
 // ---------- Rotinas ----------
 
 function Rotinas({ jogo }: { jogo: Jogo }) {
+  const ligado = useModoJogo();
   const [editando, setEditando] = useState<RotinaApp | "nova" | null>(null);
   const [aviso, setAviso] = useState(false);
   const todas = (jogo.tabelas.rotinas as unknown as RotinaApp[]);
@@ -241,7 +301,7 @@ function Rotinas({ jogo }: { jogo: Jogo }) {
         {soltas.length > 0 && <div className="grupo"><span className="legenda caixa">Sem combo</span><div className="lista">{soltas.map((r) => linha(r))}</div></div>}
         {aviso && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
         <button type="button" className="botao tracejado" onClick={() => setEditando("nova")}><IconPlus size={18} stroke={1.8} aria-hidden="true" /> Nova rotina</button>
-        <span className="legenda">De 1 a 3 rotinas contam para o dia (a rotina mínima). Combo completo no dia vale +50% de XP.</span>
+        <span className="legenda">{ligado ? "De 1 a 3 rotinas contam para o dia (a rotina mínima). Combo completo no dia vale +50% de XP." : "Rotinas que andam juntas formam um combo, da manhã ou da noite."}</span>
       </section>
       <Combos jogo={jogo} />
       {editando && <EditarRotina jogo={jogo} rotina={editando === "nova" ? null : editando} fechar={() => setEditando(null)} />}
@@ -653,7 +713,7 @@ function Dados() {
   };
   return (
     <>
-      <span className="apoio">O backup traz todas as tabelas: missões, rotinas, foco, páginas escritas, loja e floresta. O token da captura não entra.</span>
+      <span className="apoio">O backup traz todas as tabelas: missões, rotinas, foco, páginas escritas, metas, dinheiro e o jogo. O token da captura não entra.</span>
       <div className="botoes">
         <button type="button" className="botao crescer" onClick={baixar}>Baixar meus dados</button>
         <button type="button" className="botao crescer" onClick={() => arquivo.current?.click()}>Importar backup</button>
@@ -668,6 +728,7 @@ function Dados() {
 // ---------- Conta e Sobre ----------
 
 function Conta() {
+  const ligado = useModoJogo();
   const { sync, sessao } = useSessao();
   const estado = useEstadoSync(sync);
   const [espaco, setEspaco] = useState<string | null>(null);
@@ -685,7 +746,7 @@ function Conta() {
       <div className="status-linha"><span>Conta</span><span className="apoio">{sessao?.user.email ?? "—"}</span></div>
       <div className="status-linha"><span>Última sincronização</span><span className="apoio">{ultima}{estado?.pendentes ? ` · ${estado.pendentes} na fila` : ""}</span></div>
       <div className="status-linha"><span>Espaço usado</span><span className="apoio">{espaco ? `cerca de ${espaco} de 500 MB do plano gratuito` : "calculando…"}</span></div>
-      <span className="legenda">Cerne: o miolo do tronco e o essencial. Planner de temporadas de rodadas semanais, com a floresta e a Roda da vida. <Link to="/aparencia" className="link">Aparência</Link></span>
+      <span className="legenda">Cerne: o miolo do tronco e o essencial. {ligado ? "Planner de temporadas de rodadas semanais, com a floresta e a Roda da vida." : "Planner do dia, da semana e do ano."} <Link to="/aparencia" className="link">Aparência</Link></span>
       <button type="button" className="botao" onClick={() => void sair()}>Sair desta conta</button>
     </>
   );

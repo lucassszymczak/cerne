@@ -1,5 +1,7 @@
 // Aparência: luz da cena (os 5 temas), estação (só informa) e "Reduzir animações".
 import { Link } from "react-router-dom";
+import { useModoJogo } from "../app/modoJogo";
+
 import { IconChevronLeft } from "@tabler/icons-react";
 import type { Jogo } from "../app/dados";
 import { useSessao } from "../app/sessao";
@@ -27,14 +29,18 @@ function rodadasDaEstacao(e: Estacao, total: number) {
 }
 
 export const APOIO_APARENCIA = "A luz muda o céu da Floresta e as cores do app. Textos, números e regras do jogo continuam iguais.";
+/** Com o jogo desligado, a Floresta fica escondida: a luz muda só as cores. */
+export const APOIO_APARENCIA_PLANNER = "A luz muda as cores do app. Textos e números continuam iguais.";
+export const useApoioAparencia = () => (useModoJogo() ? APOIO_APARENCIA : APOIO_APARENCIA_PLANNER);
 
 export default function Aparencia({ jogo }: { jogo: Jogo }) {
+  const apoio = useApoioAparencia();
   return (
     <main className="conteudo estreito" aria-labelledby="t-aparencia">
       <Link to="/" className="fc-voltar" style={{ textShadow: "none", alignSelf: "flex-start" }}><IconChevronLeft size={20} stroke={1.8} aria-hidden="true" /> Hoje</Link>
       <div>
         <h1 id="t-aparencia">Aparência</h1>
-        <span className="apoio">{APOIO_APARENCIA}</span>
+        <span className="apoio">{apoio}</span>
       </div>
       <ConteudoAparencia jogo={jogo} />
     </main>
@@ -47,6 +53,7 @@ export function ConteudoAparencia({ jogo }: { jogo: Jogo }) {
   const { tema, reduzir } = useAparencia();
   const atual = TEMAS.find((t) => t.tema === tema)!;
   const base = import.meta.env.BASE_URL;
+  const ligado = useModoJogo();
   return (
     <>
       <section className="cartao" aria-labelledby="t-luz">
@@ -64,7 +71,7 @@ export function ConteudoAparencia({ jogo }: { jogo: Jogo }) {
           ))}
         </div>
       </section>
-      <section className="cartao" aria-labelledby="t-estacao">
+      {ligado && <section className="cartao" aria-labelledby="t-estacao">
         <div className="cartao-cab"><h2 id="t-estacao">Estação</h2><span className="legenda">{jogo.rodada ? `rodada ${jogo.rodada} · muda sozinha` : "começa no verão"}</span></div>
         <ul className="estacoes">
           {ESTACOES.map((e) => (
@@ -75,7 +82,7 @@ export function ConteudoAparencia({ jogo }: { jogo: Jogo }) {
           ))}
         </ul>
         <span className="apoio">A floresta passa pelas 4 estações dentro de cada temporada, divididas pelas rodadas, e a temporada seguinte recomeça no verão. A araucária ganha pinhas no outono e no inverno.</span>
-      </section>
+      </section>}
       <section className="cartao" aria-labelledby="t-mov">
         <h2 id="t-mov">Movimento</h2>
         <Interruptor rotulo="Reduzir animações" descricao="Desliga a troca suave de luz, a chuva, o medidor animado e o confete. Se o aparelho já pede menos movimento, o app obedece sozinho."

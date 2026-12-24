@@ -43,6 +43,14 @@ const FORMAS = {
       <circle cx="18" cy="18" r="4.5" fill={f} />
     </g>
   ),
+  cronometro: (f) => (
+    <g fill={f}>
+      <circle cx="18" cy="20.5" r="12" />
+      <rect x="15" y="3" width="6" height="4.5" rx="2" />
+    </g>
+  ),
+  carteira: (f) => <path fill={f} fillRule="evenodd" d="M7 9h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4zm11 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />,
+  folha: (f) => <path fill={f} d="M9 4h13l6 6v20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
   sol: (f) => (
     <g fill={f} stroke={f}>
       <circle cx="18" cy="18" r="7.5" />
@@ -106,7 +114,7 @@ export function Moeda({ tamanho = 30, girar = false, surgir = false, reflexo = f
   );
 }
 
-function MoedaSvg({ tamanho }: { tamanho: number }) {
+export function MoedaSvg({ tamanho }: { tamanho: number }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 36 36" aria-hidden="true" className="icone-brilho">
@@ -130,6 +138,12 @@ const NAV = {
   missoes: <path d="M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11" />,
   foco: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M10 2h4" /></>,
   escrever: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>,
+  agenda: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+  metas: <><path d="M6 21V4" /><path d="M6 5c4-2 7 2 12 0v8c-5 2-8-2-12 0" /></>,
+  mais: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
+  dinheiro: <><rect x="3" y="6.5" width="18" height="11" rx="2.5" /><circle cx="12" cy="12" r="2.6" /></>,
+  revisao: <><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M9 12h6M9 16h4" /></>,
+  loja: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11z" /><path d="M5.5 14v6h13v-6" /></>,
   temporada: (
     <>
       <path d="M12 21V11.5" />

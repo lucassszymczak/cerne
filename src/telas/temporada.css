@@ -326,3 +326,8 @@
 
 /* alvo mínimo de 44 px em pílulas de número curto (semana leve, +1 e +5) */
 .pilula.alvo-44 { min-width: 44px; justify-content: center; }
+
+/* ---------- Etapa 8: modo jogo em Ajustes ---------- */
+.ajuste-linha.linha-interruptor { padding-top: 12px; padding-bottom: 12px; }
+.ajuste-linha .r.quebra { white-space: normal; }
+.ajuste-linha .interruptor { flex: none; }

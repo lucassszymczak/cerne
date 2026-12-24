@@ -1,5 +1,6 @@
 // Componentes do jogo: medidor do dia, grade de consistência, deslizar, anel e explicação de termo.
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
+import { useModoJogo } from "../app/modoJogo";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 
 const reduzir = () =>
@@ -167,9 +168,13 @@ const lidos = (): string[] => {
   try { return JSON.parse(localStorage.getItem(CHAVE) ?? "[]"); } catch { return []; }
 };
 
+/** Termos que só existem no modo jogo. */
+const DO_JOGO: ReadonlySet<Termo> = new Set(["diaVencido", "rodada", "passe", "coringa", "combo"]);
+
 export function Explica({ termo }: { termo: Termo }) {
   const [visto, setVisto] = useState(() => lidos().includes(termo));
-  if (visto) return null;
+  const ligado = useModoJogo();
+  if (visto || (!ligado && DO_JOGO.has(termo))) return null;
   const [nome, texto] = TERMOS[termo];
   return (
     <div className="explica">

@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
+import { useModoJogo } from "../app/modoJogo";
 import { ArvoreDaRodada, Bau, bausParaAbrir } from "./ArvoreEBau";
 import { NOME_ESTACAO } from "./Temporada";
 import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
@@ -41,11 +42,16 @@ const INFO: Record<TipoRitual, { nome: string; sub: string; icone: "sol" | "lua"
   rodada: { nome: "Fim de rodada", sub: "placar, rotinas da semana e o domingo", icone: "bandeira" },
 };
 
+/** Com o jogo desligado, o fim de rodada vira a Revisão da semana. */
+const REVISAO_DA_SEMANA = { nome: "Revisão da semana", sub: "% de cada rotina, o que funcionou e o domingo", icone: "bandeira" as const };
+const infoDe = (tipo: TipoRitual, ligado: boolean) => (tipo === "rodada" && !ligado ? REVISAO_DA_SEMANA : INFO[tipo]);
+
 export function CartaoRitual({ jogo }: { jogo: Jogo }) {
+  const ligado = useModoJogo();
   const lista = rituaisDaVez(jogo);
-  const baus = bausParaAbrir(jogo);
+  const baus = ligado ? bausParaAbrir(jogo) : [];
   const r = jogo.rodada;
-  const novaEstacao = r && estacaoMudaNaRodada(r, jogo.rodadasTotal) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r, jogo.rodadasTotal)] : null;
+  const novaEstacao = ligado && r && estacaoMudaNaRodada(r, jogo.rodadasTotal) && jogo.resultados[r - 1].domingo === jogo.hoje ? NOME_ESTACAO[estacaoDaRodada(r, jogo.rodadasTotal)] : null;
   if (lista.length === 0 && baus.length === 0 && !novaEstacao) return null;
   return (
     <section className="cartao" aria-label="Ritual da vez">
@@ -64,10 +70,10 @@ export function CartaoRitual({ jogo }: { jogo: Jogo }) {
       {lista.map(({ tipo, feito }) => (
         <div key={tipo} className="cartao-cab">
           <div>
-            <IconeBrilho nome={INFO[tipo].icone} tamanho={30} />
+            <IconeBrilho nome={infoDe(tipo, ligado).icone} tamanho={30} />
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontWeight: 500 }}>{INFO[tipo].nome}{feito ? " · feito" : ""}</span>
-              <span className="legenda">{INFO[tipo].sub}</span>
+              <span style={{ fontWeight: 500 }}>{infoDe(tipo, ligado).nome}{feito ? " · feito" : ""}</span>
+              <span className="legenda">{infoDe(tipo, ligado).sub}</span>
             </div>
           </div>
           <Link to={`/ritual/${tipo}`} className="botao" style={{ minHeight: 44, flexShrink: 0 }}>{feito ? "Rever" : "Abrir"}</Link>
@@ -97,9 +103,12 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const navegar = useNavigate();
   const entrada = jogo.missoes.filter((m) => m.status === "entrada").sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
+  const ligado = useModoJogo();
   const domingo = jogo.rodada ? jogo.resultados[jogo.rodada - 1].domingo : null;
   // no domingo, sem espécie escolhida para a rodada, a abertura começa pela árvore
-  const [precisaArvore] = useState(() => domingo === jogo.hoje && !jogo.plantios.some((p) => p.rodada === domingo));
+  // (com o jogo desligado, não pergunta: na abertura da temporada nasce a araucária)
+  const semArvore = domingo === jogo.hoje && !jogo.plantios.some((p) => p.rodada === domingo);
+  const [precisaArvore] = useState(() => ligado && semArvore);
   const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, jogo.hoje) ?? ESPECIE_PADRAO);
   const [passo, setPasso] = useState(precisaArvore ? 0 : entrada.length > 0 ? 1 : 2);
   const [t1, t2, t3] = top3(jogo.missoes, jogo.hoje);
@@ -160,6 +169,7 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
             {entrada.length > 0 && <button type="button" className="botao" onClick={() => setPasso(1)}>Voltar</button>}
             <button type="button" className="botao botao-principal crescer" disabled={!t1} onClick={async () => {
               if (!sync) return;
+              if (!ligado && semArvore && domingo && jogo.hoje === jogo.temporada.inicio) await plantar(sync, jogo.temporadaId, domingo, ESPECIE_PADRAO);
               await concluirRitual(sync, "abertura", jogo.hoje);
               navegar("/");
             }}>{t1 ? "Concluir abertura" : "Escolha a missão principal"}</button>
@@ -194,13 +204,14 @@ function Carinha({ i }: { i: number }) {
 
 export function StatusDoDia({ jogo, dia }: { jogo: Jogo; dia: string }) {
   const s = statusDoDia(jogo.registros, dia);
+  const ligado = useModoJogo();
   return (
     <div className="status">
       <div className="status-linha"><div><span className={`bolinha${s.principal ? " ok" : ""}`}><Check /></span><span>Missão principal</span></div>
         <span className="lado">{s.principal ? "feita" : "a fazer"}</span></div>
       <div className="status-linha"><div><span className={`bolinha${s.rotinaMinima.total > 0 && s.rotinaMinima.feitas >= s.rotinaMinima.total ? " ok" : ""}`}><Check /></span><span>Rotina mínima</span></div>
         <span className="lado">{s.rotinaMinima.feitas} de {s.rotinaMinima.total}</span></div>
-      {s.vencido && <div className="aviso-ouro"><Moeda tamanho={30} /><div><b>Dia vencido · +10 ouro</b>{s.coringa && !s.vencidoPorMerito && <span className="apoio">Coberto pelo coringa.</span>}</div></div>}
+      {ligado && s.vencido && <div className="aviso-ouro"><Moeda tamanho={30} /><div><b>Dia vencido · +10 ouro</b>{s.coringa && !s.vencidoPorMerito && <span className="apoio">Coberto pelo coringa.</span>}</div></div>}
     </div>
   );
 }
@@ -215,7 +226,8 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
   const [enviando, setEnviando] = useState(false);
   const ontem = somarDias(hoje, -1);
   const usados = 2 - coringasDisponiveis(jogo.registros.coringas, mesDe(hoje));
-  const opcoes = [hoje, ontem].map((d) => ({ dia: d, ...podeUsarCoringa(jogo.registros, d, hoje) }));
+  const ligado = useModoJogo();
+  const opcoes = ligado ? [hoje, ontem].map((d) => ({ dia: d, ...podeUsarCoringa(jogo.registros, d, hoje) })) : [];
   const humor = check?.humor ?? null;
   const energia = check?.energia ?? null;
   const passo = 1 + Number(!!humor) + Number(!!energia) + Number(linhas.length > 0);
@@ -289,6 +301,7 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   const [area, setArea] = useState<Area | null>(null);
   const proximaRodada = res ? res.rodada + 1 : 0;
   const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, proximo) ?? ESPECIE_PADRAO);
+  const ligado = useModoJogo();
   if (!res || !sync) {
     return <main className="conteudo estreito"><Link to="/" className="botao"><IconArrowLeft size={20} stroke={1.8} aria-hidden="true" /> Hoje</Link>
       <div className="cartao vazio">O fim de rodada abre dentro da temporada.</div></main>;
@@ -298,11 +311,15 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   const vencida = res.status === "vencida";
   const ouro = res.diasVencidos * OURO.diaVencido + (vencida ? OURO.rodadaVencida : 0);
   const abertas = jogo.missoes.filter((m) => m.status === "aberta" || m.id === atual?.id);
-  const temArvore = proximaRodada <= jogo.rodadasTotal;
-  const temBau = vencida;
-  const total = 4 + Number(temArvore) + Number(temBau);
-  const passoArvore = temArvore ? 5 : 0;
-  const passoBau = temBau ? 4 + Number(temArvore) + 1 : 0;
+  // com o jogo desligado: Revisão da semana, sem placar, árvore nem baú
+  const temArvore = ligado && proximaRodada <= jogo.rodadasTotal;
+  const temBau = ligado && vencida;
+  const base = ligado ? 4 : 3;
+  const total = base + Number(temArvore) + Number(temBau);
+  const passoArvore = temArvore ? base + 1 : 0;
+  const passoBau = temBau ? base + Number(temArvore) + 1 : 0;
+  // passo lógico: 1 placar, 2 rotinas, 3 olhar, 4 missão (sem o placar, tudo sobe um)
+  const etapa = ligado || passo > base ? passo : passo + 1;
   const nomeEsp = especiePorSlug(especie).nome;
   const gravarTudo = async () => {
     if (escolha === "nova" ? nova.trim() && area : escolha) {
@@ -317,9 +334,9 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   };
   const ultimo = passo === total;
   return (
-    <main className="conteudo estreito" aria-label="Fim de rodada">
-      <Cabeca titulo={passo === passoArvore ? `Árvore da rodada ${proximaRodada}` : `Fim da rodada ${res.rodada}`} sub={`passo ${passo} de ${total} · ${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={total} />
-      {passo === 1 && (
+    <main className="conteudo estreito" aria-label={ligado ? "Fim de rodada" : "Revisão da semana"}>
+      <Cabeca titulo={!ligado ? "Revisão da semana" : passo === passoArvore ? `Árvore da rodada ${proximaRodada}` : `Fim da rodada ${res.rodada}`} sub={`passo ${passo} de ${total} · ${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={total} />
+      {ligado && passo === 1 && (
         <section className="cartao" aria-labelledby="t-r1">
           <h2 id="t-r1">1 · Placar da semana</h2>
           <div className="numeros">
@@ -331,9 +348,9 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
             ? `Faltam ${res.faltam} ${res.faltam === 1 ? "dia" : "dias"} para vencer. Ainda dá até sábado.` : "Esta rodada não foi vencida. A próxima começa no domingo."}</span>
         </section>
       )}
-      {passo === 2 && (
+      {etapa === 2 && passo <= base && (
         <section className="cartao" aria-labelledby="t-r2">
-          <h2 id="t-r2">2 · Rotinas na semana</h2>
+          <h2 id="t-r2">{passo} · Rotinas na semana</h2>
           {/* as rotinas ativas em algum dia daquela semana, pela versão de cada dia */}
           {(jogo.tabelas.rotinas as unknown as RotinaApp[])
             .filter((r) => diasDaSemana(res.domingo).some((d) => rotinaNoDia(r, jogo.registros.versoes, d)?.ativa))
@@ -346,21 +363,21 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
               </div>
             );
           })}
-          <span className="legenda">A porcentagem só informa: não decide o dia vencido.</span>
+          <span className="legenda">{ligado ? "A porcentagem só informa: não decide o dia vencido." : "A porcentagem só informa: dias feitos de 7."}</span>
         </section>
       )}
-      {passo === 3 && (
+      {etapa === 3 && passo <= base && (
         <section className="cartao" aria-labelledby="t-r3">
-          <h2 id="t-r3">3 · Olhando a semana</h2>
+          <h2 id="t-r3">{passo} · Olhando a semana</h2>
           <div><label className="rotulo" htmlFor="r-func">O que funcionou?</label>
             <textarea id="r-func" className="campo campo-area" value={funcionou} maxLength={500} onChange={(e) => setFuncionou(e.target.value)} /></div>
           <div><label className="rotulo" htmlFor="r-trav">O que travou?</label>
             <textarea id="r-trav" className="campo campo-area" value={travou} maxLength={500} onChange={(e) => setTravou(e.target.value)} /></div>
         </section>
       )}
-      {passo === 4 && (
+      {etapa === 4 && passo <= base && (
         <section className="cartao" aria-labelledby="t-r4">
-          <h2 id="t-r4">4 · Missão principal de domingo</h2>
+          <h2 id="t-r4">{passo} · Missão principal de domingo</h2>
           <span className="apoio">{dataCurta(proximo)}</span>
           <div><label className="rotulo" htmlFor="r-missao">Missão</label>
             <select id="r-missao" className="campo" value={escolha} onChange={(e) => setEscolha(e.target.value)}>
@@ -391,8 +408,8 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
           : passo === passoArvore
             ? <button type="button" className="botao botao-principal crescer" onClick={concluir}>Plantar {nomeEsp.toLowerCase()} no domingo</button>
             : !ultimo
-              ? <button type="button" className="botao botao-principal crescer" disabled={passo === 4 && escolha === "nova" && !(nova.trim() && area)} onClick={() => setPasso(passo + 1)}>Próximo</button>
-              : <button type="button" className="botao botao-principal crescer" disabled={passo === 4 && escolha === "nova" && !(nova.trim() && area)} onClick={concluir}>Concluir fim de rodada</button>}
+              ? <button type="button" className="botao botao-principal crescer" disabled={passo === base && escolha === "nova" && !(nova.trim() && area)} onClick={() => setPasso(passo + 1)}>Próximo</button>
+              : <button type="button" className="botao botao-principal crescer" disabled={passo === base && escolha === "nova" && !(nova.trim() && area)} onClick={concluir}>{ligado ? "Concluir fim de rodada" : "Concluir revisão"}</button>}
       </div>
       {passo === passoArvore && <span className="legenda" style={{ textAlign: "center" }}>Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada.</span>}
     </main>

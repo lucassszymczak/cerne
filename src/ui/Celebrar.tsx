@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { animacoesLigadas } from "../app/tema";
+import { useModoJogo } from "../app/modoJogo";
 
 export interface Aviso { titulo: string; texto?: string }
 
@@ -38,7 +39,9 @@ function Confete() {
 
 export function ProvedorCelebrar({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<(Aviso & { n: number; confete: boolean }) | null>(null);
-  const celebrar = useCallback((a: Aviso) => setAviso((x) => ({ ...a, n: (x?.n ?? 0) + 1, confete: animacoesLigadas() })), []);
+  const ligado = useModoJogo();
+  // com o jogo desligado não há aviso nem confete (a conquista continua sendo registrada)
+  const celebrar = useCallback((a: Aviso) => { if (ligado) setAviso((x) => ({ ...a, n: (x?.n ?? 0) + 1, confete: animacoesLigadas() })); }, [ligado]);
   useEffect(() => {
     if (!aviso) return;
     const t = setTimeout(() => setAviso(null), 3000);

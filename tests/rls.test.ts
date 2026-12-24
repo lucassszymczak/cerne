@@ -24,6 +24,8 @@ function linhas(u: string): Array<[string, Record<string, unknown>]> {
     ["combos", { id: id(u, 6), nome: "Manhã", periodo: "manha" }],
     ["rotinas", { id: id(u, 7), nome: "Oração", area: "fe", versao_completa: "a oração", versao_minima: "5 min" }],
     ["rotinas_versoes", { id: id(u, 21), rotina_id: id(u, 7), vale_de: "2027-01-04", area: "fe", conta_para_o_dia: false, ativa: true }],
+    ["metas", { id: id(u, 22), ano: 2027, area: "corpo", titulo: "Treinar 150 vezes", contagem: "rotina_dias", rotina_id: id(u, 7), alvo: 150 }],
+    ["metas_temporada", { id: id(u, 23), temporada_id: id(u, 1), meta_id: id(u, 22) }],
     ["rotinas_registro", { id: id(u, 8), rotina_id: id(u, 7), data: "2027-01-04", versao: "completa" }],
     ["blocos_foco", { id: id(u, 9), inicio: "2027-01-04T12:00:00Z", termino_previsto: "2027-01-04T13:30:00Z", duracao: 90, area: "trabalho" }],
     ["paginas", { id: id(u, 10), data: "2027-01-04", texto: "segredo" }],
@@ -38,6 +40,7 @@ function linhas(u: string): Array<[string, Record<string, unknown>]> {
     ["plantios", { id: id(u, 19), temporada_id: id(u, 1), rodada: "2027-01-03", especie: "araucaria", variacao: 7 }],
     ["tokens_captura", { id: id(u, 20), hash: (u.slice(-1) === "a" ? "a" : "b").repeat(64) }],
     ["preferencias", { id: u }],
+    ["dinheiro_meses", { id: id(u, 24), mes: "2027-01-01", guardado: 500 }],
   ];
 }
 
@@ -146,6 +149,21 @@ describe("Critério 5: regras garantidas pelo banco", () => {
     await como(db, ANA, () => inserir(db, "projetos", p(4)));
     // o limite é por usuário
     await como(db, BETO, () => inserir(db, "projetos", { ...p(9), id: id(BETO, 0x209) }));
+  });
+
+  it("no máximo 3 metas de foco por temporada, com explicação", async () => {
+    const meta = (n: number) => ({ id: id(ANA, 0x300 + n), ano: 2027, area: "trabalho", titulo: "M" + n, contagem: "manual", alvo: 10 });
+    for (const n of [1, 2, 3]) await como(db, ANA, () => inserir(db, "metas", meta(n)));
+    // a Ana já tem 1 meta de foco (id 23): cabem mais 2
+    for (const n of [1, 2]) await como(db, ANA, () => inserir(db, "metas_temporada", { id: id(ANA, 0x310 + n), temporada_id: id(ANA, 1), meta_id: id(ANA, 0x300 + n) }));
+    await expect(como(db, ANA, () => inserir(db, "metas_temporada", { id: id(ANA, 0x313), temporada_id: id(ANA, 1), meta_id: id(ANA, 0x303) })))
+      .rejects.toThrow(/3 metas de foco/);
+  });
+
+  it("dinheiro: um lançamento por mês, sempre no dia 1, nunca negativo", async () => {
+    await expect(como(db, ANA, () => inserir(db, "dinheiro_meses", { id: id(ANA, 0x400), mes: "2027-01-01", guardado: 10 }))).rejects.toThrow();
+    await expect(como(db, ANA, () => inserir(db, "dinheiro_meses", { id: id(ANA, 0x401), mes: "2027-02-15", guardado: 10 }))).rejects.toThrow();
+    await expect(como(db, ANA, () => inserir(db, "dinheiro_meses", { id: id(ANA, 0x402), mes: "2027-02-01", guardado: -1 }))).rejects.toThrow();
   });
 
   it("projeto ativo só nasce com a largada completa", async () => {

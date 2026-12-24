@@ -1,5 +1,6 @@
 // Escrever: a página do dia na máquina de escrever, as medidas, "Fechar a página" e o histórico.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useModoJogo } from "../app/modoJogo";
 import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import { IconAdjustments, IconArrowLeft, IconChevronDown } from "@tabler/icons-react";
@@ -73,6 +74,7 @@ function xpDaPagina(jogo: Jogo, dia: string, palavras: number, area: Area | null
 }
 
 function Medidas({ palavras, meta, ms, xp }: { palavras: number; meta: number; ms: number; xp: number }) {
+  const ligado = useModoJogo();
   const acesos = Math.min(30, Math.floor((palavras / Math.max(1, meta)) * 30));
   const min = Math.floor(ms / 60_000);
   return (
@@ -80,7 +82,7 @@ function Medidas({ palavras, meta, ms, xp }: { palavras: number; meta: number; m
       <div className="mq-meta" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <span key={i} className={i < acesos ? "aceso" : undefined} />)}</div>
       <div className="mq-numeros">
         <span>{palavras} de {meta} palavras</span>
-        <span className="apoio">{min < 1 ? "menos de 1 min" : `${min} min`} · <span className="xp">+{xp} XP</span></span>
+        <span className="apoio">{min < 1 ? "menos de 1 min" : `${min} min`}{ligado && <> · <span className="xp">+{xp} XP</span></>}</span>
       </div>
     </div>
   );
@@ -90,17 +92,18 @@ function FecharPagina({ jogo, dia, palavras, area, escolher, fechar }: {
   jogo: Jogo; dia: string; palavras: number; area: Area | null; escolher: (a: Area) => void; fechar: () => void;
 }) {
   const r = xpDaPagina(jogo, dia, palavras, area);
+  const ligado = useModoJogo();
   return createPortal(
     <div className="veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <div className="folha" role="dialog" aria-modal="true" aria-labelledby="fp-titulo">
         <div className="folha-cab"><h2 id="fp-titulo">Fechar a página</h2><span className="pilula">{plural(palavras, "palavra", "palavras")}</span></div>
-        <span className="apoio">Em que área entra o XP da página? +1 a cada 100 palavras.</span>
-        <div className="chips-quebra" role="radiogroup" aria-label="Área do XP">
+        <span className="apoio">{ligado ? "Em que área entra o XP da página? +1 a cada 100 palavras." : "Em que área entra a página?"}</span>
+        <div className="chips-quebra" role="radiogroup" aria-label={ligado ? "Área do XP" : "Área da página"}>
           {AREAS.map((a) => (
             <button key={a} type="button" role="radio" aria-checked={area === a} className={`pilula${area === a ? " ativa" : ""}`} onClick={() => escolher(a)}>{NOME_AREA[a]}</button>
           ))}
         </div>
-        {area && (
+        {area && ligado && (
           <div className="fp-resultado" aria-live="polite">
             <span className="dot fp-xp">+{r.xp}</span>
             <span>XP em {NOME_AREA[area]}{r.teto ? " · Teto do dia atingido" : ""}</span>
@@ -178,6 +181,7 @@ export function Escrever({ jogo }: { jogo: Jogo }) {
 }
 
 function PaginaDeHoje({ jogo, dia, efeitos, meta, gravarPrefs }: { jogo: Jogo; dia: string; efeitos: Efeitos; meta: number; gravarPrefs: (d: Record<string, unknown>) => void }) {
+  const ligado = useModoJogo();
   const p = usePagina(jogo, dia);
   const [cheia, setCheia] = useState(false);
   const [fechando, setFechando] = useState(false);
@@ -197,7 +201,7 @@ function PaginaDeHoje({ jogo, dia, efeitos, meta, gravarPrefs }: { jogo: Jogo; d
       />
       <button type="button" className="botao botao-principal" onClick={() => { void p.salvar(); setFechando(true); }}>Fechar a página</button>
       <span className="legenda centro">
-        {area ? `Página fechada em ${NOME_AREA[area]}. Ela continua editável hoje.` : "Ao fechar, você escolhe a área do XP. A página continua editável hoje."}
+        {area ? `Página fechada em ${NOME_AREA[area]}. Ela continua editável hoje.` : (ligado ? "Ao fechar, você escolhe a área do XP. A página continua editável hoje." : "Ao fechar, você escolhe a área. A página continua editável hoje.")}
         {" "}Salva sozinha a cada 5 s.
       </span>
       <AjustesDaEscrita efeitos={efeitos} meta={meta} gravar={gravarPrefs} />

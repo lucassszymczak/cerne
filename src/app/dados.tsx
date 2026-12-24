@@ -123,6 +123,8 @@ export type PaginaApp = Linha & { data: string; texto: string; palavras: number;
 export interface Preferencias {
   som: boolean; tela_acesa_foco: boolean; som_fim_foco: boolean; duracao_foco: 45 | 90; meta_palavras: number; tema: string; reduzir_animacoes: boolean;
   escrever_efeitos: Record<string, boolean>;
+  // Etapa 8
+  modo_jogo: boolean; nome: string; cartoes_hoje: string[]; numeros_hoje: string[]; meta_foco_min: number;
 }
 export type MarcoApp = Linha & Marco & { temporada_id: string; recompensa: string; recompensa_minima?: string | null };
 export type PlantioApp = Linha & { temporada_id: string; rodada: string; especie: string; variacao: number; escolhida_em?: string };

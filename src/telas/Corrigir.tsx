@@ -1,6 +1,8 @@
 // Subtelas do jogo em Ajustes (Etapa 7b): Corrigir ontem, Coringas, Árvore da
 // rodada e Como o jogo conta. Tudo pelo prazo de correção da parte 7a.
 import { useState, type FormEvent } from "react";
+import { useModoJogo } from "../app/modoJogo";
+
 import { Link, useParams } from "react-router-dom";
 import { IconChevronRight } from "@tabler/icons-react";
 import type { Jogo, RotinaApp } from "../app/dados";
@@ -37,11 +39,19 @@ export function faltasDoDia(jogo: Jogo, dia: Dia) {
 const juntar = (lista: string[]) => (lista.length <= 1 ? lista.join("") : `${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}`);
 
 /** "Dia vencido", "Coberto por coringa" ou "Dia não vencido · falta Leitura". */
-export function resumoDoDia(jogo: Jogo, dia: Dia) {
+export function resumoDoDia(jogo: Jogo, dia: Dia, ligado = true) {
   const s = statusDoDia(jogo.registros, dia);
+  // sem o jogo, o dia é descrito pelo que foi feito
+  if (!ligado) return feitosDoDia(s);
   if (s.vencidoPorMerito) return "Dia vencido";
   if (s.coringa) return "Coberto por coringa";
   return `Dia não vencido · falta ${juntar(faltasDoDia(jogo, dia))}`;
+}
+
+/** "Missão principal feita · 2 de 3 rotinas feitas" (modo jogo desligado). */
+function feitosDoDia(s: ReturnType<typeof statusDoDia>) {
+  const rm = s.rotinaMinima;
+  return `Missão principal ${s.principal ? "feita" : "a fazer"} · ${rm.feitas} de ${rm.total} ${rm.total === 1 ? "rotina feita" : "rotinas feitas"}`;
 }
 
 // ---------- Corrigir ontem ----------
@@ -49,6 +59,7 @@ export function resumoDoDia(jogo: Jogo, dia: Dia) {
 export function CorrigirDia({ jogo }: { jogo: Jogo }) {
   const { dia: param } = useParams();
   const { sync } = useSessao();
+  const ligado = useModoJogo();
   const hoje = jogo.hoje;
   const dia = param && /^\d{4}-\d{2}-\d{2}$/.test(param) ? param : somarDias(hoje, -1);
   const prazo = podeCorrigir(dia, hoje, jogo.baus);
@@ -57,7 +68,7 @@ export function CorrigirDia({ jogo }: { jogo: Jogo }) {
     return (
       <Subtela titulo={titulo} apoio={dataLonga(dia)}>
         <section className="cartao" aria-labelledby="t-subtela">
-          <Travado rotulo={maiuscula(dataCurta(dia))} valor={resumoDoDia(jogo, dia)} />
+          <Travado rotulo={maiuscula(dataCurta(dia))} valor={resumoDoDia(jogo, dia, ligado)} />
           <span className="trava-frase">{prazo.motivo}</span>
         </section>
       </Subtela>
@@ -65,7 +76,9 @@ export function CorrigirDia({ jogo }: { jogo: Jogo }) {
   }
   const s = statusDoDia(jogo.registros, dia);
   const faltas = faltasDoDia(jogo, dia);
-  const rodape = s.vencidoPorMerito
+  const rodape = !ligado
+    ? `${maiuscula(nomeDoDia(dia))}: ${feitosDoDia(s).toLowerCase()}.`
+    : s.vencidoPorMerito
     ? `Com isso, ${nomeDoDia(dia)} fica vencido · +${OURO.diaVencido} ouro.`
     : s.coringa
       ? `${maiuscula(nomeDoDia(dia))} está coberto pelo coringa e conta como vencido · +${OURO.diaVencido} ouro.`
@@ -75,19 +88,20 @@ export function CorrigirDia({ jogo }: { jogo: Jogo }) {
       <section className="cartao" aria-labelledby="t-cor-dia">
         <div>
           <h2 id="t-cor-dia">{maiuscula(dataLonga(dia))}</h2>
-          <span className="apoio">{resumoDoDia(jogo, dia)}</span>
+          <span className="apoio">{resumoDoDia(jogo, dia, ligado)}</span>
         </div>
       </section>
       <Principal jogo={jogo} dia={dia} />
       <RotinasDoDia jogo={jogo} dia={dia} />
-      <CoringaDoDia jogo={jogo} dia={dia} />
-      <p className={`cartao rodape-resultado${s.vencido ? " vencido" : ""}`} role="status" aria-live="polite">{rodape}</p>
+      {ligado && <CoringaDoDia jogo={jogo} dia={dia} />}
+      <p className={`cartao rodape-resultado${ligado && s.vencido ? " vencido" : ""}`} role="status" aria-live="polite">{rodape}</p>
     </Subtela>
   );
 }
 
 function Principal({ jogo, dia }: { jogo: Jogo; dia: Dia }) {
   const { sync } = useSessao();
+  const ligado = useModoJogo();
   const [titulo, setTitulo] = useState("");
   const [area, setArea] = useState<Area | "">("");
   if (!sync) return null;
@@ -140,7 +154,7 @@ function Principal({ jogo, dia }: { jogo: Jogo; dia: Dia }) {
         <input id="cor-nova" className="campo" value={titulo} maxLength={140} onChange={(e) => setTitulo(e.target.value)} placeholder="O que você fez" />
         <label className="rotulo" htmlFor="cor-area">Área</label>
         <select id="cor-area" className="campo" value={area} onChange={(e) => setArea(e.target.value as Area | "")}>
-          <option value="">Sem área (não soma XP)</option>
+          <option value="">{ligado ? "Sem área (não soma XP)" : "Sem área"}</option>
           {AREAS.map((a) => <option key={a} value={a}>{NOME_AREA[a]}</option>)}
         </select>
         <button type="submit" className="botao" disabled={!titulo.trim()}>Escolher como principal</button>

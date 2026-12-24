@@ -1,5 +1,6 @@
 // Foco: blocos de 90 ou 45 min no timer de cozinha. O tempo sai do término gravado.
 import { useEffect, useRef, useState } from "react";
+import { useModoJogo } from "../app/modoJogo";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSessao } from "../app/sessao";
 import { concluirMissao, continuarBloco, fecharBloco, iniciarBloco } from "../app/acoes";
@@ -26,6 +27,7 @@ function descrever(jogo: Jogo, b: Pick<BlocoApp, "missao_id" | "rotina_id" | "pr
 }
 
 export function Foco({ jogo }: { jogo: Jogo }) {
+  const ligado = useModoJogo();
   const { sync } = useSessao();
   const [agora, setAgora] = useState(() => new Date());
   const [pausa, setPausa] = useState<Pausa | null>(lerPausa);
@@ -135,8 +137,13 @@ export function Foco({ jogo }: { jogo: Jogo }) {
           <span className="so-leitor" aria-live="polite">{`Faltam ${minutosRest} minutos`}</span>
         </div>
         <div className="dois">
-          <div className="mini"><span className="legenda">Até agora</span><b>+{xpDoFoco(feitos)} XP</b><span className="legenda">{feitos} minutos</span></div>
-          <div className="mini"><span className="legenda">Ao concluir</span><b>+{xpDoFoco(aberto.duracao)} XP</b><span className="legenda">+1 a cada 10 min</span></div>
+          {ligado ? <>
+            <div className="mini"><span className="legenda">Até agora</span><b>+{xpDoFoco(feitos)} XP</b><span className="legenda">{feitos} minutos</span></div>
+            <div className="mini"><span className="legenda">Ao concluir</span><b>+{xpDoFoco(aberto.duracao)} XP</b><span className="legenda">+1 a cada 10 min</span></div>
+          </> : <>
+            <div className="mini"><span className="legenda">Até agora</span><b>{feitos} min</b><span className="legenda">de foco</span></div>
+            <div className="mini"><span className="legenda">Ao concluir</span><b>{aberto.duracao} min</b><span className="legenda">o bloco inteiro</span></div>
+          </>}
         </div>
         <div className="botoes">
           {pausaDoBloco != null
@@ -154,6 +161,7 @@ export function Foco({ jogo }: { jogo: Jogo }) {
 }
 
 function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.ReactNode }) {
+  const ligado = useModoJogo();
   const { sync } = useSessao();
   const [params] = useSearchParams();
   const inicial: Ligacao = params.get("missao") ? { tipo: "missao", id: params.get("missao")! }
@@ -182,7 +190,7 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
   const tipos: Array<[Ligacao["tipo"], string]> = [["missao", "Missão"], ["rotina", "Rotina"], ["projeto", "Projeto"], ["livre", "Foco livre"]];
   return (
     <main className="conteudo estreito" aria-labelledby="t-foco">
-      <div className="saudacao"><h1 id="t-foco">Foco</h1><span className="linha">Um bloco de {duracao} min vale +{xpDoFoco(duracao)} XP.</span></div>
+      <div className="saudacao"><h1 id="t-foco">Foco</h1><span className="linha">{ligado ? `Um bloco de ${duracao} min vale +${xpDoFoco(duracao)} XP.` : `Um bloco de ${duracao} min, sem interrupção.`}</span></div>
       <section className="cartao">
         <TimerCozinha minutos={duracao} escolher={setDuracao} rotulo={`Duração escolhida: ${duracao} minutos`} />
         <div className="botoes" style={{ justifyContent: "center" }} role="radiogroup" aria-label="Duração do bloco">
@@ -229,7 +237,7 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
             </div>
           </div>
         )}
-        {areaSugerida && <span className="legenda">O XP vai para {NOME_AREA[areaSugerida]}.</span>}
+        {areaSugerida && <span className="legenda">{ligado ? `O XP vai para ${NOME_AREA[areaSugerida]}.` : `Área: ${NOME_AREA[areaSugerida]}.`}</span>}
       </section>
       <button type="button" className="botao botao-principal" disabled={!pronto} onClick={iniciar}>Iniciar bloco · {duracao} min</button>
       {interruptores}
@@ -239,6 +247,7 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
 }
 
 function Sessoes({ jogo }: { jogo: Jogo }) {
+  const ligado = useModoJogo();
   const domingo = domingoDe(jogo.hoje);
   const sabado = somarDias(domingo, 6);
   const da = jogo.blocos
@@ -254,7 +263,7 @@ function Sessoes({ jogo }: { jogo: Jogo }) {
           {da.map(({ b, dia }) => (
             <div key={b.id} className="item-missao">
               <span className="abrir" style={{ cursor: "default" }}><span>{descrever(jogo, b).titulo}</span><span className="sub">{dataCurta(dia)} · {b.minutos_validos} min</span></span>
-              <span className="pilula">+{xpDoFoco(b.minutos_validos ?? 0)} XP</span>
+              {ligado && <span className="pilula">+{xpDoFoco(b.minutos_validos ?? 0)} XP</span>}
             </div>
           ))}
         </div>
@@ -264,6 +273,7 @@ function Sessoes({ jogo }: { jogo: Jogo }) {
 }
 
 function Resultado({ jogo, r, fechar }: { jogo: Jogo; r: { blocoId: string; minutos: number; quando: string; tarde: boolean; concluido: boolean }; fechar: () => void }) {
+  const ligado = useModoJogo();
   const { sync } = useSessao();
   const navegar = useNavigate();
   const b = jogo.blocos.find((x) => x.id === r.blocoId);
@@ -282,8 +292,13 @@ function Resultado({ jogo, r, fechar }: { jogo: Jogo; r: { blocoId: string; minu
       <section className="cartao" style={{ alignItems: "center", textAlign: "center" }}>
         <span className="pilula">{r.concluido ? (r.tarde ? `Bloco concluído às ${horaDe(r.quando)}` : "Bloco concluído") : `Bloco encerrado · ${r.minutos} min`}</span>
         <h1 id="t-res" style={{ fontSize: 22, lineHeight: "28px" }}>{d?.titulo ?? "Foco"}</h1>
-        <span className="dot" style={{ fontSize: 56, lineHeight: "58px", color: "var(--dot)", textShadow: "0 0 16px var(--dot)" }} aria-label={`+${xp} XP`}>+{mostrado}</span>
-        <span className="apoio">XP ganho{xp > 0 ? ", dentro do teto do dia" : ". Menos de 10 minutos não soma XP."}</span>
+        {ligado ? <>
+          <span className="dot" style={{ fontSize: 56, lineHeight: "58px", color: "var(--dot)", textShadow: "0 0 16px var(--dot)" }} aria-label={`+${xp} XP`}>+{mostrado}</span>
+          <span className="apoio">XP ganho{xp > 0 ? ", dentro do teto do dia" : ". Menos de 10 minutos não soma XP."}</span>
+        </> : <>
+          <span className="dot" style={{ fontSize: 56, lineHeight: "58px", color: "var(--dot)", textShadow: "0 0 16px var(--dot)" }}>{r.minutos}</span>
+          <span className="apoio">minutos de foco{r.minutos < 10 ? ". Blocos com menos de 10 minutos não entram na conta." : "."}</span>
+        </>}
         {d?.rotina?.unidade === "min" && r.minutos > 0 && <span className="apoio">+{r.minutos} min em {d.rotina.nome}.</span>}
       </section>
       {missao && missao.status !== "feita" && sync && (

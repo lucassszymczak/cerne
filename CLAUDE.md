@@ -30,6 +30,11 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - a Agenda (Mês, Semana e Folha do dia) sai da Janela 1 e entra antes da estreia; Mural, bilhetes e lembretes continuam na Janela 1;
     - **a T1 passou para 10/01 a 03/04/2027**, para tudo caber antes da estreia.
   - **22 e 23/12:** a temporada passou a ter de 4 a 26 semanas, decisão do Lucas com o Code na Etapa 7. A Etapa 7 foi aprovada em 23/12. As telas da Etapa 8 foram aprovadas no mesmo dia (`design/etapa8/`), e o prompt está em `docs/etapa8-planner.md`.
+  - **24/12: a Etapa 8 foi concluída, e a Janela 1 passou para antes da estreia** (de 24/12 a 07/01; decisão do Lucas). Prompt em `docs/janela1.md`, telas novas em `design/janela1/`. Também ficou decidido:
+    - o treino salvo no Apex marca sozinho o cartão escolhido (versão completa) e dá +3 XP em Corpo, só para treinos de hoje e de ontem;
+    - o `apexrun` ganha só um acesso de leitura (papel `cerne_leitor` e visão `cerne.treinos`);
+    - a agenda assinada no iPhone mostra blocos de foco e missões com hora;
+    - os avisos fixos são abertura, fechamento, fim de rodada e Revisão do mês.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -47,12 +52,14 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
 
   Telas aprovadas em 23/12 em `design/etapa8/`; prompt em `docs/etapa8-planner.md`. Veja a seção Planner e modo jogo.
 - **Temporada 1:** de domingo, 10/01, a sábado, 03/04/2027 (antes, 03/01 a 27/03; mudou em 21/12). Durante a temporada, só correção de erro e arte nova (arquivos).
-- **Janela 1 (semana leve 4, de 31/01 a 06/02):**
+- **Janela 1 (antecipada em 24/12: de 24/12 a 07/01, antes da estreia):** prompt em `docs/janela1.md`; telas novas em `design/janela1/` e as de 18/12 em `design/agenda-janela1/`.
+  - **Avisos no celular** (push do próprio app): missões, bilhetes, contas e os avisos fixos;
   - **Mural e bilhetes** da Agenda (veja a seção Agenda);
-  - **lembretes com notificação no celular** (push do próprio app);
-  - treinos do Apex viram XP;
-  - contas recorrentes;
-  - agenda .ics dos blocos de foco.
+  - **contas do mês** em Dinheiro, que viram missões com aviso;
+  - **treinos do Apex** marcam o cartão escolhido e viram XP;
+  - **agenda no iPhone** (.ics assinado) com blocos de foco e missões com hora.
+
+  O que não estiver aprovado até 07/01 fica desligado no app e entra na semana leve 4 (31/01 a 06/02). Se apertar, corta-se primeiro a agenda no iPhone e depois o Apex.
 - **Janela 2 (semana leve 8, de 28/02 a 06/03):**
   - Duet (só leitura);
   - widgets na Tela de Início (Hoje e bloco de foco);
@@ -128,6 +135,7 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - foco: +1 a cada 10 minutos concluídos de um bloco (90 min = +9; 45 min = +4);
   - escrita: +1 a cada 100 palavras da página do dia, na área escolhida ao salvar;
   - fase de projeto concluída: +10; projeto concluído: +25;
+  - treino salvo no Apex: +3 em Corpo (Janela 1, decisão de 24/12). Vale só para treinos de hoje e de ontem no momento em que chegam; os outros ficam como registro, sem XP. O treino também marca o cartão escolhido em Ajustes, na versão completa;
   - **teto de 40 XP por dia**: o excedente não conta, e o Hoje mostra "Teto do dia atingido".
 - **Áreas:** todo XP cai em uma das 8 áreas da roda e soma no total.
 - **Nível:** subir do nível n para o n+1 custa `100 + 20 × n` XP. Vale para o total e para cada área. Começa no nível 1.
@@ -320,10 +328,14 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 - `dinheiro_meses`: mês (o primeiro dia) e valor guardado; um por usuário e mês.
 - `rituais.tipo` aceita também `mes` (Revisão do mês). As notas guardam as 4 respostas e a nota de 1 a 10.
 
-**Tabelas e campos da Janela 1 (Mural e lembretes):**
-- `missoes` ganha `lembrar_em` (data e hora do aviso) e `antecedencia_min` (padrão 10).
+**Tabelas e campos da Janela 1** (detalhes em `docs/janela1.md`; o Code escreve o SQL e só aplica com o OK do Lucas):
+- `missoes` ganha `lembrar_em` (a hora exata do aviso), `antecedencia_min`, `conta_id` e `competencia` (a missão "Pagar …" de cada conta, uma por mês).
+- `preferencias` ganha `avisos` (os 4 avisos fixos, com interruptor e hora), `antecedencia_padrao_min` (padrão 10), `apex_ativo`, `apex_rotina_id`, `apex_desde` e `apex_ultima_busca`.
 - `notas` (bilhetes): título, texto, cor (`amarelo`, `kraft`, `azul`, `salvia`), área (opcional), data e hora (opcionais), `lembrar_em`, fixada, posição no mural, missão ligada (opcional), arquivada, criada e atualizada em.
-- `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, criada em. As chaves VAPID ficam só como segredo do Supabase.
+- `contas`: nome, dia do vencimento, valor (opcional), avisar N dias antes (padrão 2), hora do aviso (padrão 09:00), ativa.
+- `treinos_apex`: id do treino no Apex, data, modalidade, duração, distância, se conta XP (decidido na importação, nunca recalculado), rotina marcada.
+- `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, falhas. As chaves VAPID ficam só como segredo do Supabase.
+- `avisos_enviados` (só o servidor grava) e `tokens_agenda` (só o hash do token), fora do aparelho.
 
 **Tabelas da Janela 2:**
 - `livros`: título, autor, páginas, status (`lendo`, `lido`, `quero`), página atual, terminado em, ano;
@@ -744,10 +756,10 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 **Janela 1**
 - **Mural, bilhetes e lembretes:** veja a seção Agenda.
-- **`apex-xp`:** função agendada que lê, só para leitura, os treinos do projeto `apexrun`, com a chave guardada como segredo do Supabase. Cada treino vira um registro na área Corpo (+3 XP).
-- **Contas recorrentes:** missões mensais na área Finanças, nos dias definidos pelo Lucas.
-- **Push no iPhone:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). É o que entrega os lembretes da Agenda.
-- **Agenda .ics:** feed dos blocos de foco, por link com token.
+- **Treinos do Apex:** no `apexrun`, só o papel `cerne_leitor`, que lê a visão `cerne.treinos` (data, modalidade, duração e distância dos últimos 7 dias) e não escreve em nada. A função `apex` do Cerne lê essa visão com a senha guardada como segredo (`APEX_DB_URL`). O app chama a função ao abrir e a cada 15 minutos.
+- **Contas do mês:** a função `avisos` cria a missão "Pagar …" de cada conta no dia do aviso, na área Finanças, com aviso. O valor nunca aparece no aviso.
+- **Avisos no celular:** Web Push, com o app instalado na Tela de Início (iOS 16.4 ou mais novo). A função `avisos` roda a cada minuto pelo `pg_cron` e não repete aviso.
+- **Agenda no iPhone:** a função `agenda` entrega um .ics por link com token (só o hash fica guardado), com blocos de foco e missões com hora.
 
 **Janela 2**
 - **Biblioteca:**
@@ -773,7 +785,7 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 - Não deixar um ajuste recalcular o passado: dia vencido, XP, ouro, rodada, passe e fase de árvore de dias anteriores ao prazo de correção não mudam.
 - Não criar tabelas nem migrações sem o SQL aprovado pelo Lucas.
 - Não implementar funções fora das janelas de obra. Ideias vão para `docs/proxima-temporada.md`.
-- Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. Na Janela 1, só leitura, com o OK do Lucas.
+- Não mexer no repositório `apexrun` nem no projeto Supabase `apexrun`. A única exceção, aprovada pelo Lucas em 24/12, é o acesso de leitura da Janela 1: o papel `cerne_leitor` e a visão `cerne.treinos`, aplicados só depois que ele aprovar o SQL.
 - Não colocar chave secreta no front, no repositório ou no chat, e não guardar o token de captura em texto puro.
 - Não usar serviço pago nem API de IA dentro do app. O "Levar ao mentor" é copiar e abrir um link.
 - Não registrar em log o conteúdo do Lucas, principalmente as páginas escritas.

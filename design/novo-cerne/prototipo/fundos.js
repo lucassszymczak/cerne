@@ -49,5 +49,15 @@ cidade:['Cidade vista do alto','meianoite',104,'a torre','Vença hoje e acenda o
 janela:['Janela com chuva','grafite',58,'a chuva passando','Vença hoje e o sol abre.','O sol abriu.','E a planta cresceu na janela.'],
 mesa:['Mesa de trabalho','',66,'o caderno da semana','Vença hoje e feche a página.','Página fechada.','Cinco vistos à caneta.'],
 sala:['Sala no alto do prédio','',60,'as luzes da sala','Vença hoje e acenda a última luz.','Sala acesa.','As cinco luzes estão acesas.']};
-return { cena:F, cartao:K, info:T };
+/* arte final: imagens do Lucas; luzes e brilhos por cima, nos pontos medidos sobre a imagem (em px dela) */
+const lanterna=(x,y,r,on)=>on?`<ellipse cx="${x}" cy="${y+r*.5}" rx="${r*7}" ry="${r*3.4}" fill="url(#lq)" opacity=".75"/><circle cx="${x}" cy="${y}" r="${r*4.2}" fill="url(#lq)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff3d2"/>`:`<circle cx="${x}" cy="${y}" r="${r*.62}" fill="#fff" opacity=".5"/>`;
+const LQ='<defs><radialGradient id="lq"><stop stop-color="#ffd48a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffb45c" stop-opacity=".34"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>';
+const ARTE={
+bruma:{pasta:'img/bruma/',py:'39%',luz3:[1,.82,.86],cel:'0 0 1344 756',pc:'0 205 1344 435',luz:n=>LQ+[[768,610,9],[806,530,7.5],[858,460,6.2],[900,395,5.2],[925,336,4.4]].map((q,i)=>lanterna(...q,i<n)).join('')+(n>4?'<ellipse cx="1066" cy="322" rx="120" ry="34" fill="url(#lq)" opacity=".8"/><circle cx="1071" cy="273" r="78" fill="url(#lq)"/><path d="M1063 261H1079.5V284.5H1063Z" fill="#ffe0a0"/><path d="M1071 261V284.5M1063 273H1079.5" stroke="#8a5a2a" stroke-width="1.4"/>':'')},
+cidade:{pasta:'img/cidade/',py:'44%',luz3:[1,.8,.8],cel:'0 0 1344 756',pc:'0 0 1344 756',est:1,luz:n=>n?`<image href="img/cidade/cartao-fim.webp" width="1344" height="756" style="clip-path:inset(${[0,576,449,331,213,0][n]}px 0 0 0)"/>`:''},
+janela:{pasta:'img/janela/',py:'36%',luz3:[1,.8,.8],cel:'0 0 1344 756',pc:'0 215 1344 435',base:n=>'passo-'+n,luz:()=>''},
+cachoeira:{pasta:'img/cachoeira/',py:'30%',luz3:[1,.8,.8],cel:'344 96 1000 563',pc:'0 200 1344 435',base:n=>'passo-'+n,luz:()=>''}
+};
+const quadro=(k,n,pc)=>ARTE[k]?`${pc&&ARTE[k].est?`<svg class="est" viewBox="0 0 16 756" preserveAspectRatio="none"><image href="${ARTE[k].pasta}cartao-lado.webp" width="16" height="756"/></svg>`:''}<svg viewBox="${pc?ARTE[k].pc:ARTE[k].cel}" preserveAspectRatio="xMaxYMid ${pc?'meet':'slice'}"${pc?` style="aspect-ratio:${ARTE[k].pc.split(' ').slice(2).join('/')}"`:''}><image href="${ARTE[k].pasta}${ARTE[k].base?ARTE[k].base(n):"cartao"}.webp" width="1344" height="756"/>${ARTE[k].luz(n)}</svg>`:`<svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMid ${pc?'meet':'slice'}">${K[k](n)}</svg>`;
+return { cena:F, cartao:K, info:T, arte:ARTE, quadro };
 })();

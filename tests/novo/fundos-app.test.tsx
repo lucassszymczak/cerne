@@ -1,6 +1,6 @@
 // Novo Cerne: tema e fundo, e a cena do cartão grande (docs/novo-cerne-fundos.md, seção 5).
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, waitFor, within, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { IDBFactory } from "fake-indexeddb";
 import { Sync, type Remoto } from "../../src/dados/sync";
@@ -124,7 +124,10 @@ describe("fundos no Novo Cerne", () => {
     expect(document.documentElement.dataset.tema).toBe("brasa");
     expect(lago).toHaveAttribute("aria-checked", "true");
     await waitFor(() => expect(imagensDoCeu(r.container).some((s) => s.includes("/fundos/lago/"))).toBe(true));
-    // só as imagens do fundo em uso (a camada anterior some depois da passagem)
+    // o fundo anterior fica embaixo até o novo carregar: nunca aparece preto na troca
+    expect(imagensDoCeu(r.container).some((s) => s.includes("/floresta/"))).toBe(true);
+    act(() => { fireEvent.load(r.container.querySelector('.n-luzes[data-fundo="lago"] img')!); });
+    // depois da passagem, só as imagens do fundo em uso
     await waitFor(() => expect(imagensDoCeu(r.container).every((s) => s.includes("/fundos/lago/"))).toBe(true), { timeout: 2000 });
     expect(pedidos.filter((u) => u.endsWith(".webp"))).toEqual([]); // nada baixado por fetch: só cena.json
     act(() => within(folha).getByRole("radio", { name: "Ametista" }).click());
@@ -156,5 +159,32 @@ describe("fundos no Novo Cerne", () => {
     await versao("novo", "antiga");
     const r2 = abrir("/ajustes/aparencia");
     expect(await r2.findByText("Fundo do Novo Cerne")).toBeInTheDocument();
+  });
+
+  it("ao abrir com tema que tem arte, os campos não são pedidos nem aparecem antes", async () => {
+    esquecerArte(); servirArte(["bruma"]); aplicarTema("ametista"); aplicarFundo(null);
+    await versao("novo", "antiga");
+    const r = abrir("/");
+    await waitFor(() => expect(imagensDoCeu(r.container).length).toBeGreaterThan(0));
+    expect(imagensDoCeu(r.container).every((s) => s.includes("/fundos/bruma/"))).toBe(true);
+    expect(r.container.querySelector(".n-luzes")).toHaveClass("direto");
+    aplicarTema("brasa");
+  });
+
+  it("modo passos: mostra a imagem do dia da rodada", async () => {
+    esquecerArte(); aplicarTema("meianoite"); aplicarFundo(null);
+    const antes = globalThis.fetch;
+    globalThis.fetch = (async (u: any) => String(u).endsWith("cidade/cena.json")
+      ? new Response(JSON.stringify({ modo: "passos", proporcao: 3.9, alturaDoFundo: .44 }), { headers: { "content-type": "application/json" } })
+      : new Response("", { status: 404 })) as never;
+    try {
+      await versao("novo", "antiga");
+      await sync.gravar("preferencias", { id: USER, tema: "meianoite", fundo: null });
+      const r = abrir("/");
+      const img = await waitFor(() => { const i = r.container.querySelector<HTMLImageElement>(".n-cena-passos img"); expect(i).toBeTruthy(); return i!; });
+      const passo = r.container.querySelector<HTMLElement>("[data-passo]")!.dataset.passo;
+      expect(img.src).toMatch(new RegExp(`/fundos/cidade/passo-${passo}\\.webp$`));
+      expect(r.container.querySelectorAll(".n-cena-passos .n-passo")).toHaveLength(0);
+    } finally { globalThis.fetch = antes; aplicarTema("brasa"); }
   });
 });

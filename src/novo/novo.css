@@ -1,18 +1,18 @@
 /* Novo Cerne: tudo dentro de .novo, para não vazar no Antigo. Medidas do protótipo
    (design/novo-cerne/prototipo). O tema muda só --acc, --acc2 e --ink. */
-.novo { --n-tx: #F7F4FB; --n-tx2: rgba(247,244,251,.84); --n-tx3: rgba(247,244,251,.74); --n-bd: rgba(255,255,255,.2); --n-mola: cubic-bezier(.34,1.56,.64,1); color: var(--n-tx); }
+.novo { --n-tx: #F7F4FB; --n-tx2: rgba(247,244,251,.9); --n-tx3: rgba(247,244,251,.86); --n-bd: rgba(255,255,255,.2); --n-mola: cubic-bezier(.34,1.56,.64,1); color: var(--n-tx); }
+.novo:not(.n-agenda) { overflow-x: clip; }
 .novo h1, .novo h2, .novo p { margin: 0; }
 
 /* paisagem e véu */
-.n-ceu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0b0c14; pointer-events: none; }
-.n-luzes { position: absolute; inset: 0; animation: n-troca .7s ease; }
+.n-ceu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(180deg, var(--bg1), var(--bg0) 60%); pointer-events: none; }
+.n-luzes { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+.n-luzes.pronta { opacity: 1; }
+.n-luzes.direto, .n-luzes.direto img { transition: none; }
 @keyframes n-troca { from { opacity: 0; } }
 .n-ceu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--alt, 27%); transition: opacity 1.6s ease; }
-.n-reforco { position: absolute; inset: 0; z-index: 1; transition: opacity 1.6s ease;
-  background: linear-gradient(180deg, rgba(14,8,18,.62), rgba(14,8,18,.5) 38%, rgba(14,8,18,.18) 62%, transparent 80%); }
-/* fundos novos: mais uma camada para a leitura */
-.n-novo-fundo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(14,8,18,.20); }
-.n-ceu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,8,18,.56), rgba(14,8,18,.26) 42%, rgba(12,7,12,.58)); }
+/* a paisagem fica clara: a leitura vem do vidro e da sombra do cabeçalho. Aqui, só a faixa da barra de status */
+.n-ceu::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--safe-top) + 34px); background: linear-gradient(180deg, rgba(14,8,18,.5), transparent); }
 
 /* estrutura */
 .n-app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto;
@@ -20,6 +20,16 @@
 .n-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
 .n-titulo { min-width: 0; }
 .n-data { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--n-tx2); font-weight: 500; }
+/* sombra do cabeçalho: acompanha a altura dele, seja de uma ou de três linhas */
+/* sem z-index no cabeçalho: a barra do celular mora dentro dele e precisa ficar por cima dos cartões */
+.n-topo { position: relative; }
+.n-topo::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -120px; bottom: -84px;
+  background: linear-gradient(180deg, rgba(14,8,18,.65), rgba(14,8,18,.62) calc(100% - 96px), transparent); }
+.n-topo .n-b { background: rgba(18,12,26,.7); }
+/* telas que ainda são as antigas têm texto solto: a paisagem fica desfocada e mais escura atrás delas.
+   Tela nova com tudo em cartões de vidro leva a classe n-clara e fica com a paisagem aberta. */
+.n-app:not(:has(.n-hoje, .n-agenda, .n-clara))::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgba(15,9,20,.68);
+  backdrop-filter: blur(16px) brightness(.62); -webkit-backdrop-filter: blur(16px) brightness(.62); }
 .n-topo h1 { font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; margin-top: 2px; }
 .n-dir { display: flex; gap: 10px; align-items: center; flex: none; }
 .n-pilula { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--n-tx);
@@ -53,9 +63,10 @@
 
 /* vidro */
 .n-v { position: relative; border-radius: 26px; border: 1px solid var(--n-bd); color: var(--n-tx);
-  background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.045)), rgba(16,11,24,.54);
-  backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)), rgba(18,13,26,.52);
+  backdrop-filter: blur(18px) saturate(150%) brightness(.57); -webkit-backdrop-filter: blur(18px) saturate(150%) brightness(.57);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 24px 40px -26px rgba(0,0,0,.75); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .n-v { background: rgba(30,22,40,.94); } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .n-v { background: rgba(24,17,32,.94); } }
 .n-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--n-tx2); }
 .n-cab h2 { font-size: 17px; font-weight: 600; color: var(--n-tx); }
@@ -67,18 +78,14 @@
 
 /* Hoje */
 .n-hoje { display: flex; flex-direction: column; gap: 14px; }
-.n-anelbox { display: flex; align-items: center; gap: 18px; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
-.n-anel { position: relative; width: min(44vw, 190px); aspect-ratio: 1; flex: none; }
+.n-anelbox { display: flex; align-items: center; gap: 14px; padding: 14px; }
+.n-anel { position: relative; width: min(38vw, 160px); aspect-ratio: 1; flex: none; }
 .n-anel svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .n-anel b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: 58px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .n-arco { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
 .n-anel-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .n-ins { font-weight: 500; font-size: 15px; line-height: 1.4; text-wrap: balance; }
 .n-pe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-/* sombra suave só atrás dos textos soltos do topo, sempre atrás do título */
-.n-ins, .n-nota { position: relative; isolation: isolate; }
-.n-ins::before, .n-nota::before { content: ""; position: absolute; z-index: -1; inset: -16px -22px; border-radius: 40px; background: rgba(14,8,18,.44); filter: blur(14px); pointer-events: none; }
-.n-topo { position: relative; z-index: 1; }
 .n-nota { font-size: 13px; color: var(--n-tx); line-height: 1.25; text-decoration: none; min-height: 44px; }
 .n-nota b { display: block; font-size: 30px; font-weight: 600; color: var(--n-tx); line-height: 1; }
 
@@ -129,7 +136,8 @@
   background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0 7%, rgba(255,255,255,.12) 26%, rgba(8,6,14,.5) 85%);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 -4px 8px rgba(255,255,255,.1); transition: background .25s; }
 .n-bola::after { content: ""; position: absolute; inset: -9px; } /* alvo de 44 px */
-.n-bola[aria-pressed="true"] { color: var(--ink); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); animation: n-pula .5s var(--n-mola); }
+.n-item > a.n-bola { color: transparent; }
+.n-item > a.n-bola[aria-pressed="true"], .n-bola[aria-pressed="true"] { color: var(--ink); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); animation: n-pula .5s var(--n-mola); }
 .n-bola:disabled { cursor: default; }
 @keyframes n-pula { 0% { transform: scale(.3); } }
 .n-hr { height: 1px; background: rgba(255,255,255,.14); margin: 2px 0 12px; }
@@ -180,6 +188,10 @@
 .n-ev.ok span { text-decoration: line-through; opacity: .8; }
 .n-ev.so { border-style: dashed; }
 .n-fita .n-ev { position: absolute; top: 5px; bottom: 5px; border-radius: 10px; padding: 0 9px; font-size: 13px; font-weight: 500; line-height: 1.15; overflow: hidden; display: flex; align-items: center; min-width: 14px; transition: transform .3s var(--n-mola); }
+.n-fita .n-ev > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-fita .n-ev.curto { overflow: visible; padding: 0; }
+.n-fita .n-ev.curto > span { position: absolute; left: calc(100% + 7px); width: max-content; max-width: calc(var(--livre) - 14px); }
+.n-fita .n-ev.mudo > span { display: none; }
 .n-fita .n-ev:hover { transform: translateY(-3px); }
 .n-agora { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
 .n-prox { display: grid; gap: 8px; margin-top: 10px; }
@@ -244,12 +256,15 @@
 @media (min-width: 1024px) {
   .n-app { max-width: none; margin: 0; padding: calc(var(--safe-top) + 18px) 28px 24px; }
   .n-topo h1 { font-size: 38px; }
+  /* computador: a sombra fica só atrás do título, e o resto do céu aparece */
+  .n-topo::before { left: -60px; right: auto; width: min(780px, 62vw); top: -60px; bottom: -64px; background: linear-gradient(90deg, rgba(14,8,18,.72), rgba(14,8,18,.66) 46%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 74px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 74px), transparent); }
   .n-nav { position: static; display: block; pointer-events: auto; }
-  .n-nav .n-seg { padding: 3px; background: rgba(8,6,14,.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: none; }
+  .n-nav .n-seg { padding: 3px; background: rgba(12,9,20,.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: none; }
   .n-nav .n-seg > a { min-height: 44px; min-width: 0; padding: 0 16px; flex-direction: row; gap: 8px; font-size: 15px; }
   .n-veu { place-items: center; }
   .n-velha .n-tela .conteudo { max-width: 1180px; margin: 0 auto; }
-  .n-anel { width: 210px; }
+  .n-anel { width: min(100%, 196px); }
   .n-anel b { font-size: 72px; }
 
   /* Hoje numa tela: anel à esquerda, objetos no meio, floresta embaixo deles, lista à direita */
@@ -299,7 +314,10 @@
 .n-cab-acoes { display: inline-flex; align-items: center; gap: 10px; }
 .n-principal { background: linear-gradient(135deg, var(--acc), var(--acc2)) !important; color: var(--ink) !important; border-color: transparent !important; font-weight: 600; gap: 6px; }
 .n-agenda { display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
-.n-ag-topo { display: flex; flex-direction: column; gap: 12px; }
+.n-ag-topo { display: flex; flex-direction: column; gap: 12px; position: relative; }
+.n-ag-topo::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -76px; bottom: -40px;
+  background: linear-gradient(180deg, transparent, rgba(14,8,18,.62) 72px, rgba(14,8,18,.56) calc(100% - 70px), transparent); }
+.n-ag-ctrl .n-seg, .n-ag-ctrl .n-b:not(.n-principal) { background: rgba(14,10,22,.7); }
 .n-ag-topo h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
 .n-ag-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .n-ag-ctrl .n-seg > a { min-height: 40px; padding: 0 14px; text-decoration: none; }
@@ -311,6 +329,7 @@
 
 /* caixa de frase */
 .n-frase { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 16px; border-radius: 999px; border: 1px solid var(--n-bd); background: rgba(8,6,14,.5); }
+.n-agenda > .n-frase, .n-agenda form.n-frase { background: rgba(12,9,20,.74); }
 .n-lista .n-frase { margin-top: 6px; }
 .n-frase input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--n-tx); background: none; border: 0; min-height: 40px; }
 .n-frase input::placeholder { color: var(--n-tx3); }
@@ -321,7 +340,7 @@
 .n-grade { padding: 10px 12px 12px 4px; overflow: hidden; }
 .n-grade-cab { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); font-size: 13px; color: var(--n-tx2); text-align: center; padding-bottom: 6px; }
 .n-grade-cab b { display: block; font-size: 17px; color: var(--n-tx); font-weight: 600; }
-.n-grade-cab .hoje b { color: var(--acc); }
+.n-grade-cab .hoje b { width: max-content; min-width: 34px; margin: 0 auto; padding: 0 8px; border-radius: 999px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--ink); }
 .n-grade-corpo { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); }
 .n-horas-col { position: relative; }
 .n-horas-col span { position: absolute; right: 8px; translate: 0 -50%; font-size: 13px; color: var(--n-tx3); font-variant-numeric: tabular-nums; }
@@ -351,7 +370,7 @@
 .n-mes-cab, .n-mes-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .n-mes-cab { font-size: 13px; color: var(--n-tx2); text-align: center; padding-bottom: 6px; }
 .n-mes-dia { position: relative; min-height: 58px; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; color: var(--n-tx); text-decoration: none; overflow: hidden;
-  background: color-mix(in srgb, var(--acc) calc(var(--p, 0) * 55%), rgba(8,6,14,.42)); border: 1px solid rgba(255,255,255,.1); }
+  background: color-mix(in srgb, var(--acc) calc(var(--p, 0) * 42%), rgba(8,6,14,.5)); border: 1px solid rgba(255,255,255,.1); }
 .n-mes-dia b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .n-mes-dia.fora { opacity: .45; }
 .n-mes-dia.hoje { border: 2px solid #fff; }

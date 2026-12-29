@@ -174,6 +174,38 @@ describe("Leitura dos seus dados", () => {
     expect(leituraDosDados(C(AGUA), [], dados(reg), HOJE)).toBe("Média de 6 copos nas últimas 2 semanas, 2 abaixo da meta.");
   });
 
+  it("sono: a média usa só as noites registradas (noite sem registro não conta como 0 min)", () => {
+    const reg = base([SONO]);
+    // 56 dias de cartão, mas só 1 noite em cada 2 registrada, sempre com 7h
+    for (let i = 1; i <= 56; i++) if (i % 2 === 0) marca(reg, "sono", somarDias(HOJE, -i), "completa", 420);
+    const f = leituraDosDados(C(SONO), [], dados(reg), HOJE)!;
+    expect(f).toBe("Média de 7h por noite nas últimas 2 semanas, 30 min abaixo da meta.");
+    expect(f).not.toMatch(/0 min por noite|3h30/);
+  });
+
+  it("sono: com menos de 7 noites registradas nas 2 semanas, mostra a frase de poucos dados", () => {
+    const reg = base([SONO]);
+    marca(reg, "sono", somarDias(HOJE, -40), "completa", 420); // o cartão existe há mais de 14 dias
+    for (const i of [1, 3, 5, 7, 9, 11]) marca(reg, "sono", somarDias(HOJE, -i), "completa", 420); // 6 noites
+    expect(leituraDosDados(C(SONO), [], dados(reg), HOJE)).toBe(FRASE_POUCOS_DADOS);
+    marca(reg, "sono", somarDias(HOJE, -13), "completa", 420); // 7 noites
+    expect(leituraDosDados(C(SONO), [], dados(reg), HOJE)).toBe("Média de 7h por noite nas últimas 2 semanas, 30 min abaixo da meta.");
+  });
+
+  it("sono: a tendência compara só noites registradas; sem 7 em cada período, não compara", () => {
+    const reg = base([SONO]);
+    for (let i = 1; i <= 56; i++) if (i % 2 === 0) marca(reg, "sono", somarDias(HOJE, -i), "completa", i <= 14 ? 480 : 390);
+    expect(leituraDosDados(C(SONO), [], dados(reg), HOJE)).toBe("Nas últimas 2 semanas, o sono subiu de 6h30 para 8h por noite.");
+    const pouco = base([SONO]);
+    for (let i = 1; i <= 56; i++) if (i % 4 === 0) marca(pouco, "sono", somarDias(HOJE, -i), "completa", i <= 14 ? 480 : 390);
+    expect(leituraDosDados(C(SONO), [], dados(pouco), HOJE)).toBe(FRASE_POUCOS_DADOS);
+  });
+
+  it("sono: a correção é só da frase; o valor do dia sem registro continua 0", () => {
+    const reg = base([SONO]);
+    expect(valorNoDia(C(SONO), dados(reg), somarDias(HOJE, -1)).valor).toBe(0);
+  });
+
   it("é a mesma frase o dia inteiro, mesmo registrando hoje", () => {
     const reg = base([AGUA]);
     for (let i = 1; i <= 56; i++) marca(reg, "agua", somarDias(HOJE, -i), "minima", 6);

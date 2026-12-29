@@ -2,7 +2,7 @@
 // flutuante no celular, pílula no computador) e o botão "…". As telas que não mudam
 // abrem aqui dentro, sobre a paisagem, com um botão de voltar.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { IconArrowLeft, IconCalendar, IconChartDonut, IconChevronRight, IconDots, IconSun, IconTargetArrow, IconX } from "@tabler/icons-react";
 import { AnotarRapido, CtxAnotar } from "../app/Casca";
 import { useModoJogo } from "../app/modoJogo";
@@ -88,9 +88,9 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
     <nav className="n-nav" aria-label="Telas">
       <div className="n-seg">
         {ABAS.map(({ para, nome, Icone }) => (
-          <NavLink key={para} to={para} aria-current={aba === para ? "page" : undefined} end>
+          <Link key={para} to={para} aria-current={aba === para ? "page" : undefined}>
             <Icone size={20} stroke={1.8} aria-hidden="true" />{nome || ano}
-          </NavLink>
+          </Link>
         ))}
       </div>
     </nav>

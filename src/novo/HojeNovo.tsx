@@ -105,7 +105,7 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
 
   return (
     <main className={`n-hoje n-obj-${objetos.length}`} aria-label="Hoje">
-      <section className="n-anelbox" aria-label="Seu dia">
+      <section className="n-v n-anelbox" aria-label="Seu dia">
         <Anel pct={anel.pct} />
         <div className="n-anel-lado">
           <p className="n-ins">{leitura}</p>
@@ -324,8 +324,8 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   const x = (min: number) => Math.max(0, Math.min(100, ((min / 60 - h0) / (h1 - h0)) * 100));
   const falta = itens.filter((e) => e.fim > agora);
   const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
-  const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode) => {
-    const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}`;
+  const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode, extra = "") => {
+    const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${extra}`;
     const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as React.CSSProperties;
     return e.tipo === "missao"
       ? <button key={e.id} type="button" className={classe} style={st} aria-label={rotulo(e)} onClick={() => abrir({ missao: e.missao })}>{corpo}</button>
@@ -346,7 +346,13 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
           const min = Math.floor(((h0 + ((ev.clientX - r.left) / r.width) * (h1 - h0)) * 60) / 30) * 30;
           abrir({ dia: jogo.hoje, hora: emHora(min) });
         }} />
-        {itens.map((e) => item(e, { left: `${x(e.ini)}%`, width: `calc(${x(e.fim) - x(e.ini)}% - 3px)` }, <span>{e.titulo}</span>))}
+        {itens.map((e) => {
+          // bloco curto: o tamanho continua o da duração, e o nome sai ao lado, até o próximo compromisso
+          const larg = x(e.fim) - x(e.ini), curto = larg < 9;
+          const prox = Math.min(100, ...itens.filter((o) => o !== e && o.ini >= e.ini && o.fim > e.ini).map((o) => x(o.ini)));
+          const livre = Math.max(0, prox - x(e.fim));
+          return item(e, { left: `${x(e.ini)}%`, width: `calc(${larg}% - 3px)`, ["--livre" as string]: `${(livre / Math.max(larg, .1)) * 100}%` }, <span title={e.titulo}>{e.titulo}</span>, curto ? (livre >= 4 ? " curto" : " mudo") : "");
+        })}
         <i className="n-agora" style={{ left: `${x(agora)}%` }} aria-hidden="true" />
       </div>
       <div className="n-prox n-so-cel">

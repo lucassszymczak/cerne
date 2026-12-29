@@ -313,12 +313,18 @@ const formatar = (c: Cartao, x: number) => (c.tipo === "sono" ? horasEMinutos(x)
 const porDia = (c: Cartao, x: number) =>
   c.tipo === "sono" ? "por noite" : c.tipo === "foco" ? "min por dia" : `${unidadeDe(c.rotina?.unidade, x)} por dia`;
 
+/** Sono: só as noites registradas entram na média (noite sem registro não é noite de 0 min). */
+const MIN_NOITES = 7;
+const noitesRegistradas = (pa: Ponto[]) => pa.filter((p) => p.valor > 0);
+
 /** Regra 3: as 2 últimas semanas contra as 2 anteriores (15% ou mais). */
 function tendencia(a: Cartao, d: DadosCartao, ate: Dia): string | null {
   const p2 = serie(a, d, somarDias(ate, -13), ate), p1 = serie(a, d, somarDias(ate, -27), somarDias(ate, -14));
   if (p1.length < 14 || p2.length < 14) return null;
   if (quantitativo(a)) {
-    const m1 = media(p1.map((p) => p.valor)), m2 = media(p2.map((p) => p.valor));
+    const v1 = a.tipo === "sono" ? noitesRegistradas(p1) : p1, v2 = a.tipo === "sono" ? noitesRegistradas(p2) : p2;
+    if (a.tipo === "sono" && (v1.length < MIN_NOITES || v2.length < MIN_NOITES)) return null;
+    const m1 = media(v1.map((p) => p.valor)), m2 = media(v2.map((p) => p.valor));
     if (m1 <= 0 || Math.abs(m2 - m1) / m1 < 0.15 || formatar(a, m1) === formatar(a, m2)) return null;
     const verbo = m2 > m1 ? "subiu" : "caiu";
     const sujeito = a.tipo === "sono" ? "o sono" : comArtigo(a.nome);
@@ -342,7 +348,9 @@ function contraAMeta(a: Cartao, d: DadosCartao, ate: Dia): string | null {
     if (a.tipo === "evitar") return `Sem ${habitoDoDiasSem(a.nome).toLowerCase()} em ${n} dos últimos ${pa.length} dias.`;
     return `Feito em ${n} dos últimos ${pa.length} dias.`;
   }
-  const m = media(pa.map((p) => p.valor));
+  const vale = a.tipo === "sono" ? noitesRegistradas(pa) : pa;
+  if (a.tipo === "sono" && vale.length < MIN_NOITES) return FRASE_POUCOS_DADOS;
+  const m = media(vale.map((p) => p.valor));
   const meta = valorNoDia(a, d, ate).meta;
   const un = a.tipo === "sono" ? " por noite" : a.tipo === "foco" ? " min por dia" : ` ${unidadeDe(a.rotina?.unidade, m)}`;
   const base = `Média de ${formatar(a, m)}${un} nas últimas 2 semanas`;

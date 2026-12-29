@@ -19,8 +19,6 @@ export interface CenaJson {
   barco?: boolean;
   /** Altura do fundo da tela no object-position (0 a 1; padrão 0,27). */
   alturaDoFundo?: number;
-  /** Reforço de leitura fixo para a arte já tratada (0 a 1); sem ele, vale a conta padrão. */
-  reforco?: number;
   /** Gotas no vidro por cima (janela). */
   gotas?: boolean;
 }

@@ -1,5 +1,7 @@
 # Novo Cerne · arte do lote 1 (29/12/2026)
 
+> **29/12, 14h:** o campo `reforco` e a sombra atrás de `n-ins` e `n-nota` foram substituídos por `docs/novo-cerne-luz.md`. As versões largas chegaram.
+
 Chegou a arte dos quatro fundos que faltavam para os temas: `bruma` (Ametista), `cidade` (Meia-noite), `janela` (Grafite) e `cachoeira` (Petróleo), em `public/fundos/<slug>/`. As imagens foram geradas pelo Lucas e tratadas pelo estúdio.
 
 ## O que fazer

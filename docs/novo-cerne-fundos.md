@@ -40,10 +40,10 @@
 O fundo `campos` continua em `public/floresta/<estacao>/`, e é o único que muda com a estação.
 
 ### Regras
-- As opacidades são as de `docs/novo-cerne.md`: amanhecer `(p − 18) / 34`; dia `(p − 58) / 40`.
+- As opacidades são as de `docs/novo-cerne.md`: amanhecer `0,25 + (p / 35) × 0,75`; dia `(p − 45) / 50`. O dia já começa clareando (29/12).
 - **Fundo sem arte aparece em Aparência com "arte em produção"** e não pode ser escolhido. Se for o do tema, o app usa os campos com a cor do tema. Quando os arquivos chegarem, ele passa a valer sozinho.
-- **Computador sem a versão larga:** usa a vertical, ampliada.
-- **Leitura:** além do véu, os fundos novos levam mais uma camada rgba(14,8,18,.20). O texto precisa de 4,5:1 em 0%, 50% e 100%, nos 10 fundos.
+- **Computador:** usa a versão larga (`<luz>-larga.webp`; nos campos, `cena-<luz>-larga.webp` da estação). Campos sem a larga da estação usam a larga do verão. Só na falta das duas entra a vertical ampliada.
+- **Leitura:** sem véu sobre a paisagem; ela vem do vidro e da sombra do cabeçalho (`docs/novo-cerne-luz.md`). O texto precisa de 4,5:1 em 0%, 50% e 100%, nos 10 fundos.
 - **Peso:** carregue só o fundo em uso (3 imagens e as da cena). Miniaturas próprias, de até 15 KB. Nada disso entra no cache inicial do app; guarde ao usar.
 - Trocar de fundo: passagem de 0,7 s.
 

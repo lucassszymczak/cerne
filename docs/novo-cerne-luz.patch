@@ -1,0 +1,434 @@
+diff --git a/src/jogo/anel.ts b/src/jogo/anel.ts
+index 629a045..3522714 100644
+--- a/src/jogo/anel.ts
++++ b/src/jogo/anel.ts
+@@ -39,10 +39,10 @@ export function fraseDoAnel({ pct, faltam, total }: AnelDoDia): string {
+   return `Passou da metade. ${falta}`;
+ }
+ 
+-/** Opacidade das três luzes da paisagem: a noite fica embaixo, sempre. */
++/** Opacidade das três luzes da paisagem: a noite fica embaixo, sempre. O dia já começa clareando. */
+ export function luzesDaPaisagem(pct: number) {
+   const lim = (x: number) => Math.max(0, Math.min(1, x));
+-  return { amanhecer: lim((pct - 18) / 34), por: lim((pct - 58) / 40) };
++  return { amanhecer: lim(.25 + (pct / 35) * .75), por: lim((pct - 45) / 50) };
+ }
+ 
+ /** A frase ao lado do anel: a leitura do Sono; sem dados, a de outro cartão; senão, a padrão. */
+diff --git a/src/novo/CascaNova.tsx b/src/novo/CascaNova.tsx
+index c8c0b46..9fe31bf 100644
+--- a/src/novo/CascaNova.tsx
++++ b/src/novo/CascaNova.tsx
+@@ -2,7 +2,7 @@
+ // flutuante no celular, pílula no computador) e o botão "…". As telas que não mudam
+ // abrem aqui dentro, sobre a paisagem, com um botão de voltar.
+ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
++import { Link, useLocation, useNavigate } from "react-router-dom";
+ import { IconArrowLeft, IconCalendar, IconChartDonut, IconChevronRight, IconDots, IconSun, IconTargetArrow, IconX } from "@tabler/icons-react";
+ import { AnotarRapido, CtxAnotar } from "../app/Casca";
+ import { useModoJogo } from "../app/modoJogo";
+@@ -88,9 +88,9 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
+     <nav className="n-nav" aria-label="Telas">
+       <div className="n-seg">
+         {ABAS.map(({ para, nome, Icone }) => (
+-          <NavLink key={para} to={para} aria-current={aba === para ? "page" : undefined} end>
++          <Link key={para} to={para} aria-current={aba === para ? "page" : undefined}>
+             <Icone size={20} stroke={1.8} aria-hidden="true" />{nome || ano}
+-          </NavLink>
++          </Link>
+         ))}
+       </div>
+     </nav>
+diff --git a/src/novo/HojeNovo.tsx b/src/novo/HojeNovo.tsx
+index e6408d9..806c10c 100644
+--- a/src/novo/HojeNovo.tsx
++++ b/src/novo/HojeNovo.tsx
+@@ -105,7 +105,7 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
+ 
+   return (
+     <main className={`n-hoje n-obj-${objetos.length}`} aria-label="Hoje">
+-      <section className="n-anelbox" aria-label="Seu dia">
++      <section className="n-v n-anelbox" aria-label="Seu dia">
+         <Anel pct={anel.pct} />
+         <div className="n-anel-lado">
+           <p className="n-ins">{leitura}</p>
+@@ -324,8 +324,8 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) =>
+   const x = (min: number) => Math.max(0, Math.min(100, ((min / 60 - h0) / (h1 - h0)) * 100));
+   const falta = itens.filter((e) => e.fim > agora);
+   const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
+-  const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode) => {
+-    const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}`;
++  const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode, extra = "") => {
++    const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${extra}`;
+     const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as React.CSSProperties;
+     return e.tipo === "missao"
+       ? <button key={e.id} type="button" className={classe} style={st} aria-label={rotulo(e)} onClick={() => abrir({ missao: e.missao })}>{corpo}</button>
+@@ -346,7 +346,13 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) =>
+           const min = Math.floor(((h0 + ((ev.clientX - r.left) / r.width) * (h1 - h0)) * 60) / 30) * 30;
+           abrir({ dia: jogo.hoje, hora: emHora(min) });
+         }} />
+-        {itens.map((e) => item(e, { left: `${x(e.ini)}%`, width: `calc(${x(e.fim) - x(e.ini)}% - 3px)` }, <span>{e.titulo}</span>))}
++        {itens.map((e) => {
++          // bloco curto: o tamanho continua o da duração, e o nome sai ao lado, até o próximo compromisso
++          const larg = x(e.fim) - x(e.ini), curto = larg < 9;
++          const prox = Math.min(100, ...itens.filter((o) => o !== e && o.ini >= e.ini && o.fim > e.ini).map((o) => x(o.ini)));
++          const livre = Math.max(0, prox - x(e.fim));
++          return item(e, { left: `${x(e.ini)}%`, width: `calc(${larg}% - 3px)`, ["--livre" as string]: `${(livre / Math.max(larg, .1)) * 100}%` }, <span title={e.titulo}>{e.titulo}</span>, curto ? (livre >= 4 ? " curto" : " mudo") : "");
++        })}
+         <i className="n-agora" style={{ left: `${x(agora)}%` }} aria-hidden="true" />
+       </div>
+       <div className="n-prox n-so-cel">
+diff --git a/src/novo/Paisagem.tsx b/src/novo/Paisagem.tsx
+index c03bf70..04ef156 100644
+--- a/src/novo/Paisagem.tsx
++++ b/src/novo/Paisagem.tsx
+@@ -1,7 +1,7 @@
+ // Paisagem do Novo Cerne: três luzes do mesmo fundo empilhadas. A noite fica embaixo;
+ // amanhecer e dia aparecem conforme a % do dia. Só a opacidade muda.
+ // Os campos usam a arte da estação (public/floresta); os outros, public/fundos/<slug>.
+-import { useEffect, useState, type CSSProperties } from "react";
++import { useEffect, useRef, useState, type CSSProperties } from "react";
+ import { luzesDaPaisagem, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
+ import { useAparencia } from "../app/tema";
+ import { useFundoEscolhido } from "../app/fundo";
+@@ -19,35 +19,49 @@ export function useFundoEmUso(): Fundo {
+   return fundoEmUso(tema, escolhido, arte.temArte);
+ }
+ 
++/** O mesmo fundo, mas nulo até saber se a arte existe: evita mostrar os campos por um instante ao abrir. */
++function useFundoCerto(): Fundo | null {
++  const { tema } = useAparencia();
++  const escolhido = useFundoEscolhido();
++  const alvo = ehFundo(escolhido) ? escolhido : fundoDoTema(tema);
++  const arte = useArte([alvo]);
++  return arte.sabido(alvo) ? fundoEmUso(tema, escolhido, arte.temArte) : null;
++}
++
+ function fontes(f: Fundo, estacao: Estacao, luz: "noite" | "amanhecer" | "dia", larga: boolean): string[] {
+-  if (f === "campos") return [`${base}floresta/${estacao}/cena-${luz === "dia" ? "por" : luz}.webp`];
++  if (f === "campos") {
++    const cena = (e: Estacao, fim = "") => `${base}floresta/${e}/cena-${luz === "dia" ? "por" : luz}${fim}.webp`;
++    // sem a larga da estação, a larga do verão ainda é melhor que a vertical ampliada
++    return larga ? [...new Set([cena(estacao, "-larga"), cena("verao", "-larga")]), cena(estacao)] : [cena(estacao)];
++  }
+   const v = arquivoDoFundo(f, `${luz}.webp`);
+   return larga ? [arquivoDoFundo(f, `${luz}-larga.webp`), v] : [v];
+ }
+ 
+ /** Imagem com plano B: sem a versão larga, a vertical ampliada. */
+-function Img({ srcs, opacity }: { srcs: string[]; opacity?: number }) {
++function Img({ srcs, opacity, aoCarregar }: { srcs: string[]; opacity?: number; aoCarregar?: () => void }) {
+   const [i, setI] = useState(0);
+   useEffect(() => setI(0), [srcs.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+-  return <img src={srcs[Math.min(i, srcs.length - 1)]} alt="" decoding="async" style={opacity == null ? undefined : { opacity }} onError={() => setI((n) => n + 1)} />;
++  return <img src={srcs[Math.min(i, srcs.length - 1)]} alt="" decoding="async" style={opacity == null ? undefined : { opacity }} onLoad={aoCarregar} onError={() => setI((n) => n + 1)} />;
+ }
+ 
+-function Camadas({ f, estacao, pct, larga }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean }) {
++function Camadas({ f, estacao, pct, larga, direto, ultima, aoAparecer }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean; direto: boolean; ultima: boolean; aoAparecer: () => void }) {
++  // só aparece depois que a noite (a camada de baixo) carregou
++  const [pronta, setPronta] = useState(false);
++  useEffect(() => { if (pronta && ultima) aoAparecer(); }, [pronta, ultima]); // eslint-disable-line react-hooks/exhaustive-deps
+   const l = luzesDaPaisagem(pct);
+-  const cena = useArte([f]).cena(f), alt = cena?.alturaDoFundo;
++  const alt = useArte([f]).cena(f)?.alturaDoFundo;
+   return (
+-    <div className={`n-luzes${f === "campos" ? "" : " n-novo-fundo"}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
+-      <Img srcs={fontes(f, estacao, "noite", larga)} />
++    <div className={`n-luzes${pronta ? " pronta" : ""}${direto ? " direto" : ""}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
++      <Img srcs={fontes(f, estacao, "noite", larga)} aoCarregar={() => setPronta(true)} />
+       <Img srcs={fontes(f, estacao, "amanhecer", larga)} opacity={l.amanhecer} />
+       <Img srcs={fontes(f, estacao, "dia", larga)} opacity={l.por} />
+-      {/* leitura: quanto mais claro o céu, mais escura a parte de cima (4,5:1 em 0, 50 e 100%) */}
+-      <i className="n-reforco" style={{ opacity: cena?.reforco ?? Math.max(.35, l.por, l.amanhecer * .6) }} />
+     </div>
+   );
+ }
+ 
+ export function Paisagem({ estacao, pct }: { estacao: Estacao; pct: number }) {
+-  const f = useFundoEmUso();
++  const f = useFundoCerto();
+   const [larga, setLarga] = useState(() => !!window.matchMedia?.(LARGA).matches);
+   useEffect(() => {
+     const m = window.matchMedia?.(LARGA);
+@@ -56,19 +70,25 @@ export function Paisagem({ estacao, pct }: { estacao: Estacao; pct: number }) {
+     m.addEventListener?.("change", h);
+     return () => m.removeEventListener?.("change", h);
+   }, []);
+-  // troca de fundo: o anterior fica embaixo enquanto o novo aparece (0,7 s)
+-  const [anterior, setAnterior] = useState<Fundo | null>(null);
+-  const [atual, setAtual] = useState(f);
++  // troca de fundo: o anterior fica embaixo até o novo carregar e aparecer por cima (0,7 s)
++  const [pilha, setPilha] = useState<Fundo[]>(f ? [f] : []);
+   useEffect(() => {
+-    if (f === atual) return;
+-    setAnterior(atual); setAtual(f);
+-    const id = setTimeout(() => setAnterior(null), 750);
+-    return () => clearTimeout(id);
+-  }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
++    if (f) setPilha((p) => (p[p.length - 1] === f ? p : [...p.filter((x) => x !== f).slice(-1), f]));
++  }, [f]);
++  // o primeiro fundo entra direto; o efeito é só para a troca
++  const primeiro = useRef<Fundo | null>(null);
++  if (f && !primeiro.current) primeiro.current = f;
++  const [trocou, setTrocou] = useState(false);
++  useEffect(() => { if (f && primeiro.current && f !== primeiro.current) setTrocou(true); }, [f]);
++  const limpar = useRef<ReturnType<typeof setTimeout>>(undefined);
++  useEffect(() => () => clearTimeout(limpar.current), []);
++  const apareceu = (x: Fundo) => {
++    clearTimeout(limpar.current);
++    limpar.current = setTimeout(() => setPilha((p) => (p[p.length - 1] === x ? [x] : p)), 800);
++  };
+   return (
+     <div className="n-ceu" aria-hidden="true">
+-      {anterior && <Camadas key={`a-${anterior}`} f={anterior} estacao={estacao} pct={pct} larga={larga} />}
+-      <Camadas key={atual} f={atual} estacao={estacao} pct={pct} larga={larga} />
++      {pilha.map((x, i) => <Camadas key={x} f={x} estacao={estacao} pct={pct} larga={larga} direto={!trocou && x === primeiro.current} ultima={i === pilha.length - 1} aoAparecer={() => apareceu(x)} />)}
+     </div>
+   );
+ }
+diff --git a/src/novo/fundos.ts b/src/novo/fundos.ts
+index 921b557..deded92 100644
+--- a/src/novo/fundos.ts
++++ b/src/novo/fundos.ts
+@@ -19,8 +19,6 @@ export interface CenaJson {
+   barco?: boolean;
+   /** Altura do fundo da tela no object-position (0 a 1; padrão 0,27). */
+   alturaDoFundo?: number;
+-  /** Reforço de leitura fixo para a arte já tratada (0 a 1); sem ele, vale a conta padrão. */
+-  reforco?: number;
+   /** Gotas no vidro por cima (janela). */
+   gotas?: boolean;
+ }
+diff --git a/src/novo/novo.css b/src/novo/novo.css
+index 15cc242..04f12dd 100644
+--- a/src/novo/novo.css
++++ b/src/novo/novo.css
+@@ -1,18 +1,18 @@
+ /* Novo Cerne: tudo dentro de .novo, para não vazar no Antigo. Medidas do protótipo
+    (design/novo-cerne/prototipo). O tema muda só --acc, --acc2 e --ink. */
+-.novo { --n-tx: #F7F4FB; --n-tx2: rgba(247,244,251,.84); --n-tx3: rgba(247,244,251,.74); --n-bd: rgba(255,255,255,.2); --n-mola: cubic-bezier(.34,1.56,.64,1); color: var(--n-tx); }
++.novo { --n-tx: #F7F4FB; --n-tx2: rgba(247,244,251,.9); --n-tx3: rgba(247,244,251,.86); --n-bd: rgba(255,255,255,.2); --n-mola: cubic-bezier(.34,1.56,.64,1); color: var(--n-tx); }
++.novo:not(.n-agenda) { overflow-x: clip; }
+ .novo h1, .novo h2, .novo p { margin: 0; }
+ 
+ /* paisagem e véu */
+-.n-ceu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0b0c14; pointer-events: none; }
+-.n-luzes { position: absolute; inset: 0; animation: n-troca .7s ease; }
++.n-ceu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(180deg, var(--bg1), var(--bg0) 60%); pointer-events: none; }
++.n-luzes { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
++.n-luzes.pronta { opacity: 1; }
++.n-luzes.direto, .n-luzes.direto img { transition: none; }
+ @keyframes n-troca { from { opacity: 0; } }
+ .n-ceu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--alt, 27%); transition: opacity 1.6s ease; }
+-.n-reforco { position: absolute; inset: 0; z-index: 1; transition: opacity 1.6s ease;
+-  background: linear-gradient(180deg, rgba(14,8,18,.62), rgba(14,8,18,.5) 38%, rgba(14,8,18,.18) 62%, transparent 80%); }
+-/* fundos novos: mais uma camada para a leitura */
+-.n-novo-fundo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(14,8,18,.20); }
+-.n-ceu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,8,18,.56), rgba(14,8,18,.26) 42%, rgba(12,7,12,.58)); }
++/* a paisagem fica clara: a leitura vem do vidro e da sombra do cabeçalho. Aqui, só a faixa da barra de status */
++.n-ceu::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--safe-top) + 34px); background: linear-gradient(180deg, rgba(14,8,18,.5), transparent); }
+ 
+ /* estrutura */
+ .n-app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto;
+@@ -20,6 +20,16 @@
+ .n-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
+ .n-titulo { min-width: 0; }
+ .n-data { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--n-tx2); font-weight: 500; }
++/* sombra do cabeçalho: acompanha a altura dele, seja de uma ou de três linhas */
++/* sem z-index no cabeçalho: a barra do celular mora dentro dele e precisa ficar por cima dos cartões */
++.n-topo { position: relative; }
++.n-topo::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -120px; bottom: -84px;
++  background: linear-gradient(180deg, rgba(14,8,18,.65), rgba(14,8,18,.62) calc(100% - 96px), transparent); }
++.n-topo .n-b { background: rgba(18,12,26,.7); }
++/* telas que ainda são as antigas têm texto solto: a paisagem fica desfocada e mais escura atrás delas.
++   Tela nova com tudo em cartões de vidro leva a classe n-clara e fica com a paisagem aberta. */
++.n-app:not(:has(.n-hoje, .n-agenda, .n-clara))::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgba(15,9,20,.68);
++  backdrop-filter: blur(16px) brightness(.62); -webkit-backdrop-filter: blur(16px) brightness(.62); }
+ .n-topo h1 { font-size: 30px; line-height: 1.08; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; margin-top: 2px; }
+ .n-dir { display: flex; gap: 10px; align-items: center; flex: none; }
+ .n-pilula { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--n-tx);
+@@ -53,9 +63,10 @@
+ 
+ /* vidro */
+ .n-v { position: relative; border-radius: 26px; border: 1px solid var(--n-bd); color: var(--n-tx);
+-  background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.045)), rgba(16,11,24,.54);
+-  backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
++  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)), rgba(18,13,26,.52);
++  backdrop-filter: blur(18px) saturate(150%) brightness(.57); -webkit-backdrop-filter: blur(18px) saturate(150%) brightness(.57);
+   box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08), 0 24px 40px -26px rgba(0,0,0,.75); }
++@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .n-v { background: rgba(30,22,40,.94); } }
+ @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .n-v { background: rgba(24,17,32,.94); } }
+ .n-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--n-tx2); }
+ .n-cab h2 { font-size: 17px; font-weight: 600; color: var(--n-tx); }
+@@ -67,18 +78,14 @@
+ 
+ /* Hoje */
+ .n-hoje { display: flex; flex-direction: column; gap: 14px; }
+-.n-anelbox { display: flex; align-items: center; gap: 18px; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
+-.n-anel { position: relative; width: min(44vw, 190px); aspect-ratio: 1; flex: none; }
++.n-anelbox { display: flex; align-items: center; gap: 14px; padding: 14px; }
++.n-anel { position: relative; width: min(38vw, 160px); aspect-ratio: 1; flex: none; }
+ .n-anel svg { width: 100%; height: 100%; display: block; overflow: visible; }
+ .n-anel b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; font-size: 58px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+ .n-arco { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+ .n-anel-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ .n-ins { font-weight: 500; font-size: 15px; line-height: 1.4; text-wrap: balance; }
+ .n-pe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+-/* sombra suave só atrás dos textos soltos do topo, sempre atrás do título */
+-.n-ins, .n-nota { position: relative; isolation: isolate; }
+-.n-ins::before, .n-nota::before { content: ""; position: absolute; z-index: -1; inset: -16px -22px; border-radius: 40px; background: rgba(14,8,18,.44); filter: blur(14px); pointer-events: none; }
+-.n-topo { position: relative; z-index: 1; }
+ .n-nota { font-size: 13px; color: var(--n-tx); line-height: 1.25; text-decoration: none; min-height: 44px; }
+ .n-nota b { display: block; font-size: 30px; font-weight: 600; color: var(--n-tx); line-height: 1; }
+ 
+@@ -129,7 +136,8 @@
+   background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0 7%, rgba(255,255,255,.12) 26%, rgba(8,6,14,.5) 85%);
+   box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 -4px 8px rgba(255,255,255,.1); transition: background .25s; }
+ .n-bola::after { content: ""; position: absolute; inset: -9px; } /* alvo de 44 px */
+-.n-bola[aria-pressed="true"] { color: var(--ink); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); animation: n-pula .5s var(--n-mola); }
++.n-item > a.n-bola { color: transparent; }
++.n-item > a.n-bola[aria-pressed="true"], .n-bola[aria-pressed="true"] { color: var(--ink); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); animation: n-pula .5s var(--n-mola); }
+ .n-bola:disabled { cursor: default; }
+ @keyframes n-pula { 0% { transform: scale(.3); } }
+ .n-hr { height: 1px; background: rgba(255,255,255,.14); margin: 2px 0 12px; }
+@@ -180,6 +188,10 @@
+ .n-ev.ok span { text-decoration: line-through; opacity: .8; }
+ .n-ev.so { border-style: dashed; }
+ .n-fita .n-ev { position: absolute; top: 5px; bottom: 5px; border-radius: 10px; padding: 0 9px; font-size: 13px; font-weight: 500; line-height: 1.15; overflow: hidden; display: flex; align-items: center; min-width: 14px; transition: transform .3s var(--n-mola); }
++.n-fita .n-ev > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.n-fita .n-ev.curto { overflow: visible; padding: 0; }
++.n-fita .n-ev.curto > span { position: absolute; left: calc(100% + 7px); width: max-content; max-width: calc(var(--livre) - 14px); }
++.n-fita .n-ev.mudo > span { display: none; }
+ .n-fita .n-ev:hover { transform: translateY(-3px); }
+ .n-agora { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+ .n-prox { display: grid; gap: 8px; margin-top: 10px; }
+@@ -244,12 +256,15 @@
+ @media (min-width: 1024px) {
+   .n-app { max-width: none; margin: 0; padding: calc(var(--safe-top) + 18px) 28px 24px; }
+   .n-topo h1 { font-size: 38px; }
++  /* computador: a sombra fica só atrás do título, e o resto do céu aparece */
++  .n-topo::before { left: -60px; right: auto; width: min(780px, 62vw); top: -60px; bottom: -64px; background: linear-gradient(90deg, rgba(14,8,18,.72), rgba(14,8,18,.66) 46%, transparent);
++    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 74px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 74px), transparent); }
+   .n-nav { position: static; display: block; pointer-events: auto; }
+-  .n-nav .n-seg { padding: 3px; background: rgba(8,6,14,.42); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: none; }
++  .n-nav .n-seg { padding: 3px; background: rgba(12,9,20,.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: none; }
+   .n-nav .n-seg > a { min-height: 44px; min-width: 0; padding: 0 16px; flex-direction: row; gap: 8px; font-size: 15px; }
+   .n-veu { place-items: center; }
+   .n-velha .n-tela .conteudo { max-width: 1180px; margin: 0 auto; }
+-  .n-anel { width: 210px; }
++  .n-anel { width: min(100%, 196px); }
+   .n-anel b { font-size: 72px; }
+ 
+   /* Hoje numa tela: anel à esquerda, objetos no meio, floresta embaixo deles, lista à direita */
+@@ -299,7 +314,10 @@
+ .n-cab-acoes { display: inline-flex; align-items: center; gap: 10px; }
+ .n-principal { background: linear-gradient(135deg, var(--acc), var(--acc2)) !important; color: var(--ink) !important; border-color: transparent !important; font-weight: 600; gap: 6px; }
+ .n-agenda { display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+-.n-ag-topo { display: flex; flex-direction: column; gap: 12px; }
++.n-ag-topo { display: flex; flex-direction: column; gap: 12px; position: relative; }
++.n-ag-topo::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -76px; bottom: -40px;
++  background: linear-gradient(180deg, transparent, rgba(14,8,18,.62) 72px, rgba(14,8,18,.56) calc(100% - 70px), transparent); }
++.n-ag-ctrl .n-seg, .n-ag-ctrl .n-b:not(.n-principal) { background: rgba(14,10,22,.7); }
+ .n-ag-topo h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 1px 10px rgba(10,5,14,.75); }
+ .n-ag-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ .n-ag-ctrl .n-seg > a { min-height: 40px; padding: 0 14px; text-decoration: none; }
+@@ -311,6 +329,7 @@
+ 
+ /* caixa de frase */
+ .n-frase { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 16px; border-radius: 999px; border: 1px solid var(--n-bd); background: rgba(8,6,14,.5); }
++.n-agenda > .n-frase, .n-agenda form.n-frase { background: rgba(12,9,20,.74); }
+ .n-lista .n-frase { margin-top: 6px; }
+ .n-frase input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--n-tx); background: none; border: 0; min-height: 40px; }
+ .n-frase input::placeholder { color: var(--n-tx3); }
+@@ -321,7 +340,7 @@
+ .n-grade { padding: 10px 12px 12px 4px; overflow: hidden; }
+ .n-grade-cab { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); font-size: 13px; color: var(--n-tx2); text-align: center; padding-bottom: 6px; }
+ .n-grade-cab b { display: block; font-size: 17px; color: var(--n-tx); font-weight: 600; }
+-.n-grade-cab .hoje b { color: var(--acc); }
++.n-grade-cab .hoje b { width: max-content; min-width: 34px; margin: 0 auto; padding: 0 8px; border-radius: 999px; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: var(--ink); }
+ .n-grade-corpo { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); }
+ .n-horas-col { position: relative; }
+ .n-horas-col span { position: absolute; right: 8px; translate: 0 -50%; font-size: 13px; color: var(--n-tx3); font-variant-numeric: tabular-nums; }
+@@ -351,7 +370,7 @@
+ .n-mes-cab, .n-mes-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+ .n-mes-cab { font-size: 13px; color: var(--n-tx2); text-align: center; padding-bottom: 6px; }
+ .n-mes-dia { position: relative; min-height: 58px; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; color: var(--n-tx); text-decoration: none; overflow: hidden;
+-  background: color-mix(in srgb, var(--acc) calc(var(--p, 0) * 55%), rgba(8,6,14,.42)); border: 1px solid rgba(255,255,255,.1); }
++  background: color-mix(in srgb, var(--acc) calc(var(--p, 0) * 42%), rgba(8,6,14,.5)); border: 1px solid rgba(255,255,255,.1); }
+ .n-mes-dia b { font-weight: 600; font-variant-numeric: tabular-nums; }
+ .n-mes-dia.fora { opacity: .45; }
+ .n-mes-dia.hoje { border: 2px solid #fff; }
+diff --git a/tests/novo/anel.test.ts b/tests/novo/anel.test.ts
+index 16a8739..65bbcd9 100644
+--- a/tests/novo/anel.test.ts
++++ b/tests/novo/anel.test.ts
+@@ -56,8 +56,9 @@ describe("frase e paisagem", () => {
+     expect(fraseDoAnel({ pct: 100, faltam: 0, total: 5 })).toBe("Dia completo.");
+   });
+   it("amanhecer de 18 a 52%, pôr do sol de 58 a 98%", () => {
+-    expect(luzesDaPaisagem(0)).toEqual({ amanhecer: 0, por: 0 });
+-    expect(luzesDaPaisagem(35).amanhecer).toBe(0.5);
++    expect(luzesDaPaisagem(0)).toEqual({ amanhecer: .25, por: 0 });
++    expect(luzesDaPaisagem(35)).toEqual({ amanhecer: 1, por: 0 });
++    expect(luzesDaPaisagem(70).por).toBe(0.5);
+     expect(luzesDaPaisagem(100)).toEqual({ amanhecer: 1, por: 1 });
+   });
+ });
+diff --git a/tests/novo/fundos-app.test.tsx b/tests/novo/fundos-app.test.tsx
+index 1160df2..91ba131 100644
+--- a/tests/novo/fundos-app.test.tsx
++++ b/tests/novo/fundos-app.test.tsx
+@@ -1,6 +1,6 @@
+ // Novo Cerne: tema e fundo, e a cena do cartão grande (docs/novo-cerne-fundos.md, seção 5).
+ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+-import { act, cleanup, render, waitFor, within } from "@testing-library/react";
++import { act, cleanup, render, waitFor, within, fireEvent } from "@testing-library/react";
+ import { MemoryRouter } from "react-router-dom";
+ import { IDBFactory } from "fake-indexeddb";
+ import { Sync, type Remoto } from "../../src/dados/sync";
+@@ -124,7 +124,10 @@ describe("fundos no Novo Cerne", () => {
+     expect(document.documentElement.dataset.tema).toBe("brasa");
+     expect(lago).toHaveAttribute("aria-checked", "true");
+     await waitFor(() => expect(imagensDoCeu(r.container).some((s) => s.includes("/fundos/lago/"))).toBe(true));
+-    // só as imagens do fundo em uso (a camada anterior some depois da passagem)
++    // o fundo anterior fica embaixo até o novo carregar: nunca aparece preto na troca
++    expect(imagensDoCeu(r.container).some((s) => s.includes("/floresta/"))).toBe(true);
++    act(() => { fireEvent.load(r.container.querySelector('.n-luzes[data-fundo="lago"] img')!); });
++    // depois da passagem, só as imagens do fundo em uso
+     await waitFor(() => expect(imagensDoCeu(r.container).every((s) => s.includes("/fundos/lago/"))).toBe(true), { timeout: 2000 });
+     expect(pedidos.filter((u) => u.endsWith(".webp"))).toEqual([]); // nada baixado por fetch: só cena.json
+     act(() => within(folha).getByRole("radio", { name: "Ametista" }).click());
+@@ -157,4 +160,31 @@ describe("fundos no Novo Cerne", () => {
+     const r2 = abrir("/ajustes/aparencia");
+     expect(await r2.findByText("Fundo do Novo Cerne")).toBeInTheDocument();
+   });
++
++  it("ao abrir com tema que tem arte, os campos não são pedidos nem aparecem antes", async () => {
++    esquecerArte(); servirArte(["bruma"]); aplicarTema("ametista"); aplicarFundo(null);
++    await versao("novo", "antiga");
++    const r = abrir("/");
++    await waitFor(() => expect(imagensDoCeu(r.container).length).toBeGreaterThan(0));
++    expect(imagensDoCeu(r.container).every((s) => s.includes("/fundos/bruma/"))).toBe(true);
++    expect(r.container.querySelector(".n-luzes")).toHaveClass("direto");
++    aplicarTema("brasa");
++  });
++
++  it("modo passos: mostra a imagem do dia da rodada", async () => {
++    esquecerArte(); aplicarTema("meianoite"); aplicarFundo(null);
++    const antes = globalThis.fetch;
++    globalThis.fetch = (async (u: any) => String(u).endsWith("cidade/cena.json")
++      ? new Response(JSON.stringify({ modo: "passos", proporcao: 3.9, alturaDoFundo: .44 }), { headers: { "content-type": "application/json" } })
++      : new Response("", { status: 404 })) as never;
++    try {
++      await versao("novo", "antiga");
++      await sync.gravar("preferencias", { id: USER, tema: "meianoite", fundo: null });
++      const r = abrir("/");
++      const img = await waitFor(() => { const i = r.container.querySelector<HTMLImageElement>(".n-cena-passos img"); expect(i).toBeTruthy(); return i!; });
++      const passo = r.container.querySelector<HTMLElement>("[data-passo]")!.dataset.passo;
++      expect(img.src).toMatch(new RegExp(`/fundos/cidade/passo-${passo}\\.webp$`));
++      expect(r.container.querySelectorAll(".n-cena-passos .n-passo")).toHaveLength(0);
++    } finally { globalThis.fetch = antes; aplicarTema("brasa"); }
++  });
+ });

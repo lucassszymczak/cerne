@@ -2,6 +2,8 @@
 // fase pela fração da meta de sono.
 const N = 300;
 const lim = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+/** De 0 a 1 sem degrau: a mancha da lua não tem emenda. */
+const suave = (d: number) => { const t = lim(d / .9 + .5, 0, 1); return t * t * (3 - 2 * t); };
 let mapa: { alb: Float32Array; nx: Float32Array; ny: Float32Array; nz: Float32Array } | null = null;
 
 function gerar() {
@@ -14,7 +16,7 @@ function gerar() {
   const alt = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = (i / (N - 1)) * 2 - 1, y = (j / (N - 1)) * 2 - 1, k = j * N + i; if (x * x + y * y > 1.02) continue;
-    const mar = lim((fbm(x * 1.7 + 5, y * 1.7 + 9) - .47) * 5.5 + (x < .25 && y < .35 ? .28 : -.12), 0, 1), f = fbm(x * 9 + 3, y * 9);
+    const mar = lim((fbm(x * 1.7 + 5, y * 1.7 + 9) - .47) * 5.5 + (suave(.25 - x) * suave(.35 - y) * .4 - .12), 0, 1), f = fbm(x * 9 + 3, y * 9);
     let h = f * .022, a = .84 - mar * .36 + (f - .5) * .3;
     for (const [cx, cy, r] of cr) { const d = Math.hypot(x - cx, y - cy) / r; if (d < 1.5) { const b = d < 1 ? d * d - 1 : 0, bd = Math.exp(-((d - 1) ** 2) * 22); h += (b * .6 + bd * .5) * r * .3; a += bd * .09 - (d < 1 ? .05 : 0); } else if (r > .06 && d < 6) a += .06 * (1 - d / 7) * (ruido(Math.atan2(y - cy, x - cx) * 6 + 20, 3) > .55 ? 1 : .2); }
     alt[k] = h; alb[k] = a;

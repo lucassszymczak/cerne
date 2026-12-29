@@ -129,7 +129,7 @@ describe("agenda nova", () => {
     expect((await missao(41))!.lembrar_em).toBeNull();
     // vai para "Sem horário", com "Definir horário"
     const sh = await screen.findByRole("region", { name: /Sem horário/ });
-    expect(within(sh).getByText("Ligação")).toBeTruthy();
+    expect(await within(sh).findByText("Ligação")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Desfazer" }));
     await waitFor(async () => expect((await missao(41))!.hora).toMatch(/^09:30/));
   });

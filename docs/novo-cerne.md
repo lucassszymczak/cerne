@@ -125,7 +125,7 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - **Sono:** o app guarda deitar e acordar. Ao arrastar, mantenha a hora de acordar (a de hoje, senão a última registrada, senão 06:00) e calcule a de deitar. Tocar no número abre os dois campos de hora. Grave só ao soltar, com `gravarSono`.
 - Se um cartão não existir no Hoje do Lucas, o objeto some e os outros ocupam o espaço. Os demais cartões vão para **Hábitos**.
 - Tocar no nome do objeto abre o detalhe do cartão, que já existe (`/cartoes/:id`).
-- **Tênis:** o SVG do protótipo é provisório. Quando existir `public/objetos/tenis.webp`, use a imagem.
+- **Tênis:** imagem `public/objetos/tenis.webp` (29/12), com as cores fixas em todos os temas. O SVG do protótipo saiu.
 
 ### Top 3 e hábitos
 - Top 3: os três lugares. Lugar vazio mostra "Escolher missão" e leva à escolha que já existe. O item 1 traz "principal" embaixo.

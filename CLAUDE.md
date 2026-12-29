@@ -812,7 +812,7 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
   Sem área: #9A93AB. No compromisso, o fundo é 40% da cor sobre rgba(20,14,28,.88), com texto branco.
 - **Cartão grande:** a rodada em 5 passos, com uma cena própria por fundo (trilha, veleiro, torre, caderno…). É só a forma de mostrar: a árvore da rodada continua na Floresta.
 - **Imagens:** no Novo Cerne, os fundos e as cenas também são realistas, gerados pelo Lucas e tratados pelo estúdio. O Code só copia os arquivos.
-- **Objetos:** copo e lua desenhados por código; tênis em imagem do Lucas (`public/objetos/tenis.webp`), com o SVG do protótipo enquanto ela não chega.
+- **Objetos:** copo e lua desenhados por código; tênis em imagem (`public/objetos/tenis.webp`: gerada pelo Lucas, tratada pelo estúdio), com solado azul, detalhes laranja e malha branca, iguais em todos os temas.
 
 **Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo.
 

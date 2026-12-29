@@ -178,36 +178,13 @@ export function CartaTreino({ para, titulo, texto, semana, feito, mudar }: { par
   );
 }
 
-/** O tênis do protótipo (provisório até existir public/objetos/tenis.webp). */
+/** O tênis do Treino: imagem do estúdio (public/objetos/tenis.webp), com as cores fixas em todos os temas. */
 function Tenis() {
   return (
     <svg viewBox="0 0 260 170" className="n-tenis" aria-hidden="true">
-      <defs>
-        <linearGradient id="n-t1" x1="0" y1="0" x2=".3" y2="1"><stop stopColor="#fff" /><stop offset=".55" stopColor="#dcdbe2" /><stop offset="1" stopColor="#9c9aa8" /></linearGradient>
-        <linearGradient id="n-t2" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fdfcff" /><stop offset=".5" stopColor="#d9d6e0" /><stop offset="1" stopColor="#8f8a9b" /></linearGradient>
-        <linearGradient id="n-t3" x1="0" x2="1"><stop stopColor="var(--acc)" /><stop offset="1" stopColor="var(--acc2)" /></linearGradient>
-        <linearGradient id="n-t4" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#3a3444" /><stop offset="1" stopColor="#6f6a7a" /></linearGradient>
-        <pattern id="n-tm" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle cx="1.6" cy="1.6" r=".85" fill="#6d6a7a" fillOpacity=".42" /></pattern>
-        <radialGradient id="n-ts"><stop stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
-      </defs>
-      <ellipse cx="130" cy="146" rx="112" ry="11" fill="url(#n-ts)" />
-      <g className="n-tenis-corpo">
-        <path d="M34 60C32 48 38 40 47 41C54 42 58 49 66 53C80 60 96 52 104 40C109 33 118 32 124 38L160 70C176 82 204 84 224 93C238 99 243 108 240 116L36 118C28 104 36 82 34 60Z" fill="url(#n-t1)" />
-        <path d="M118 74L160 70C176 82 204 84 224 93C238 99 243 108 240 116L96 117C98 98 106 84 118 74Z" fill="url(#n-tm)" />
-        <path d="M47 41C54 42 58 49 66 53C80 60 96 52 104 40C100 54 90 66 74 66C60 66 50 56 47 41Z" fill="url(#n-t4)" />
-        <path d="M34 60C36 78 30 98 34 116L66 117C56 100 52 78 47 46C38 44 33 50 34 60Z" fill="#c9c6d2" />
-        <path d="M38 66C40 82 36 98 39 114" stroke="#fff" strokeOpacity=".7" strokeWidth="3" fill="none" strokeLinecap="round" />
-        <path d="M70 117C84 98 92 82 116 66L126 74C108 86 100 100 92 117Z" fill="url(#n-t3)" />
-        <path d="M98 117C108 100 114 90 130 78L137 84C124 93 118 104 112 117Z" fill="url(#n-t3)" opacity=".75" />
-        <path d="M204 86C228 92 244 102 240 116L214 117C218 104 214 94 204 86Z" fill="#edebf2" />
-        <g stroke="#fff" strokeWidth="4.6" strokeLinecap="round"><path d="M108 50l22-7M118 59l23-7M128 68l23-7M139 77l23-6" /></g>
-        <g stroke="#8d8999" strokeWidth="1" strokeOpacity=".6"><path d="M108 53l22-7M118 62l23-7M128 71l23-7M139 80l23-6" /></g>
-        <path d="M22 112C30 106 44 112 60 112C110 114 170 106 214 108C232 108 250 106 250 116C250 128 236 138 216 140C150 144 90 142 46 140C26 138 12 126 22 112Z" fill="url(#n-t2)" />
-        <path d="M26 121C80 130 180 126 246 118" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" fill="none" />
-        <path d="M32 131C90 137 170 136 232 128" stroke="#7f7a8b" strokeOpacity=".5" strokeWidth="1.6" fill="none" />
-        <path d="M46 140C90 142 150 144 216 140L210 145C160 148 90 147 54 144Z" fill="#4b4557" />
-        <path d="M24 114C20 120 22 128 30 132L44 128C36 124 34 118 36 112Z" fill="url(#n-t3)" />
-      </g>
+      <defs><radialGradient id="n-ts"><stop stopColor="#000" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient></defs>
+      <ellipse cx="130" cy="143" rx="112" ry="10" fill="url(#n-ts)" />
+      <image className="n-tenis-corpo" href={`${import.meta.env.BASE_URL}objetos/tenis.webp`} x="11" y="28" width="238" height="117" />
     </svg>
   );
 }

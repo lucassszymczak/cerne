@@ -1,6 +1,6 @@
 /* Máquina de escrever: carrega só com a tela Escrever e o fechamento. */
 .mq-painel { border-radius: 28px; padding: 14px; background: rgba(8,6,12,.55); border: 1px solid rgba(255,255,255,.14);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 40px -24px rgba(0,0,0,.8); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 40px -24px rgba(0,0,0,.8); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
   display: flex; flex-direction: column; gap: 12px; }
 .mq-painel-fechamento { border-radius: 20px; padding: 10px; }
 .mq-barra { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 0 0 6px; }
@@ -65,7 +65,7 @@
 /* Tela cheia: só a folha */
 .mq-cheia { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--bg0);
   padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 12px); }
-.mq-cheia .mq-painel { max-width: 860px; margin: 0 auto; min-height: 100%; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+.mq-cheia .mq-painel { max-width: 860px; margin: 0 auto; min-height: 100%; background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
 .mq-cheia .mq-texto { min-height: calc(100dvh - 140px); }
 @media (min-width: 1024px) {
   .mq-pagina .mq-texto, .mq-pagina .mq-entrada { padding: 32px 40px 32px 52px; }

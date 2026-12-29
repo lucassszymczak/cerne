@@ -7,7 +7,7 @@ import { useSessao } from "../app/sessao";
 import type { Jogo, MetaApp, RotinaApp } from "../app/dados";
 import { arquivarMeta, focoDaTemporada, gravarMeta, LIMITE_FOCO_TEMPORADA, progressoManual } from "../app/acoes";
 import {
-  AREAS, anelDaArea, diasQueFaltam, porcentagemDaMeta, progressoDaMeta, projecaoDaMeta, unidadeDe,
+  AREAS, anelDaArea, diasQueFaltam, ehSono, porcentagemDaMeta, progressoDaMeta, projecaoDaMeta, unidadeDe,
   type Area, type Contagem, type FontesMeta,
 } from "../jogo";
 import { Anel } from "../ui/Jogo";
@@ -40,7 +40,13 @@ export function useMetas(jogo: Jogo) {
 
 // ---------- Textos ----------
 
-export function formatarValor(m: Pick<MetaApp, "contagem" | "unidade">, v: number) {
+/** Meta que soma o Sono: guarda minutos, mostra e pede horas. */
+export const ehMetaDeSono = (m: Pick<MetaApp, "contagem">, rotina?: Pick<RotinaApp, "nome" | "unidade"> | null) =>
+  m.contagem === "rotina_soma" && !!rotina && ehSono(rotina as never);
+const horasDaMeta = (min: number) => { const t = Math.max(0, Math.round(min)), h = Math.floor(t / 60), r = t % 60; return `${numero(h)}h${r ? String(r).padStart(2, "0") : ""}`; };
+
+export function formatarValor(m: Pick<MetaApp, "contagem" | "unidade">, v: number, rotina?: RotinaApp) {
+  if (ehMetaDeSono(m, rotina)) return horasDaMeta(v);
   const n = Math.round(v * 10) / 10;
   if (m.contagem === "dinheiro") return `R$ ${numero(Math.round(v))}`;
   if (m.contagem === "foco_horas") return `${numero(Math.floor(n))}h`;
@@ -48,6 +54,7 @@ export function formatarValor(m: Pick<MetaApp, "contagem" | "unidade">, v: numbe
 }
 
 function unidadeDaMeta(m: MetaApp, rotina?: RotinaApp) {
+  if (ehMetaDeSono(m, rotina)) return "";
   if (m.contagem === "rotina_soma") return unidadeDe(rotina?.unidade, Number(m.alvo));
   if (m.contagem === "rotina_dias") return "dias";
   if (m.contagem === "projetos") return Number(m.alvo) === 1 ? "projeto" : "projetos";
@@ -59,7 +66,7 @@ export function comoConta(m: MetaApp, rotina?: RotinaApp) {
   const nome = rotina?.nome ?? "a rotina (apagada)";
   switch (m.contagem) {
     case "rotina_dias": return `conta os dias de ${nome}`;
-    case "rotina_soma": return `conta ${unidadeDe(rotina?.unidade, 2)} de ${nome}`;
+    case "rotina_soma": return ehMetaDeSono(m, rotina) ? `conta as horas de ${nome}` : `conta ${unidadeDe(rotina?.unidade, 2)} de ${nome}`;
     case "foco_horas": return `conta os blocos de foco de ${NOME_AREA[m.area]}`;
     case "dinheiro": return "conta o Dinheiro";
     case "projetos": return "conta os projetos concluídos ligados a ela";
@@ -69,7 +76,7 @@ export function comoConta(m: MetaApp, rotina?: RotinaApp) {
 
 export function linhaDeProgresso(m: MetaApp, prog: number, rotina?: RotinaApp) {
   const un = unidadeDaMeta(m, rotina);
-  return `${formatarValor(m, prog)} de ${formatarValor(m, Number(m.alvo))}${un ? ` ${un}` : ""}`;
+  return `${formatarValor(m, prog, rotina)} de ${formatarValor(m, Number(m.alvo), rotina)}${un ? ` ${un}` : ""}`;
 }
 
 export function resumoDaMeta(m: MetaApp, jogo: Jogo, fontes: FontesMeta) {
@@ -84,9 +91,9 @@ export function resumoDaMeta(m: MetaApp, jogo: Jogo, fontes: FontesMeta) {
   const proj = projecaoDaMeta(m as never, fontes, jogo.hoje);
   return [
     `Minha meta de ${m.ano}: ${m.titulo} (área ${NOME_AREA[m.area]}).`,
-    `Até ${jogo.hoje.slice(8)}/${jogo.hoje.slice(5, 7)}: ${formatarValor(m, prog)} (${pct}%).`,
-    `Faltam ${formatarValor(m, falta)} em ${diasQueFaltam(m as never, jogo.hoje)} dias.`,
-    proj != null ? `Pelo ritmo das últimas 4 semanas, chego a ${formatarValor(m, proj)}.` : "",
+    `Até ${jogo.hoje.slice(8)}/${jogo.hoje.slice(5, 7)}: ${formatarValor(m, prog, rotina)} (${pct}%).`,
+    `Faltam ${formatarValor(m, falta, rotina)} em ${diasQueFaltam(m as never, jogo.hoje)} dias.`,
+    proj != null ? `Pelo ritmo das últimas 4 semanas, chego a ${formatarValor(m, proj, rotina)}.` : "",
     `Ligados: ${ligados.length ? ligados.join(", ") : "nada ainda"}.`,
     "Me ajude a montar um plano de ação por trimestre.",
   ].filter(Boolean).join(" ");
@@ -94,7 +101,7 @@ export function resumoDaMeta(m: MetaApp, jogo: Jogo, fontes: FontesMeta) {
 
 function fraseDaProjecao(m: MetaApp, proj: number, rotina?: RotinaApp) {
   const un = unidadeDaMeta(m, rotina);
-  return `Pelo ritmo das últimas semanas, você chega a ${formatarValor(m, proj)}${un ? ` ${un}` : ""} no ano.`;
+  return `Pelo ritmo das últimas semanas, você chega a ${formatarValor(m, proj, rotina)}${un ? ` ${un}` : ""} no ano.`;
 }
 
 // ---------- Lista (tela 04) ----------
@@ -239,7 +246,9 @@ export function NovaMeta({ jogo }: { jogo: Jogo }) {
   const [area, setArea] = useState<Area | "">(existente?.area ?? areaPedida ?? "");
   const [contagem, setContagem] = useState<Contagem>(existente?.contagem ?? contagemPedida ?? "rotina_dias");
   const [rotinaId, setRotinaId] = useState(existente?.rotina_id ?? "");
-  const [alvo, setAlvo] = useState(existente ? String(Number(existente.alvo)) : "");
+  // meta que soma o Sono: o alvo aparece e se digita em horas (no banco, minutos)
+  const sonoNoInicio = !!existente && ehMetaDeSono(existente, (jogo.rotinas as RotinaApp[]).find((r) => r.id === existente.rotina_id));
+  const [alvo, setAlvo] = useState(existente ? String(Number(existente.alvo) / (sonoNoInicio ? 60 : 1)).replace(".", ",") : "");
   const [unidade, setUnidade] = useState(existente?.unidade ?? "");
   const [noFoco, setNoFoco] = useState(existente ? foco.has(existente.id) : false);
   const [erro, setErro] = useState<string | null>(null);
@@ -247,11 +256,12 @@ export function NovaMeta({ jogo }: { jogo: Jogo }) {
   const usaRotina = contagem === "rotina_dias" || contagem === "rotina_soma";
   const rotina = rotinas.find((r) => r.id === rotinaId);
   const focoUsado = foco.size - (existente && foco.has(existente.id) ? 1 : 0);
-  const alvoN = Number(alvo.replace(/\./g, "").replace(",", "."));
+  const metaSono = ehMetaDeSono({ contagem }, rotina);
+  const alvoN = Number(alvo.replace(/\./g, "").replace(",", ".")) * (metaSono ? 60 : 1);
   const falta = [!titulo.trim() && "o título", !area && "a área", usaRotina && !rotina && "a rotina", !(alvoN > 0) && "o alvo"].filter(Boolean);
   const rascunho = { id: existente?.id ?? "novo", ano: existente?.ano ?? ano, area: (area || "corpo") as Area, titulo, contagem, rotina_id: rotinaId || null, alvo: alvoN || 1, unidade, progresso_manual: existente?.progresso_manual ?? 0 } as MetaApp;
   const proj = !falta.length || (usaRotina ? !!rotina : true) ? projecaoDaMeta(rascunho as never, fontes, jogo.hoje) : null;
-  const sufixo = contagem === "rotina_soma" ? unidadeDe(rotina?.unidade, 2) : contagem === "rotina_dias" ? "vezes" : contagem === "foco_horas" ? "horas" : contagem === "dinheiro" ? "reais" : contagem === "projetos" ? "projetos" : "";
+  const sufixo = metaSono ? "horas" : contagem === "rotina_soma" ? unidadeDe(rotina?.unidade, 2) : contagem === "rotina_dias" ? "vezes" : contagem === "foco_horas" ? "horas" : contagem === "dinheiro" ? "reais" : contagem === "projetos" ? "projetos" : "";
   const salvar = async () => {
     if (!sync || falta.length) return;
     const metaId = await gravarMeta(sync, {

@@ -2,36 +2,62 @@
 // O tipo não muda depois de criado.
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { IconLock, IconX } from "@tabler/icons-react";
+import { IconLock, IconMinus, IconPlus, IconX } from "@tabler/icons-react";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { useSessao } from "../app/sessao";
 import { apagarRotina, gravarRotina, incluirNoHoje, novoId, rotinaTemRegistros } from "../app/acoes";
 import { useConfirmar } from "../ui/Confirmar";
 import { Interruptor } from "../ui/Foco";
-import { AREAS, FRASES_TRAVA, ehSono, habitoDoDiasSem, mudouOQueConta, type Area } from "../jogo";
+import { AREAS, FRASES_TRAVA, ehSono, habitoDoDiasSem, horasDoSono, mudouOQueConta, type Area } from "../jogo";
 
 export const FRASE_NOME_DO_SONO = "O Sono precisa começar com 'Sono' para ter Deitei e Acordei.";
 import { NOME_AREA } from "../ui/textos";
 
-export type TipoNovo = "quantidade" | "simnao" | "evitar";
+export type TipoNovo = "quantidade" | "simnao" | "evitar" | "sono";
+
+/** Sono: de 15 em 15 minutos, de 1h a 12h. No banco, minutos; na tela, sempre horas. */
+export const SONO_PASSO = 15, SONO_MIN = 60, SONO_MAX = 720;
+export const textoDoSono = (min: number) => `${horasDoSono(min)} de sono`;
+/** Muda a meta ou o mínimo do Sono: dentro de 1h a 12h, e o mínimo nunca passa da meta. */
+export function passoDoSono(meta: number, minimo: number, qual: "meta" | "minimo", delta: number) {
+  const lim = (v: number) => Math.min(SONO_MAX, Math.max(SONO_MIN, v));
+  if (qual === "meta") { const m = lim(meta + delta); return { meta: Math.max(m, minimo), minimo }; }
+  return { meta, minimo: Math.min(lim(minimo + delta), meta) };
+}
 export const tipoDoEditor = (r: RotinaApp): TipoNovo => (r.tipo === "evitar" ? "evitar" : r.unidade ? "quantidade" : "simnao");
 
 const UNIDADES = [["paginas", "páginas"], ["copos", "copos"], ["min", "minutos"], ["km", "km"], ["vezes", "vezes"]] as const;
 
 export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jogo: Jogo; rotina: RotinaApp | null; fechar: () => void; tipoNovo?: TipoNovo }) {
   const { sync } = useSessao();
-  const tipo: TipoNovo = rotina ? tipoDoEditor(rotina) : tipoNovo;
+  const tipo: TipoNovo = rotina ? tipoDoEditor(rotina) : tipoNovo === "sono" ? "quantidade" : tipoNovo;
+  const novoSono = !rotina && tipoNovo === "sono";
   // o Sono é reconhecido pelo nome: trocar o nome tiraria o Deitei e o Acordei
   const sono = !!rotina && ehSono(rotina as never);
   const todas = (jogo.tabelas.rotinas as unknown as RotinaApp[]);
   const [f, setF] = useState(() => ({
-    nome: rotina ? (tipo === "evitar" ? habitoDoDiasSem(rotina.nome) : rotina.nome) : "", area: (rotina?.area ?? "corpo") as Area,
-    versao_completa: rotina?.versao_completa ?? "", versao_minima: rotina?.versao_minima ?? "",
-    unidade: (rotina?.unidade as string | null) ?? (tipo === "quantidade" ? "paginas" : ""), quantidade_completa: rotina?.quantidade_completa != null ? String(rotina.quantidade_completa) : "",
-    quantidade_minima: rotina?.quantidade_minima != null ? String(rotina.quantidade_minima) : "",
+    nome: rotina ? (tipo === "evitar" ? habitoDoDiasSem(rotina.nome) : rotina.nome) : novoSono ? "Sono" : "", area: (rotina?.area ?? "corpo") as Area,
+    versao_completa: rotina?.versao_completa ?? (novoSono ? textoDoSono(450) : ""), versao_minima: rotina?.versao_minima ?? (novoSono ? textoDoSono(360) : ""),
+    unidade: (rotina?.unidade as string | null) ?? (novoSono ? "min" : tipo === "quantidade" ? "paginas" : ""),
+    quantidade_completa: rotina?.quantidade_completa != null ? String(rotina.quantidade_completa) : novoSono ? "450" : "",
+    quantidade_minima: rotina?.quantidade_minima != null ? String(rotina.quantidade_minima) : novoSono ? "360" : "",
     conta_para_o_dia: rotina?.conta_para_o_dia ?? false, combo_id: (rotina?.combo_id as string | null) ?? "", ativa: rotina?.ativa ?? true,
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  // modo Sono: quantidade em minutos com o nome começando por "Sono" (o cartão da lua)
+  const modoSono = tipo === "quantidade" && ehSono({ nome: f.nome, unidade: f.unidade || null } as never);
+  const metaSono = Number(f.quantidade_completa) || 450, minSono = Number(f.quantidade_minima) || 360;
+  const mudarSono = (qual: "meta" | "minimo", delta: number) => {
+    const n = passoDoSono(metaSono, minSono, qual, delta);
+    setF((x) => ({ ...x, quantidade_completa: String(n.meta), quantidade_minima: String(n.minimo), versao_completa: textoDoSono(n.meta), versao_minima: textoDoSono(n.minimo) }));
+  };
+  // ao entrar no modo Sono, os números e os textos ficam em horas válidas, sem digitar
+  useEffect(() => {
+    if (!modoSono) return;
+    const n = passoDoSono(Math.round(metaSono / 15) * 15, Math.round(minSono / 15) * 15, "meta", 0);
+    setF((x) => ({ ...x, quantidade_completa: String(n.meta), quantidade_minima: String(n.minimo), versao_completa: textoDoSono(n.meta), versao_minima: textoDoSono(n.minimo) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modoSono]);
   const confirmar = useConfirmar();
   const versoes = jogo.registros.versoes ?? [];
   const temRegistros = !!rotina && rotinaTemRegistros(jogo.registros.registros, rotina.id);
@@ -82,7 +108,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
     <div className="veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <form className="folha folha-alta" role="dialog" aria-modal="true" aria-labelledby="t-rot" onSubmit={salvar}>
         <div className="folha-cab">
-          <h2 id="t-rot">{rotina ? `Editar ${rotina.nome}` : tipo === "evitar" ? "Novo cartão · Dias sem" : tipo === "quantidade" ? "Novo cartão · Quantidade" : "Novo cartão · Sim ou não"}</h2>
+          <h2 id="t-rot">{rotina ? `Editar ${rotina.nome}` : novoSono ? "Novo cartão · Sono" : tipo === "evitar" ? "Novo cartão · Dias sem" : tipo === "quantidade" ? "Novo cartão · Quantidade" : "Novo cartão · Sim ou não"}</h2>
           <button type="button" className="redondo" aria-label="Fechar" onClick={fechar}><IconX size={20} stroke={1.8} /></button>
         </div>
         {tipo === "evitar" ? (
@@ -105,17 +131,38 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
           <select id="r-area" className="campo" value={f.area} onChange={(e) => set("area", e.target.value as Area)}>
             {AREAS.map((a) => <option key={a} value={a}>{NOME_AREA[a]}</option>)}
           </select></div>
-        {tipo !== "evitar" && <>
+        {tipo !== "evitar" && !modoSono && <>
         <div><label className="rotulo" htmlFor="r-comp">Versão completa</label>
           <input id="r-comp" className="campo" value={f.versao_completa} maxLength={120} onChange={(e) => set("versao_completa", e.target.value)} /></div>
         <div><label className="rotulo" htmlFor="r-min">Versão mínima</label>
           <input id="r-min" className="campo" value={f.versao_minima} maxLength={120} onChange={(e) => set("versao_minima", e.target.value)} /></div>
         </>}
-        {tipo === "quantidade" && <div><label className="rotulo" htmlFor="r-uni">Unidade</label>
+        {tipo === "quantidade" && !modoSono && <div><label className="rotulo" htmlFor="r-uni">Unidade</label>
           <select id="r-uni" className="campo" value={f.unidade} onChange={(e) => set("unidade", e.target.value)}>
             {UNIDADES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
           </select></div>}
-        {f.unidade && (
+        {modoSono && (
+          <div className="dois sono-passos">
+            {([["meta", "Meta da noite", metaSono], ["minimo", "Mínimo da noite", minSono]] as const).map(([qual, rotulo, v]) => {
+              const nome = qual === "meta" ? "a meta da noite" : "o mínimo da noite";
+              const prox = (d: number) => passoDoSono(metaSono, minSono, qual, d);
+              const travadoMenos = qual === "meta" ? prox(-SONO_PASSO).meta === metaSono : prox(-SONO_PASSO).minimo === minSono;
+              const travadoMais = qual === "meta" ? prox(SONO_PASSO).meta === metaSono : prox(SONO_PASSO).minimo === minSono;
+              return (
+                <div key={qual} role="group" aria-labelledby={`r-sono-${qual}`}>
+                  <span id={`r-sono-${qual}`} className="rotulo">{rotulo}</span>
+                  <div className="passos">
+                    <button type="button" className="redondo alvo-44" aria-label={`Diminuir ${nome} em 15 minutos`} disabled={travadoMenos} onClick={() => mudarSono(qual, -SONO_PASSO)}><IconMinus size={18} stroke={1.9} aria-hidden="true" /></button>
+                    <output className="passos-valor" aria-live="polite" aria-label={`${rotulo}: ${horasDoSono(v)}`}>{horasDoSono(v)}</output>
+                    <button type="button" className="redondo alvo-44" aria-label={`Aumentar ${nome} em 15 minutos`} disabled={travadoMais} onClick={() => mudarSono(qual, SONO_PASSO)}><IconPlus size={18} stroke={1.9} aria-hidden="true" /></button>
+                  </div>
+                </div>
+              );
+            })}
+            <span className="legenda" style={{ gridColumn: "1 / -1" }}>Completa: {f.versao_completa} · mínima: {f.versao_minima}. O mínimo nunca passa da meta.</span>
+          </div>
+        )}
+        {f.unidade && !modoSono && (
           <div className="dois">
             <div><label className="rotulo" htmlFor="r-qc">Completa</label>
               <input id="r-qc" className="campo" inputMode="decimal" value={f.quantidade_completa} onChange={(e) => set("quantidade_completa", e.target.value.replace(/[^\d.]/g, ""))} /></div>

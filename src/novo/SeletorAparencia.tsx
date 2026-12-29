@@ -20,7 +20,8 @@ export function SeletorAparencia({ estacao, soFundo = false }: { estacao: Estaca
     <div className="n-aparencia">
       {!soFundo && <>
         <h3 id="n-t-tema">Tema</h3>
-        <div className="n-temas" role="radiogroup" aria-labelledby="n-t-tema">
+        <p id="n-d-tema" className="n-sub n-esq">Muda a cor dos botões e do anel, e traz o fundo dela.</p>
+        <div className="n-temas" role="radiogroup" aria-labelledby="n-t-tema" aria-describedby="n-d-tema">
           {TEMAS.map((t) => (
             <button key={t.tema} type="button" role="radio" aria-checked={t.tema === tema} onClick={() => escolherTema(sync, t.tema)}>
               <i data-tema={t.tema} aria-hidden="true" />{t.nomeTema}
@@ -29,7 +30,8 @@ export function SeletorAparencia({ estacao, soFundo = false }: { estacao: Estaca
         </div>
       </>}
       <h3 id="n-t-fundo">{soFundo ? "Fundo do Novo Cerne" : "Fundo"}</h3>
-      <div className="n-fundos" role="radiogroup" aria-labelledby="n-t-fundo">
+      {!soFundo && <p id="n-d-fundo" className="n-sub n-esq">A paisagem clareia conforme o seu dia avança.</p>}
+      <div className="n-fundos" role="radiogroup" aria-labelledby="n-t-fundo" aria-describedby={soFundo ? undefined : "n-d-fundo"}>
         {FUNDOS.map((f) => {
           const pronto = arte.temArte(f);
           const mini = f === "campos" ? `${BASE}floresta/${estacao}/cena-por.webp` : arquivoDoFundo(f, "mini.webp");

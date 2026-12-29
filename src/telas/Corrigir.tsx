@@ -12,7 +12,7 @@ import { ULTIMO_PARAGRAFO_REGRAS, regrasDoJogo } from "../app/regras";
 import {
   AREAS, CORINGAS_POR_MES, FRASES_TRAVA, OURO, coringasDisponiveis, diaLocal, especieDaRodada, mesDe, missaoPrincipal,
   podeCorrigir, podeUsarCoringa, registroDoDia, rotinasMinimasNoDia, rotinasNoDia, rotinaFeita, somarDias, statusDoDia,
-  versaoFeita, type Area, type Dia,
+  versaoFeita, ehSono, horasDoSono, type Area, type Dia,
 } from "../jogo";
 import { ESPECIES, NOME_FASE, especiePorSlug } from "../floresta/especies";
 import { Subtela } from "../ui/Subtela";
@@ -193,11 +193,20 @@ function RotinasDoDia({ jogo, dia }: { jogo: Jogo; dia: Dia }) {
             </div>
             {rot.unidade && (
               <div className="status-linha">
+                {ehSono(rot as never) ? <>
+                  {/* o Sono aparece sempre em horas (no banco, minutos) */}
+                  <span className="apoio">{horasDoSono(reg?.quantidade ?? 0)} · mínima {horasDoSono(rot.quantidade_minima ?? 0)}, completa {horasDoSono(rot.quantidade_completa ?? 0)}</span>
+                  <span className="botoes" style={{ flexWrap: "nowrap" }}>
+                    <button type="button" className="pilula alvo-44" aria-label={`Somar 0h15 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 15)}>+0h15</button>
+                    <button type="button" className="pilula alvo-44" aria-label={`Somar 1h em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 60)}>+1h</button>
+                  </span>
+                </> : <>
                 <span className="apoio">{numero(reg?.quantidade ?? 0)} {rot.unidade === "paginas" ? "páginas" : rot.unidade} · mínima {numero(rot.quantidade_minima ?? 0)}, completa {numero(rot.quantidade_completa ?? 0)}</span>
                 <span className="botoes" style={{ flexWrap: "nowrap" }}>
                   <button type="button" className="pilula alvo-44" aria-label={`Somar 1 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 1)}>+1</button>
                   <button type="button" className="pilula alvo-44" aria-label={`Somar 5 em ${nome}`} onClick={() => somarQuantidade(sync, rot, dia, reg, 5)}>+5</button>
                 </span>
+                </>}
               </div>
             )}
           </div>

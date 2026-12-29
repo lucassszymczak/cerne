@@ -219,6 +219,26 @@ describe("Ajustes › Cartões do seu dia", () => {
     expect(r.getByLabelText("Dias sem ___")).toBeInTheDocument();
   });
 
+  it("sem o cartão Sono, Novo cartão oferece o Sono, que abre preenchido e só cria ao salvar", async () => {
+    aplicarModoJogo(false);
+    const antes = (await sync.listar("rotinas")) as any[];
+    expect(antes.some((x) => x.unidade === "min" && /^sono/i.test(x.nome))).toBe(false);
+    const r = abrir("/ajustes/cartoes");
+    await pronto();
+    fireEvent.click(await r.findByRole("button", { name: /^Sono\s*horas por noite, com a lua no Hoje/ }));
+    await r.findByText("Novo cartão · Sono");
+    expect(r.queryByLabelText("Unidade")).toBeNull();
+    expect(r.getByLabelText("Meta da noite: 7h30")).toBeInTheDocument();
+    expect(r.getByLabelText("Mínimo da noite: 6h")).toBeInTheDocument();
+    expect((await sync.listar("rotinas")).length).toBe(antes.length);
+    await act(async () => { fireEvent.click(r.getByRole("button", { name: "Salvar rotina" })); await new Promise((x) => setTimeout(x, 200)); });
+    const nova = ((await sync.listar("rotinas")) as any[]).find((x) => x.nome === "Sono");
+    expect(nova).toMatchObject({ unidade: "min", quantidade_completa: 450, quantidade_minima: 360, area: "corpo", conta_para_o_dia: false,
+      versao_completa: "7h30 de sono", versao_minima: "6h de sono" });
+    expect(((await sync.obter("preferencias", USER)) as any).cartoes_hoje).toContain(nova.id);
+    await waitFor(() => expect(r.queryByRole("button", { name: /^Sono\s*horas por noite/ })).toBeNull());
+  });
+
   it("Números do Hoje: escolher dois grava numeros_hoje", async () => {
     aplicarModoJogo(false);
     const r = abrir("/ajustes/numeros");

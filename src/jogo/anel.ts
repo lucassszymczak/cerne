@@ -39,10 +39,14 @@ export function fraseDoAnel({ pct, faltam, total }: AnelDoDia): string {
   return `Passou da metade. ${falta}`;
 }
 
-/** Opacidade das três luzes da paisagem: a noite fica embaixo, sempre. O dia já começa clareando. */
+/**
+ * Opacidade das duas luzes da paisagem sobre a noite (que fica embaixo, sempre).
+ * O dia já começa com luz: o amanhecer fica inteiro desde 0%, e a luz do dia vai de
+ * 0,45 em 0% a 1 em 100%. A paisagem clareia conforme o dia avança.
+ */
 export function luzesDaPaisagem(pct: number) {
   const lim = (x: number) => Math.max(0, Math.min(1, x));
-  return { amanhecer: lim(.25 + (pct / 35) * .75), por: lim((pct - 45) / 50) };
+  return { amanhecer: 1, por: lim(.45 + (pct / 100) * .55) };
 }
 
 /** A frase ao lado do anel: a leitura do Sono; sem dados, a de outro cartão; senão, a padrão. */

@@ -1,7 +1,7 @@
 // Números do Hoje (Etapa 8b): "feitos hoje" e "dia do ano" sempre, mais 2 escolhidos em Ajustes.
 import type { Jogo } from "../app/dados";
 import {
-  diasFeitosNoAno, diasSemNoMes, focoNaSemana, guardadoNoAno, habitoDoDiasSem, horasEMinutos, mediaDeSono, somaNoAno, unidadeDe,
+  diasFeitosNoAno, diasSemNoMes, focoNaSemana, guardadoNoAno, habitoDoDiasSem, horasDoSono, horasEMinutos, mediaDeSono, somaNoAno, unidadeDe,
   type Cartao, type DadosCartao,
 } from "../jogo";
 import { nomeDoMes, numero } from "../ui/textos";
@@ -45,7 +45,7 @@ export function opcoesDeNumeros(jogo: Jogo, todos: Cartao[], d: DadosCartao): Op
   const sono = todos.find((x) => x.tipo === "sono");
   if (sono) out.push({ chave: "sono", rotulo: "Média de sono", calcular: () => {
     const m = mediaDeSono(sono, d.registros.registros, hoje);
-    return { valor: m == null ? "—" : horasEMinutos(m), legenda: m == null ? "média de sono · sem noites registradas" : "média de sono em 7 dias" };
+    return { valor: m == null ? "—" : horasDoSono(m), legenda: m == null ? "média de sono · sem noites registradas" : "média de sono em 7 dias" };
   } });
   return out;
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link } from "react-router-dom";
 import { IconArrowRight, IconCheck, IconMinus } from "@tabler/icons-react";
 import { animacoesLigadas } from "../../app/tema";
-import { horasEMinutos } from "../../jogo";
+import { horasDoSono } from "../../jogo";
 import { passoDoCopo, pintarCopo, type EstadoCopo } from "./copo";
 import { A0, A1, HORAS_MAX, anguloDasHoras, arco, pintarLua, polar } from "./lua";
 
@@ -95,7 +95,7 @@ export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gra
     return Math.round(h * 4) * 15; // passos de 15 min
   };
   const a = anguloDasHoras(horas), p = polar(a);
-  const texto = min >= metaMin ? "Boa noite de sono." : min >= metaMin - 60 ? "Quase na meta." : "Noite curta. Vá com calma.";
+  const texto = min <= 0 ? "Registre a sua noite." : min >= metaMin ? "Boa noite de sono." : min >= metaMin - 60 ? "Quase na meta." : "Noite curta. Vá com calma.";
   const salvar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -103,14 +103,14 @@ export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gra
     if (d && ac) { gravarHoras(d, ac); setCampos(false); }
   };
   return (
-    <Carta id="n-t-sono" titulo="Sono" para={para} lado={`meta ${horasEMinutos(metaMin)}`} className="n-sono">
+    <Carta id="n-t-sono" titulo="Sono" para={para} lado={`meta ${horasDoSono(metaMin)}`} className="n-sono">
       <div className="n-palco">
         <canvas ref={canvas} aria-hidden="true" />
         <svg ref={svg} viewBox="0 0 200 170">
           <path d={arco(A0, A1)} fill="none" stroke="#fff" strokeOpacity=".24" strokeWidth="5" strokeLinecap="round" />
           <path d={arco(A0, Math.max(a, A0 + .01))} fill="none" stroke="#A9A6FF" strokeWidth="5" strokeLinecap="round" />
           <g className="n-bolinha" role="slider" tabIndex={0} aria-label="Horas de sono" aria-valuemin={0} aria-valuemax={HORAS_MAX * 60}
-            aria-valuenow={min} aria-valuetext={horasEMinutos(min)} transform={`translate(${p[0]} ${p[1]})`}
+            aria-valuenow={min} aria-valuetext={horasDoSono(min)} transform={`translate(${p[0]} ${p[1]})`}
             onPointerDown={(e) => { (e.currentTarget as Element).setPointerCapture(e.pointerId); setArrastando(doPonteiro(e)); e.preventDefault(); }}
             onPointerMove={(e) => { if (arrastando != null) setArrastando(doPonteiro(e)); }}
             onPointerUp={() => { if (arrastando != null) { soltar(arrastando); setArrastando(null); } }}
@@ -133,7 +133,7 @@ export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gra
         </form>
       ) : (
         <>
-          <button type="button" className="n-val" onClick={() => setCampos(true)} aria-label={`${horasEMinutos(min)} de sono. Mudar as horas de deitar e acordar`}>{horasEMinutos(min)}</button>
+          <button type="button" className="n-val" onClick={() => setCampos(true)} aria-label={`${horasDoSono(min)} de sono. Mudar as horas de deitar e acordar`}>{horasDoSono(min)}</button>
           <p className="n-sub">{texto}</p>
         </>
       )}

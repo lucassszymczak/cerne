@@ -11,8 +11,8 @@ import {
   escorreguei, fiqueiSem, gravarRotina, incluirNoHoje, gravarSono, marcarRotina, novoId, rotinaDoCartaoNovo, somarQuantidade, type CartaoNovo,
 } from "../app/acoes";
 import {
-  AREAS, cartaoDaRotina, cartoesDoHoje, CARTAO_FOCO, diasFeitosNoAno, diasSemNoMes, ehSemanaLeve, focoNaSemana, habitoDoDiasSem,
-  horasEMinutos, leituraDosDados, registroDoDia, resumoParaClaude, semanaDoCartao, somaNoAno, unidadeDe, valorNoDia,
+  AREAS, cartaoDaRotina, ehSono, cartoesDoHoje, CARTAO_FOCO, diasFeitosNoAno, diasSemNoMes, ehSemanaLeve, focoNaSemana, habitoDoDiasSem,
+  horasDoSono, horasEMinutos, leituraDosDados, registroDoDia, resumoParaClaude, semanaDoCartao, somaNoAno, unidadeDe, valorNoDia,
   type Area, type Cartao, type DadosCartao,
 } from "../jogo";
 import { IconeBrilho, type NomeIcone } from "../ui/Icones";
@@ -108,9 +108,9 @@ function CartaoMini({ jogo, c, d }: { jogo: Jogo; c: Cartao; d: DadosCartao }) {
     extra = <Barra valor={v.valor} meta={d.metaFocoMin} rotulo={`${v.valor} de ${d.metaFocoMin} minutos de foco hoje`} />;
   } else if (c.tipo === "sono") {
     const det = (reg as { detalhe?: { deitou?: string } } | undefined)?.detalhe;
-    numero = <span className="mini-num">{v.valor ? horasEMinutos(v.valor) : "—"}</span>;
-    sub = `meta ${horasEMinutos(v.meta ?? 0)}${det?.deitou ? ` · deitou ${det.deitou}` : v.valor ? "" : " · registre a noite"}`;
-    extra = <Barra valor={v.valor} meta={v.meta ?? 1} rotulo={`${horasEMinutos(v.valor)} de ${horasEMinutos(v.meta ?? 0)} de sono`} />;
+    numero = <span className="mini-num">{v.valor ? horasDoSono(v.valor) : "—"}</span>;
+    sub = `meta ${horasDoSono(v.meta ?? 0)}${det?.deitou ? ` · deitou ${det.deitou}` : v.valor ? "" : " · registre a noite"}`;
+    extra = <Barra valor={v.valor} meta={v.meta ?? 1} rotulo={`${horasDoSono(v.valor)} de ${horasDoSono(v.meta ?? 0)} de sono`} />;
   } else if (c.tipo === "quantidade") {
     numero = <><span className="mini-num">{v.valor}</span><span className="mini-de"> de {v.meta}</span></>;
     sub = `${unidadeDe(r!.unidade, 2)}${r!.unidade === "paginas" ? " hoje" : ""}`;
@@ -180,7 +180,7 @@ export function TelaCartoes({ jogo }: { jogo: Jogo }) {
 
 function descricaoDoCartao(c: Cartao, v: ReturnType<typeof valorNoDia>, metaFoco: number) {
   if (c.tipo === "foco") return `Quantidade · meta ${horasEMinutos(metaFoco)} por dia`;
-  if (c.tipo === "sono") return `Quantidade · meta ${horasEMinutos(v.meta ?? 0)} por noite`;
+  if (c.tipo === "sono") return `Quantidade · meta ${horasDoSono(v.meta ?? 0)} por noite`;
   if (c.tipo === "quantidade") return `Quantidade · meta ${v.meta} ${unidadeDe(c.rotina!.unidade, v.meta ?? 0)} por dia`;
   if (c.tipo === "evitar") return "Dias sem · o hábito é você quem escolhe";
   return `Sim ou não${c.rotina!.conta_para_o_dia ? " · conta para o dia" : ""}`;
@@ -293,16 +293,16 @@ function CorpoSono({ jogo, c, d }: { jogo: Jogo; c: Cartao; d: DadosCartao }) {
   const gravar = (a: string, b: string) => { if (sync && /^\d\d:\d\d$/.test(a) && /^\d\d:\d\d$/.test(b)) void gravarSono(sync, r, jogo.hoje, a, b); };
   return (
     <>
-      <NumeroGrande valor={v.valor ? horasEMinutos(v.valor) : "—"} resto={`de ${horasEMinutos(v.meta ?? 0)} · noite de ${ontem}`} />
-      <Barra valor={v.valor} meta={v.meta ?? 1} rotulo={`${horasEMinutos(v.valor)} de ${horasEMinutos(v.meta ?? 0)} de sono`} />
+      <NumeroGrande valor={v.valor ? horasDoSono(v.valor) : "—"} resto={`de ${horasDoSono(v.meta ?? 0)} · noite de ${ontem}`} />
+      <Barra valor={v.valor} meta={v.meta ?? 1} rotulo={`${horasDoSono(v.valor)} de ${horasDoSono(v.meta ?? 0)} de sono`} />
       <div className="dois">
         <div className="campo-hora"><label className="rotulo" htmlFor={`deitou-${c.id}`}>Deitei</label>
           <input id={`deitou-${c.id}`} type="time" className="campo" value={deitou} onChange={(e) => { setDeitou(e.target.value); gravar(e.target.value, acordou); }} /></div>
         <div className="campo-hora"><label className="rotulo" htmlFor={`acordou-${c.id}`}>Acordei</label>
           <input id={`acordou-${c.id}`} type="time" className="campo" value={acordou} onChange={(e) => { setAcordou(e.target.value); gravar(deitou, e.target.value); }} /></div>
       </div>
-      <span className="legenda">Marcado pela manhã, uma vez por dia: a noite fica no dia em que você acorda. Mínima: {horasEMinutos(v.minima ?? 0)} · completa: {horasEMinutos(v.meta ?? 0)}</span>
-      <Barras7 jogo={jogo} c={c} d={d} formatar={(x) => (x ? horasEMinutos(x) : "sem registro")} />
+      <span className="legenda">Marcado pela manhã, uma vez por dia: a noite fica no dia em que você acorda. Mínima: {horasDoSono(v.minima ?? 0)} · completa: {horasDoSono(v.meta ?? 0)}</span>
+      <Barras7 jogo={jogo} c={c} d={d} formatar={(x) => (x ? horasDoSono(x) : "sem registro")} />
     </>
   );
 }
@@ -488,7 +488,7 @@ function resumoDoCartao(c: Cartao, metaFoco: number, combos: Jogo["combos"]) {
   if (c.tipo === "foco") return `${horasEMinutos(metaFoco)} por dia`;
   const r = c.rotina!;
   const partes: string[] = [];
-  if (c.tipo === "sono") partes.push(`${horasEMinutos(r.quantidade_completa ?? 0)} por noite`);
+  if (c.tipo === "sono") partes.push(`${horasDoSono(r.quantidade_completa ?? 0)} por noite`);
   else if (c.tipo === "quantidade") partes.push(r.unidade === "min" ? `${r.quantidade_completa} min` : `${r.quantidade_completa} ${unidadeDe(r.unidade, r.quantidade_completa ?? 0)}`);
   else if (c.tipo === "evitar") partes.push("dias no mês");
   else partes.push("sim ou não");
@@ -501,9 +501,11 @@ function resumoDoCartao(c: Cartao, metaFoco: number, combos: Jogo["combos"]) {
 export function AjustesCartoes({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const { todos, doHoje } = useCartoes(jogo);
-  const [editando, setEditando] = useState<{ rotina: RotinaApp | null; tipo?: "quantidade" | "simnao" | "evitar" } | null>(null);
+  const [editando, setEditando] = useState<{ rotina: RotinaApp | null; tipo?: "quantidade" | "simnao" | "evitar" | "sono" } | null>(null);
   const ligados = doHoje.map((c) => c.id);
   const desligados = todos.filter((c) => !ligados.includes(c.id));
+  // "Sono" em Novo cartão só aparece enquanto não existe um cartão Sono
+  const temSono = (jogo.tabelas.rotinas as unknown as RotinaApp[]).some((r) => ehSono(r));
   const gravar = (ids: string[]) => sync && void sync.gravar("preferencias", { id: sync.userId, cartoes_hoje: ids });
   const mover = (i: number, d: -1 | 1) => {
     const ids = [...ligados];
@@ -555,6 +557,12 @@ export function AjustesCartoes({ jogo }: { jogo: Jogo }) {
             <IconPlus size={20} stroke={1.8} aria-hidden="true" />
           </button>
         ))}
+        {!temSono && (
+          <button type="button" className="novo-tipo" onClick={() => setEditando({ rotina: null, tipo: "sono" })}>
+            <span><b style={{ fontWeight: 500 }}>Sono</b><span className="legenda">horas por noite, com a lua no Hoje</span></span>
+            <IconPlus size={20} stroke={1.8} aria-hidden="true" />
+          </button>
+        )}
       </section>
       <AjustesNumeros jogo={jogo} />
       {editando && <EditarRotina jogo={jogo} rotina={editando.rotina} tipoNovo={editando.tipo} fechar={() => setEditando(null)} />}

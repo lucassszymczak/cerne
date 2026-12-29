@@ -56,10 +56,10 @@ describe("frase e paisagem", () => {
     expect(fraseDoAnel({ pct: 100, faltam: 0, total: 5 })).toBe("Dia completo.");
   });
   it("amanhecer de 18 a 52%, pôr do sol de 58 a 98%", () => {
-    expect(luzesDaPaisagem(0)).toEqual({ amanhecer: .25, por: 0 });
-    expect(luzesDaPaisagem(35)).toEqual({ amanhecer: 1, por: 0 });
-    expect(luzesDaPaisagem(70).por).toBe(0.5);
+    expect(luzesDaPaisagem(0)).toEqual({ amanhecer: 1, por: .45 });
+    expect(luzesDaPaisagem(50).por).toBeCloseTo(.725);
     expect(luzesDaPaisagem(100)).toEqual({ amanhecer: 1, por: 1 });
+    expect(luzesDaPaisagem(130)).toEqual({ amanhecer: 1, por: 1 });
   });
 });
 

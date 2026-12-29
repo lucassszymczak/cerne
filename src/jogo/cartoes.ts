@@ -82,6 +82,13 @@ export function horasEMinutos(min: number) {
   return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`;
 }
 
+/** Sono sempre em horas, nunca em minutos: 0 = "0h", 45 = "0h45", 450 = "7h30", 480 = "8h". */
+export function horasDoSono(min: number) {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`;
+}
+
 // ---------- Valor de cada dia ----------
 
 /** Dia em que o cartão passou a existir: a primeira versão, a criação ou o primeiro registro. */
@@ -287,7 +294,7 @@ function relacao(a: Cartao, outros: Cartao[], d: DadosCartao, de: Dia, ate: Dia)
   const { b, p1, p2, meta } = melhor;
   const sujeito = a.tipo === "evitar" ? `Você ficou sem ${habitoDoDiasSem(a.nome).toLowerCase()}` : `${a.nome} entrou`;
   if (b.tipo === "sono" && meta != null)
-    return `${sujeito} em ${pct(p1)}% das manhãs depois de dormir ${horasEMinutos(meta)} ou mais, contra ${pct(p2)}% nas outras.`;
+    return `${sujeito} em ${pct(p1)}% das manhãs depois de dormir ${horasDoSono(meta)} ou mais, contra ${pct(p2)}% nas outras.`;
   return `${sujeito} em ${pct(p1)}% dos dias com ${b.nome.toLowerCase()}, contra ${pct(p2)}% nos outros.`;
 }
 
@@ -309,7 +316,7 @@ function diaMaisFraco(a: Cartao, d: DadosCartao, ate: Dia): string | null {
   return `${dia} é o dia em que ${comArtigo(a.nome)} mais fica de fora.`;
 }
 
-const formatar = (c: Cartao, x: number) => (c.tipo === "sono" ? horasEMinutos(x) : `${Math.round(x)}`);
+const formatar = (c: Cartao, x: number) => (c.tipo === "sono" ? horasDoSono(x) : `${Math.round(x)}`);
 const porDia = (c: Cartao, x: number) =>
   c.tipo === "sono" ? "por noite" : c.tipo === "foco" ? "min por dia" : `${unidadeDe(c.rotina?.unidade, x)} por dia`;
 
@@ -394,9 +401,9 @@ export function resumoParaClaude(c: Cartao, d: DadosCartao, hoje: Dia): string {
   const dias = forte && fraco && forte.t !== fraco.t ? `, dia mais forte ${SEMANA[forte.dow]}, mais fraco ${SEMANA[fraco.dow]}` : "";
   let meta: string, mediaTxt = "";
   if (c.tipo === "sono") {
-    meta = `meta de ${horasEMinutos(v.meta ?? 0)} por noite${v.minima ? ` (mínima ${horasEMinutos(v.minima)})` : ""}`;
+    meta = `meta de ${horasDoSono(v.meta ?? 0)} por noite${v.minima ? ` (mínima ${horasDoSono(v.minima)})` : ""}`;
     const noites = pa.filter((p) => p.valor > 0);
-    if (noites.length) mediaTxt = `, média de ${horasEMinutos(media(noites.map((p) => p.valor)))} por noite`;
+    if (noites.length) mediaTxt = `, média de ${horasDoSono(media(noites.map((p) => p.valor)))} por noite`;
   } else if (c.tipo === "foco") {
     meta = `meta de ${horasEMinutos(d.metaFocoMin)} de foco por dia`;
     mediaTxt = `, média de ${Math.round(media(pa.map((p) => p.valor)))} min por dia`;

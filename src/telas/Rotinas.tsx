@@ -5,7 +5,7 @@ import { IconArrowBackUp, IconPlayerPlayFilled, IconTrendingUp } from "@tabler/i
 import { useSessao } from "../app/sessao";
 import { marcarRotina, somarQuantidade } from "../app/acoes";
 import type { Jogo, RotinaApp } from "../app/dados";
-import { domingoDe, ehSemanaLeve, registroDoDia, rotinaNaSemana, versaoFeita, type Area } from "../jogo";
+import { domingoDe, ehSono, ehSemanaLeve, registroDoDia, rotinaNaSemana, versaoFeita, type Area } from "../jogo";
 import { IconeBrilho, type NomeIcone } from "../ui/Icones";
 import { Check, Explica } from "../ui/Jogo";
 import { NOME_AREA } from "../ui/textos";
@@ -121,7 +121,7 @@ function LinhaRotina({ jogo, r, domingo, leve }: { jogo: Jogo; r: RotinaApp; dom
         </button>
         {v ? (
           <button type="button" className="marcar" aria-pressed="true" aria-label={`Desmarcar ${r.nome}`} onClick={() => marcar(null)}><span><Check /></span></button>
-        ) : r.unidade === "min" ? (
+        ) : r.unidade === "min" && !ehSono(r as never) ? (
           <Link to={`/foco?rotina=${r.id}&min=45`} className="pilula" aria-label={`Começar ${r.nome} no foco`}>
             <IconPlayerPlayFilled size={13} aria-hidden="true" />{r.quantidade_completa} min
           </Link>

@@ -87,7 +87,7 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - **Botão "…":** versões; Missões, Foco, Escrever, Mural; Temporada e Loja (só com o jogo ligado); Ajustes; e o estado da sincronização.
 - **Telas que não mudam** (Missões, Foco, Escrever, Mural, Temporada, Loja, Dinheiro, Revisão, Metas, Ajustes, rituais) abrem dentro da casca nova, sobre a paisagem, com um botão de voltar.
 - **Paisagem:** ocupa o fundo inteiro e muda com o anel do dia. Três imagens já existentes empilhadas, da estação atual: `public/floresta/<estacao>/cena-noite.webp`, `cena-amanhecer.webp` e `cena-por.webp`.
-  - Opacidade do amanhecer: `0,25 + (p / 35) × 0,75`, entre 0 e 1. Do pôr do sol: `(p − 45) / 50`, entre 0 e 1. `p` é a % do dia.
+  - O dia já começa com luz e clareia até 100% (decisão do Lucas, 29/12). Opacidade do amanhecer: 1, sempre. Da luz do dia (`cena-por`): `0,45 + (p / 100) × 0,55`, entre 0 e 1. `p` é a % do dia.
   - Passagem de 1,6 s só na opacidade. Sem véu por cima: veja `docs/novo-cerne-luz.md`.
   - A partir de 900 px, use `cena-<luz>-larga.webp` quando o arquivo existir; até lá, a vertical, como no protótipo.
 - **Temas e fundos:** os 5 temas continuam, e cada um traz a cor de destaque (`--acc`, `--acc2`, `--ink`) e o próprio fundo. São 10 fundos, com troca livre em Aparência. Tudo em `docs/novo-cerne-fundos.md`. As imagens acima são as do fundo `campos`.

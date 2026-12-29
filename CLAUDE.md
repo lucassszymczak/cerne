@@ -321,7 +321,7 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
   - `cartoes_hoje` (lista ordenada: `foco` ou o id de uma rotina);
   - `numeros_hoje` (os 2 números escolhidos para o topo do Hoje);
   - `meta_foco_min` (padrão 90).
-- `rotinas` ganha `tipo` (`fazer` ou `evitar`; padrão `fazer`; não muda depois de criada). A `unidade` aceita também `copos`, em `rotinas` e em `rotinas_versoes`. O Sono usa `min`, mostrado em horas.
+- `rotinas` ganha `tipo` (`fazer` ou `evitar`; padrão `fazer`; não muda depois de criada). A `unidade` aceita também `copos`, em `rotinas` e em `rotinas_versoes`. O Sono usa `min`, mostrado em horas. Decisão do Lucas (29/12): a tela nunca mostra nem pede o Sono em minutos (`horasDoSono`: 0h, 0h45, 7h30); no editor, "Meta da noite" e "Mínimo da noite" com − e + de 15 min, de 1h a 12h, e o mínimo nunca passa da meta. Ajustes › Novo cartão oferece "Sono" enquanto ele não existe, e só cria ao salvar. `horasEMinutos` (Foco) não muda.
 - `rotinas_registro` ganha `detalhe` (opcional; no Sono, a hora em que deitou e a hora em que acordou).
 - `missoes` ganha `hora` (opcional).
 - `metas`:
@@ -796,7 +796,7 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 
 **Visual**
 - **Nada se acessa deslizando para o lado no celular.** No computador, o Hoje cabe numa tela.
-- **Fundo:** uma paisagem que vai da noite ao dia completo conforme o anel. São 10, e cada tema traz a sua: Brasa, campos de araucárias; Ametista, serra com bruma; Meia-noite, cidade; Grafite, janela com chuva; Petróleo, mata e cachoeira. Lago, mar, estrada, mesa e sala se escolhem em Aparência (`preferencias.fundo`). Só os campos mudam com a estação. Detalhes em `docs/novo-cerne-fundos.md`. **Luz clara (decisão do Lucas, 29/12):** a paisagem fica sem véu; a leitura vem do vidro e de uma sombra só atrás do cabeçalho. As telas antigas dentro da casca nova ficam com a paisagem desfocada e mais escura. Detalhes em `docs/novo-cerne-luz.md`.
+- **Fundo:** uma paisagem que já começa com luz e clareia até 100% conforme o anel (decisão do Lucas, 29/12: amanhecer inteiro desde 0%; luz do dia de 0,45 em 0% a 1 em 100%). São 10, e cada tema traz a sua: Brasa, campos de araucárias; Ametista, serra com bruma; Meia-noite, cidade; Grafite, janela com chuva; Petróleo, mata e cachoeira. Lago, mar, estrada, mesa e sala se escolhem em Aparência (`preferencias.fundo`). Só os campos mudam com a estação. Detalhes em `docs/novo-cerne-fundos.md`. **Luz clara (decisão do Lucas, 29/12):** a paisagem fica sem véu; a leitura vem do vidro e de uma sombra só atrás do cabeçalho. As telas antigas dentro da casca nova ficam com a paisagem desfocada e mais escura. Detalhes em `docs/novo-cerne-luz.md`.
 - **Vidro:** `linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04))` sobre rgba(18,13,26,.52); borda rgba(255,255,255,.2); reflexo `inset 0 1px 0 rgba(255,255,255,.34)`; `blur(18px) saturate(150%) brightness(.57)`; raio 26.
 - **Tipografia:** só Outfit. Título da tela 30 px (38 no computador), 600; número do anel 58 (72), 600; título de cartão 17, 600; corpo 15; mínimo de 13. A Doto e a Courier ficam no Antigo e na máquina de escrever.
 - **Espaços:** entre cartões, 12 a 14; dentro do cartão, 14 a 16. Botão: altura 44, raio 999. Botão principal: degradê `--acc` → `--acc2`, um por tela.

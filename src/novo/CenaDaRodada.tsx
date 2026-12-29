@@ -24,6 +24,7 @@ export function CenaDaRodada({ fundo, cena, passo, estacao, arvores }: {
   return (
     <span className={`n-cena n-cena-${cena.modo}`} role="img" aria-label={alt} data-passo={passo}>
       {cena.modo === "arvore" || fundo === "campos" ? <Arvores estacao={estacao} arvores={arvores} />
+        : cena.modo === "passos" ? <Passos fundo={fundo} cena={cena} passo={passo} />
         : cena.modo === "revela" ? <Revela fundo={fundo} cena={cena} passo={passo} novo={novo} />
         : <Trilha fundo={fundo} cena={cena} passo={passo} novo={novo} />}
     </span>
@@ -71,6 +72,24 @@ function Trilha({ fundo, cena, passo, novo }: { fundo: Fundo; cena: CenaJson; pa
       ))}
       {passo >= 5 && cena.final?.ponto && <i className="n-final" style={pos(cena.final.ponto)} />}
       {cena.barco && barco && <img className="n-barco" src={arquivoDoFundo(fundo, "barco.webp")} alt="" style={pos(barco)} />}
+    </span>
+  );
+}
+
+/** passos: uma imagem pronta por dia vencido (passo-0 a passo-5); a anterior fica embaixo na troca. */
+function Passos({ fundo, cena, passo }: { fundo: Fundo; cena: CenaJson; passo: number }) {
+  const [antes, setAntes] = useState<number | null>(null);
+  const ultimo = useRef(passo);
+  useEffect(() => {
+    if (passo === ultimo.current) return;
+    setAntes(ultimo.current); ultimo.current = passo;
+    const id = setTimeout(() => setAntes(null), 750);
+    return () => clearTimeout(id);
+  }, [passo]);
+  return (
+    <span className="n-quadro" style={quadro(cena)}>
+      {antes != null && <img className="n-fundo" src={arquivoDoFundo(fundo, `passo-${antes}.webp`)} alt="" />}
+      <img key={passo} className={`n-fundo${antes != null ? " n-revela novo" : ""}`} src={arquivoDoFundo(fundo, `passo-${passo}.webp`)} alt="" />
     </span>
   );
 }

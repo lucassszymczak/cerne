@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FUNDOS, MODO_PADRAO, type Fundo } from "../jogo";
 
 export interface CenaJson {
-  modo: "trilha" | "revela" | "arvore";
+  modo: "trilha" | "revela" | "passos" | "arvore";
   /** Pontos de 0 a 1 sobre a imagem: um por passo. */
   pontos?: [number, number][];
   /** Áreas que a máscara revela (modo revela): [x, y, largura, altura] de 0 a 1. */
@@ -17,6 +17,10 @@ export interface CenaJson {
   final?: { ponto?: [number, number]; brilho?: boolean };
   /** Veleiro em imagem à parte (barco.webp). */
   barco?: boolean;
+  /** Altura do fundo da tela no object-position (0 a 1; padrão 0,27). */
+  alturaDoFundo?: number;
+  /** Reforço de leitura fixo para a arte já tratada (0 a 1); sem ele, vale a conta padrão. */
+  reforco?: number;
   /** Gotas no vidro por cima (janela). */
   gotas?: boolean;
 }

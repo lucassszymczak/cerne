@@ -1,7 +1,7 @@
 // Paisagem do Novo Cerne: três luzes do mesmo fundo empilhadas. A noite fica embaixo;
 // amanhecer e dia aparecem conforme a % do dia. Só a opacidade muda.
 // Os campos usam a arte da estação (public/floresta); os outros, public/fundos/<slug>.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { luzesDaPaisagem, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
 import { useAparencia } from "../app/tema";
 import { useFundoEscolhido } from "../app/fundo";
@@ -34,13 +34,14 @@ function Img({ srcs, opacity }: { srcs: string[]; opacity?: number }) {
 
 function Camadas({ f, estacao, pct, larga }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean }) {
   const l = luzesDaPaisagem(pct);
+  const cena = useArte([f]).cena(f), alt = cena?.alturaDoFundo;
   return (
-    <div className={`n-luzes${f === "campos" ? "" : " n-novo-fundo"}`} data-fundo={f}>
+    <div className={`n-luzes${f === "campos" ? "" : " n-novo-fundo"}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
       <Img srcs={fontes(f, estacao, "noite", larga)} />
       <Img srcs={fontes(f, estacao, "amanhecer", larga)} opacity={l.amanhecer} />
       <Img srcs={fontes(f, estacao, "dia", larga)} opacity={l.por} />
       {/* leitura: quanto mais claro o céu, mais escura a parte de cima (4,5:1 em 0, 50 e 100%) */}
-      <i className="n-reforco" style={{ opacity: Math.max(.35, l.por, l.amanhecer * .6) }} />
+      <i className="n-reforco" style={{ opacity: cena?.reforco ?? Math.max(.35, l.por, l.amanhecer * .6) }} />
     </div>
   );
 }

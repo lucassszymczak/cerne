@@ -24,6 +24,8 @@ let S = {
   ].map((e, i) => ({ id: i + 1, d: e[0], h: e[1], n: e[2], t: e[3], a: e[4], ok: !!e[5] || e[0] < 21, av: 10 })),
   sem: [["Ligar para o contador", "financas", 0.5], ["Comprar o presente", "marido", 1], ["Escolher o próximo livro", "conhecimento", 0.5]].map((m, i) => ({ id: 900 + i, t: m[0], a: m[1], n: m[2] })),
 };
+const TEMAS = { brasa: ["Brasa", "#F4A27E", "#F6CD82", "#2A0F07", "campos"], ametista: ["Ametista", "#F5A3D3", "#A5B8FF", "#1B0F2A", "bruma"], meianoite: ["Meia-noite", "#7DD3FC", "#B4BCFF", "#06152B", "cidade"], grafite: ["Grafite", "#FBC25E", "#E4E4E7", "#1C1405", "janela"], petroleo: ["Petróleo", "#74EBCB", "#9CC9FF", "#03211A", "cachoeira"] };
+let tema = "brasa", fundo = "campos", pCeu = 0, rafC;
 let modo = innerWidth >= 1000 ? "pc" : "cel", prox = 1000, aba = "hoje", visao = "dia", dia = HOJE, agVer = "nova", venceu = false;
 window.claude?.hot?.snapshot?.(() => ({ S, aba, visao, dia, prox }));
 const antes = window.claude?.hot?.data; if (antes?.S) ({ S, aba, visao, dia, prox } = antes);
@@ -142,6 +144,17 @@ function pintaSono() {
   t.onclick = () => { if (moveu) { moveu = false; return; } muda(!S.treino); };
 }
 
+/* ---------- fundo e tema ---------- */
+function pintaCeu() { if (fundo === "campos") return; const w = innerWidth / innerHeight, L = Math.min(160, 120 * w), x = lim(FUNDOS.info[fundo][2] - L / 2, 0, 160 - L); $("#cs").innerHTML = `<svg viewBox="${x} 0 ${L} 120" preserveAspectRatio="xMidYMin slice">${FUNDOS.cena[fundo](pCeu)}</svg>`; }
+function clareia(p) { cancelAnimationFrame(rafC); const a = pCeu, t0 = performance.now(); if (calmo || fundo === "campos") { pCeu = p; return pintaCeu(); } let u = 0; const f = (t) => { const k = lim((t - t0) / 1600, 0, 1); if (t - u > 45 || k === 1) { u = t; pCeu = a + (p - a) * k * (2 - k); pintaCeu(); } if (k < 1) rafC = requestAnimationFrame(f); }; rafC = requestAnimationFrame(f); }
+function veste() {
+  const t = TEMAS[tema], r = document.documentElement.style; r.setProperty("--acc", t[1]); r.setProperty("--acc2", t[2]); r.setProperty("--ink", t[3]);
+  const e = fundo !== "campos"; $("#ceu").classList.toggle("esb", e); $(".flor").classList.toggle("esb", e); pintaCeu();
+  $("#tms").innerHTML = Object.entries(TEMAS).map(([k, v]) => `<button data-tm="${k}" aria-pressed="${k === tema}" style="--a:${v[1]};--b:${v[2]}"><i></i>${v[0]}</button>`).join("");
+  $("#fds").innerHTML = Object.entries(FUNDOS.info).map(([k, v]) => `<button data-fd="${k}" aria-pressed="${k === fundo}">${k === "campos" ? '<img src="img/cena-por.webp" alt="">' : `<svg viewBox="0 18 160 74" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FUNDOS.cena[k](.6)}</svg>`}<span>${v[0]}</span></button>`).join("");
+}
+$("#dMais").addEventListener("click", (e) => { const t = e.target.closest("[data-tm]"), f = e.target.closest("[data-fd]"); if (!t && !f) return; if (t) { tema = t.dataset.tm; fundo = TEMAS[tema][4]; } else fundo = f.dataset.fd; pCeu = Math.max(0, ultP) / 100; const y = $("#dMais").scrollTop; veste(); tudo(); $("#dMais").scrollTop = y; $(t ? `[data-tm="${tema}"]` : `[data-fd="${fundo}"]`).focus({ preventScroll: true }); });
+
 /* ---------- hoje ---------- */
 const itens = () => [...S.top.map((t) => +t[2]), Math.min(1, S.agua / 8), Math.min(1, S.sono / 7), +S.treino, ...S.hab.map((h) => +h[3])];
 let pMostra = 0, rafP;
@@ -150,7 +163,7 @@ let ultP = -1;
 const listar = (el, L, tipo) => { el.innerHTML = L.map((x, i) => `<li><button class="item" data-i="${i}" aria-pressed="${tipo ? x[3] : x[2]}"><span class="bola">${ic("ok")}</span><span>${esc(x[0])}${tipo ? `<small>${S.dificil ? "mínima: " + x[2] : x[1]}</small>` : ""}</span></button></li>`).join(""); };
 function hoje() {
   const I = itens(), p = Math.round(I.reduce((a, b) => a + b, 0) / I.length * 100), falta = I.filter((x) => x < 1).length;
-  if (p !== ultP) { ultP = p; sobe(p); const C = 2 * Math.PI * 84;["#arco", "#arcoG"].forEach((s) => { $(s).style.strokeDasharray = C; $(s).style.strokeDashoffset = C * (1 - Math.max(p, .5) / 100); }); $("#anelrot").setAttribute("aria-label", `${p}% do dia concluído`); $("#c1").style.opacity = lim((p - 18) / 34, 0, 1); $("#c2").style.opacity = lim((p - 58) / 40, 0, 1); }
+  if (p !== ultP) { ultP = p; sobe(p); const C = 2 * Math.PI * 84;["#arco", "#arcoG"].forEach((s) => { $(s).style.strokeDasharray = C; $(s).style.strokeDashoffset = C * (1 - Math.max(p, .5) / 100); }); $("#anelrot").setAttribute("aria-label", `${p}% do dia concluído`); $("#c1").style.opacity = lim((p - 18) / 34, 0, 1); $("#c2").style.opacity = lim((p - 58) / 40, 0, 1); clareia(p / 100); }
   $("#frase").textContent = aba === "agenda" ? titAg() : aba === "vida" ? "Como está cada área?" : aba === "ano" ? "5 de 6 metas no ritmo." : falta === 0 ? "Dia completo." : p < 50 ? `Em movimento. Faltam ${falta}.` : `Passou da metade. ${falta === 1 ? "Falta 1" : "Faltam " + falta}.`;
   $("#data").textContent = "quinta, 21 de janeiro";
   $("#aguaN").textContent = `${S.agua} de 8`; $("#treinoN").textContent = `${S.treino ? 4 : 3} de 5 na semana`;
@@ -160,9 +173,10 @@ function hoje() {
   const D = $("#dificil"); D.setAttribute("aria-pressed", S.dificil); D.classList.toggle("on", S.dificil); D.textContent = S.dificil ? "Versão mínima" : "Dia difícil?";
   const v = S.top[0][2] && S.treino && S.hab[0][3] && S.hab[1][3], n = 4 + +v;
   $("#segs").innerHTML = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("");
-  $("#florT").textContent = v ? "Virou árvore." : "4 de 5 dias"; $("#florS").textContent = v ? "Rodada vencida. Ela fica na sua floresta." : "Vença hoje e a muda vira árvore. Se não der, ela continua aqui.";
+  const I0 = FUNDOS.info[fundo]; $("#florR").textContent = `Rodada 2 · ${I0[3]}`; $("#florT").textContent = v ? I0[5] : "4 de 5 dias"; $("#florS").textContent = v ? `Rodada vencida. ${I0[6]}` : `${I0[4]} Se não der, você fica onde está.`;
+  const kt = fundo + n; if (fundo !== "campos" && $("#kt").dataset.k !== kt) { $("#kt").dataset.k = kt; const g = (m) => `<svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMid ${m}">${FUNDOS.cartao[fundo](n)}</svg>`; $("#kt").innerHTML = g("slice") + g("meet"); }
   $("#aMuda").style.cssText = `left:72%;height:62%;opacity:${v ? 0 : 1};transform:scale(${v ? 1.25 : 1})`; $("#aArv").style.cssText = `left:72%;height:96%;opacity:${v ? 1 : 0};transform:scale(${v ? 1 : .62})`;
-  if (v && !venceu) { confete($(".flor")); avisa("Dia vencido. A muda virou árvore."); } venceu = v;
+  if (v && !venceu) { confete($(".flor")); avisa(`Dia vencido. ${FUNDOS.info[fundo][5]}`); } venceu = v;
   const no = S.notas.filter(Boolean); $("#notaVida").textContent = no.length === 8 ? Math.round(no.reduce((a, b) => a + b) / 8 * 10) : `${no.length}/8`;
 }
 const troca = (el, L, k, tipo) => (el.onclick = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; const x = L()[b.dataset.i]; x[k] = !x[k]; b.setAttribute("aria-pressed", x[k]); tudo(); });
@@ -292,7 +306,7 @@ $("#arl").onclick = (e) => { const b = e.target.closest("[data-n]"); if (!b) ret
 
 /* ---------- ano ---------- */
 $("#ms").innerHTML = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"].map((m) => `<span>${m}</span>`).join("");
-$("#anosvg").innerHTML = Array.from({ length: 365 }, (_, i) => { const p = i < 20 ? 8 + ((i * 7919) % 17) : i === 20 ? 26 : 12; return `<rect x="${i * 3}" y="${26 - p}" width="1.9" height="${p}" fill="${i < 20 ? "#F4A27E" : i === 20 ? "#fff" : "rgba(255,255,255,.26)"}"/>`; }).join("");
+$("#anosvg").innerHTML = Array.from({ length: 365 }, (_, i) => { const p = i < 20 ? 8 + ((i * 7919) % 17) : i === 20 ? 26 : 12; return `<rect x="${i * 3}" y="${26 - p}" width="1.9" height="${p}" fill="${i < 20 ? "var(--acc)" : i === 20 ? "#fff" : "rgba(255,255,255,.26)"}"/>`; }).join("");
 
 /* ---------- meu 2027 ---------- */
 $("#mts").innerHTML = [["corpo", "Correr 1.000 km", 62, 1000, "62 de 1.000 km"], ["conhecimento", "Ler 24 livros", 2, 24, "2 de 24 livros"], ["financas", "Guardar R$ 24.000", 1800, 24000, "R$ 1.800"], ["pai", "Brincar em 100 noites", 9, 100, "9 de 100 noites"], ["fe", "Orar em 300 dias", 19, 300, "19 de 300 dias"], ["marido", "24 jantares a dois", 1, 24, "1 de 24"]].map(([a, t, v, m, x]) => { const p = v / m * 100, ok = p >= 21 / 365 * 100; return `<div class="mt" style="--c:${COR[a]}"><span class="ic">${ic(a)}</span><span>${t}<small>${x} · ${ok ? "no ritmo" : "um pouco atrás"}</small></span><b>${Math.round(p)}%</b><div class="tubo"><i style="width:calc(${p}% - 2px)"></i><u style="left:${21 / 365 * 100}%"></u></div></div>`; }).join("");
@@ -317,7 +331,7 @@ function cabe() {
   const A = $("#app"), M = $("#moldura"), pc = modo === "pc"; A.className = modo; $$("#tam button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === modo));
   if (pc) { const w = document.documentElement.clientWidth, z = Math.min(1, w / 1180), alt = Math.max(732, (innerHeight - 56) / z); A.style.width = w / z + "px"; A.style.setProperty("--alt", (z < 1 ? 740 : alt) + "px"); A.style.transform = z < 1 ? `scale(${z})` : ""; M.style.height = z < 1 ? 740 * z + "px" : ""; }
   else { A.style.width = A.style.transform = M.style.height = ""; }
-  consist(); tudo(); pintaCopo();
+  consist(); tudo(); pintaCopo(); pintaCeu();
 }
 $("#tam").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { modo = b.dataset.t; cabe(); if (modo === "pc" && innerWidth < 700) avisa("Vire o celular de lado para ver maior."); if (aba === "agenda") mostraAgora(); } };
 let lw = innerWidth; addEventListener("resize", () => { if (innerWidth !== lw || modo === "pc") { lw = innerWidth; cabe(); } });
@@ -326,5 +340,5 @@ let lw = innerWidth; addEventListener("resize", () => { if (innerWidth !== lw ||
 if (matchMedia("(hover:hover)").matches && !calmo) $$(".v").forEach((c) => { c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%"); if (c.classList.contains("tilt") && !e.buttons) { c.style.setProperty("--ry", (x - .5) * 9 + "deg"); c.style.setProperty("--rx", (.5 - y) * 7 + "deg"); } }); c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }); });
 
 listar($("#top3"), S.top); listar($("#habs"), S.hab, 1);
-vai(aba); cabe();
+vai(aba); cabe(); veste();
 }

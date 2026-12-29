@@ -15,7 +15,7 @@
 - **Decisões do Lucas (28 e 29/12):**
   1. O Cerne evolui; não é um app novo. Um botão alterna entre **Antigo Cerne** e **Novo Cerne** até ele decidir qual fica.
   2. A agenda é toda nova e tem **botão próprio** (nova ou antiga).
-  3. O cartão grande é a **floresta**.
+  3. O cartão grande **acompanha o cenário**: a árvore nos campos e uma cena própria em cada um dos outros fundos (`docs/novo-cerne-fundos.md`).
   4. No anel do dia, todos os itens têm **o mesmo peso**.
   5. **No celular, nada se acessa deslizando para o lado.**
   6. Todo compromisso tem **hora de começar e de terminar, escolhidas por ele**.
@@ -37,7 +37,8 @@
 | `06-editar-compromisso` | Editor do compromisso |
 | `07-vida` | Roda da Vida com notas |
 | `08-meu-2027` | Metas, consistência, dinheiro e revisão |
-| `09-versoes` | Escolha da versão |
+| `09-versoes` | Escolha da versão, do tema e do fundo |
+| `10-cenas-do-cartao` | As 10 cenas do cartão grande |
 
 ## 3. Stack
 
@@ -61,7 +62,8 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - `preferencias`:
   - `versao_app` text, `antigo` ou `novo`, padrão `antigo`;
   - `versao_agenda` text, `antiga` ou `nova`, padrão `antiga`;
-  - `dia_dificil` date, opcional (vale só se for hoje).
+  - `dia_dificil` date, opcional (vale só se for hoje);
+  - `fundo` text, opcional (vazio = o fundo do tema; veja `docs/novo-cerne-fundos.md`).
 - `missoes`:
   - `duracao_min` smallint, de 5 a 1440, opcional. Missão com hora e sem duração aparece com 30 minutos.
 - `avaliacoes_vida` (nova): `mes` (date, sempre dia 1), `area`, `nota` (smallint de 1 a 10). Única por usuário, mês e área; id por `idDe(userId, "vida", mes, area)`.
@@ -88,7 +90,7 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
   - Opacidade do amanhecer: `(p − 18) / 34`, entre 0 e 1. Do pôr do sol: `(p − 58) / 40`, entre 0 e 1. `p` é a % do dia.
   - Passagem de 1,6 s só na opacidade. Por cima, o véu escuro do protótipo, que garante a leitura.
   - A partir de 900 px, use `cena-<luz>-larga.webp` quando o arquivo existir; até lá, a vertical, como no protótipo.
-- **Temas:** os 5 continuam. No Novo, o tema muda só as cores de destaque (`--acc`, `--acc2`, `--ink`); a paisagem segue o dia.
+- **Temas e fundos:** os 5 temas continuam, e cada um traz a cor de destaque (`--acc`, `--acc2`, `--ink`) e o próprio fundo. São 10 fundos, com troca livre em Aparência. Tudo em `docs/novo-cerne-fundos.md`. As imagens acima são as do fundo `campos`.
 - **⌘K, Ctrl+K e N** continuam abrindo o Anotar rápido.
 
 ## 8. Hoje
@@ -130,7 +132,8 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - Hábitos: tocar no círculo marca na versão completa (ou mínima, em dia difícil) e de novo desmarca; tocar no nome abre o detalhe. Hábito de quantidade mostra o andamento ("6 de 20 páginas").
 - **Caixa de frase**, no fim do cartão: veja a seção 10.
 
-### Floresta
+### Cartão grande
+**O que segue vale para o fundo `campos`.** As cenas dos outros 9 fundos estão em `docs/novo-cerne-fundos.md`.
 - Mostra a rodada: espécie, "4 de 5 dias", a frase do que falta e um segmento por dia da meta (3 na semana leve).
 - Use as imagens e a regra de fase que já existem. A árvore da rodada ao centro-direita; as adultas já ganhas, menores, ao fundo (até 3).
 - **Dia vencido:** a árvore muda de fase (escala e opacidade), o segmento acende, aviso "Dia vencido." e confete só nos casos já previstos no `CLAUDE.md`.
@@ -277,7 +280,7 @@ Trabalhe na branch `novo-cerne`. **Pare ao fim de cada etapa**, mande os prints 
 
 | Etapa | Até | O que entra |
 |---|---|---|
-| **1. Base e Hoje** | 02/01 | migração, versões, casca, paisagem, anel, objetos, Top 3 e hábitos, floresta, agenda de hoje, ano |
+| **1. Base e Hoje** | 02/01 | migração, versões, casca, paisagem, tema e fundo, anel, objetos, Top 3 e hábitos, floresta, agenda de hoje, ano |
 | **2. Agenda** | 05/01 | Dia, Semana, Mês, editor, arrastar, sem horário, frase, avisos, fim da agenda no iPhone |
 | **3. Vida e 2027** | 08/01 | roda com notas, metas, consistência, dinheiro, revisão |
 | **4. Ensaio** | 09/01 | critérios de aceite no iPhone e no computador; o Lucas escolhe com qual versão estreia |

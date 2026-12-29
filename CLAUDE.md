@@ -796,7 +796,7 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 
 **Visual**
 - **Nada se acessa deslizando para o lado no celular.** No computador, o Hoje cabe numa tela.
-- **Fundo:** a paisagem da estação, que vai da noite ao amanhecer e ao pôr do sol conforme o anel. O tema muda só as cores de destaque. Véu sobre a imagem: `linear-gradient(180deg, rgba(14,8,18,.56), rgba(14,8,18,.26) 42%, rgba(12,7,12,.58))`.
+- **Fundo:** uma paisagem que vai da noite ao dia completo conforme o anel. São 10, e cada tema traz a sua: Brasa, campos de araucárias; Ametista, serra com bruma; Meia-noite, cidade; Grafite, janela com chuva; Petróleo, mata e cachoeira. Lago, mar, estrada, mesa e sala se escolhem em Aparência (`preferencias.fundo`). Só os campos mudam com a estação. Detalhes em `docs/novo-cerne-fundos.md`. Véu sobre a imagem: `linear-gradient(180deg, rgba(14,8,18,.56), rgba(14,8,18,.26) 42%, rgba(12,7,12,.58))`.
 - **Vidro:** `linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.045))` sobre rgba(16,11,24,.54); borda rgba(255,255,255,.2); reflexo `inset 0 1px 0 rgba(255,255,255,.34)`; `blur(18px) saturate(150%)`; raio 26.
 - **Tipografia:** só Outfit. Título da tela 30 px (38 no computador), 600; número do anel 58 (72), 600; título de cartão 17, 600; corpo 15; mínimo de 13. A Doto e a Courier ficam no Antigo e na máquina de escrever.
 - **Espaços:** entre cartões, 12 a 14; dentro do cartão, 14 a 16. Botão: altura 44, raio 999. Botão principal: degradê `--acc` → `--acc2`, um por tela.
@@ -810,13 +810,15 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
   | Corpo | #F07A3C | Lazer | #25B8BE |
 
   Sem área: #9A93AB. No compromisso, o fundo é 40% da cor sobre rgba(20,14,28,.88), com texto branco.
+- **Cartão grande:** a rodada em 5 passos, com uma cena própria por fundo (trilha, veleiro, torre, caderno…). É só a forma de mostrar: a árvore da rodada continua na Floresta.
+- **Imagens:** no Novo Cerne, os fundos e as cenas também são realistas, gerados pelo Lucas e tratados pelo estúdio. O Code só copia os arquivos.
 - **Objetos:** copo e lua desenhados por código; tênis em imagem do Lucas (`public/objetos/tenis.webp`), com o SVG do protótipo enquanto ela não chega.
 
 **Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo.
 
 ## O que não fazer
 
-- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
+- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), e no Novo Cerne também nos fundos, nas cenas e no tênis, com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
 - Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
 - Não contar dias seguidos (nem em "dias sem"), não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
 - Não mostrar nenhum número do jogo com o modo jogo desligado.

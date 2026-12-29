@@ -244,7 +244,7 @@ button.pilula:disabled { opacity: .5; cursor: default; }
 .veu { position: fixed; inset: 0; z-index: 40; background: rgba(4,2,8,.55); display: flex; align-items: flex-end; justify-content: center; }
 .folha {
   width: 100%; max-width: 560px; max-height: calc(100dvh - var(--safe-top) - 24px); overflow-y: auto;
-  border-radius: 28px 28px 0 0; background: rgba(8,6,12,.97); border: 1px solid rgba(255,255,255,.14); border-bottom: 0;
+  border-radius: 28px 28px 0 0; background: #08060c; border: 1px solid rgba(255,255,255,.14); border-bottom: 0;
   padding: 20px calc(var(--safe-right) + 18px) calc(var(--safe-bottom) + 20px) calc(var(--safe-left) + 18px);
   display: flex; flex-direction: column; gap: 14px; animation: subir .22s ease both;
 }
@@ -328,6 +328,7 @@ body[data-foco="sim"] .barra, body[data-foco="sim"] .menu { display: none; }
 @media (min-width: 1024px) { body[data-foco="sim"] .app { grid-template-columns: minmax(0, 1fr); } }
 .foco-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .select { appearance: none; -webkit-appearance: none; background-image: none; }
+select.campo { font: inherit; }
 select.campo option { color: #111; }
 
 /* ---------- Rotinas ---------- */

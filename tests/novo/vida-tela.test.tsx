@@ -111,6 +111,47 @@ describe("Vida", () => {
     expect(ids).toEqual([idDe(USER, "vida", JAN, "corpo")]);
   });
 
+  describe("toque na roda", () => {
+    // a roda ocupa 400×400 a partir de (0, 0); Marido fica a 202,5° do topo
+    const roda = async (r: ReturnType<typeof abrir>) => {
+      await r.findByRole("slider", { name: "Marido" }, { timeout: 4000 });
+      const svg = document.querySelector("svg.n-roda-viva") as SVGSVGElement;
+      svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400, right: 400, bottom: 400, x: 0, y: 0, toJSON() {} }) as DOMRect;
+      return svg;
+    };
+    const noMarido = (d: number) => { const a = (202.5 * Math.PI) / 180; return { clientX: 200 + Math.sin(a) * d, clientY: 200 - Math.cos(a) * d }; };
+    const espera = () => act(async () => { await new Promise((x) => setTimeout(x, 150)); });
+
+    it("canto e centro não gravam nota", async () => {
+      const r = abrir("/vida");
+      const svg = await roda(r);
+      for (const pt of [{ clientX: 4, clientY: 4 }, { clientX: 396, clientY: 396 }, { clientX: 200, clientY: 200 }]) {
+        fireEvent.pointerDown(svg, { ...pt, button: 0, pointerId: 1 });
+        fireEvent.pointerUp(svg, { ...pt, button: 0, pointerId: 1 });
+      }
+      await espera();
+      expect(await nota(JAN, "marido")).toBeUndefined();
+    });
+
+    it("o dedo rolando a página (pointercancel) não grava nota", async () => {
+      const r = abrir("/vida");
+      const svg = await roda(r);
+      fireEvent.pointerDown(svg, { ...noMarido(100), button: 0, pointerId: 1 });
+      fireEvent.pointerCancel(svg, { ...noMarido(100), pointerId: 1 });
+      fireEvent.pointerUp(svg, { ...noMarido(100), button: 0, pointerId: 1 });
+      await espera();
+      expect(await nota(JAN, "marido")).toBeUndefined();
+    });
+
+    it("tocar sobre a fatia grava a nota", async () => {
+      const r = abrir("/vida");
+      const svg = await roda(r);
+      fireEvent.pointerDown(svg, { ...noMarido(122), button: 0, pointerId: 1 });
+      fireEvent.pointerUp(svg, { ...noMarido(122), button: 0, pointerId: 1 });
+      await waitFor(async () => expect(await nota(JAN, "marido")).toBe(10));
+    });
+  });
+
   it("a fatia é um slider com setas", async () => {
     const r = abrir("/vida");
     const fatia = await r.findByRole("slider", { name: "Conhecimento" }, { timeout: 4000 });

@@ -69,7 +69,7 @@ export function areaQueMaisCaiu(atual: Partial<Record<Area, number>>, anterior: 
 export function conclusaoDaVida(atual: Partial<Record<Area, number>>, anterior: Partial<Record<Area, number>>):
   { tipo: "faltam"; faltam: number; frase: string } | { tipo: "caiu"; area: Area; frase: string } | { tipo: "nenhuma"; frase: string } {
   const faltam = AREAS.filter((a) => atual[a] == null).length;
-  if (faltam > 0) return { tipo: "faltam", faltam, frase: `Faltam ${faltam} para fechar a avaliação do mês.` };
+  if (faltam > 0) return { tipo: "faltam", faltam, frase: faltam === 1 ? "Falta 1 para fechar a avaliação do mês." : `Faltam ${faltam} para fechar a avaliação do mês.` };
   const caiu = areaQueMaisCaiu(atual, anterior);
   return caiu ? { tipo: "caiu", area: caiu.area, frase: "Que tal uma missão nela no Top 3 de amanhã?" } : { tipo: "nenhuma", frase: "Nenhuma área caiu desde a última avaliação." };
 }

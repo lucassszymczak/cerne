@@ -428,7 +428,7 @@
 .n-vida-meses > span { min-width: 84px; text-align: center; font-size: 15px; }
 .n-vida-leg { margin: 2px 0 0; font-size: 13px; color: var(--n-tx2); }
 .n-roda svg { display: block; width: 100%; max-width: 520px; margin: 4px auto 0; overflow: visible; }
-.n-roda-viva { touch-action: none; }
+.n-roda-viva { touch-action: pan-y; }
 .n-roda-aro { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.2); stroke-width: 1.5; }
 .n-fatia-fundo { fill: rgba(10,7,16,.42); }
 .n-fatia { transform-box: view-box; transform-origin: 200px 200px; transition: transform .35s cubic-bezier(.2,.8,.2,1); stroke: rgba(255,255,255,.28); stroke-width: 1; }
@@ -438,7 +438,7 @@
 .n-fatia-alvo:focus-visible { stroke: var(--acc); stroke-width: 3; }
 .n-roda svg:not(.n-roda-viva) .n-fatia-alvo { cursor: default; }
 .n-roda-rot { color: var(--n-tx); pointer-events: none; }
-.n-roda-rot text { fill: var(--n-tx); font-size: 15px; font-weight: 500; }
+.n-roda-rot text { fill: var(--n-tx); font-size: 14px; font-weight: 500; }
 .n-roda-centro { fill: rgba(12,8,20,.86); stroke: rgba(255,255,255,.26); stroke-width: 1.5; pointer-events: none; }
 .n-roda-num { fill: var(--n-tx); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
 .n-roda-leg { fill: var(--n-tx2); font-size: 12px; pointer-events: none; }

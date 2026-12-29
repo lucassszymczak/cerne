@@ -62,7 +62,7 @@ function LinhaMeta({ meta, pct, risco, linha, ritmo }: { meta: MetaApp; pct: num
         <span className="n-meta-txt"><b>{meta.titulo}</b><small>{linha} · {ritmo ? "no ritmo" : "um pouco atrás"}</small></span>
         <span className="n-meta-pct">{pctTexto(pct)}%</span>
         <span className="n-meta-barra" aria-hidden="true">
-          <i style={{ width: `${Math.max(pct, 1.5)}%`, background: COR_AREA[meta.area] }} />
+          <i style={{ width: `${pct > 0 ? Math.max(pct, 1.5) : 0}%`, background: COR_AREA[meta.area] }} />
           <em style={{ left: `${risco}%` }} />
         </span>
       </Link>

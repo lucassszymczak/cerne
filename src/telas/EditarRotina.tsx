@@ -34,6 +34,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
   const novoSono = !rotina && tipoNovo === "sono";
   // o Sono é reconhecido pelo nome: trocar o nome tiraria o Deitei e o Acordei
   const sono = !!rotina && ehSono(rotina as never);
+  const novoSonoTrava = !rotina && tipoNovo === "sono";
   const todas = (jogo.tabelas.rotinas as unknown as RotinaApp[]);
   const [f, setF] = useState(() => ({
     nome: rotina ? (tipo === "evitar" ? habitoDoDiasSem(rotina.nome) : rotina.nome) : novoSono ? "Sono" : "", area: (rotina?.area ?? "corpo") as Area,
@@ -117,7 +118,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
             <span className="legenda">Conta os dias no mês em que você ficou sem. Escorregar não zera nada.</span></div>
         ) : (
           <div><label className="rotulo" htmlFor="r-nome">Nome</label>
-            {sono ? (
+            {sono || novoSonoTrava ? (
               <>
                 <div className="campo-travado">
                   <input id="r-nome" className="campo" value={f.nome} readOnly aria-describedby="r-nome-trava" />
@@ -176,7 +177,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
             {jogo.combos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select></div>
         <Interruptor rotulo="Conta para o dia" descricao="Entra na rotina mínima (de 1 a 3)." ligado={f.conta_para_o_dia} mudar={(v) => set("conta_para_o_dia", v)} />
-        <Interruptor rotulo="Ativa" descricao={FRASES_TRAVA.desativarRotina} ligado={f.ativa} mudar={(v) => set("ativa", v)} />
+        {rotina && <Interruptor rotulo="Ativa" descricao={f.ativa ? "Em uso. Desligada, sai do Hoje a partir de hoje; os dias anteriores ficam como estão." : FRASES_TRAVA.desativarRotina} ligado={f.ativa} mudar={(v) => set("ativa", v)} />}
         {mudaPlacar && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
         {problema && <span className="apoio" role="status">{problema}</span>}
         <button type="submit" className="botao botao-principal" disabled={!!problema}>Salvar rotina</button>

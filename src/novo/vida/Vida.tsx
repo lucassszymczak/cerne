@@ -17,7 +17,7 @@ import { useAvisoNovo } from "../Aviso";
 const MEIO = 5;
 const CURTO: Partial<Record<Area, string>> = { conhecimento: "Conhecim." };
 // geometria da roda (viewBox 400 × 400)
-const C = 200, R = 140, R0 = 46, PASSO = 360 / AREAS.length;
+const C = 200, R = 122, R0 = 44, PASSO = 360 / AREAS.length;
 const raio = (n: number) => R0 + ((R - R0) * n) / 10;
 const ponto = (ang: number, r: number) => { const a = ((ang - 90) * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)] as const; };
 function fatia(i: number, r: number, r0 = R0) {
@@ -56,11 +56,14 @@ export default function Vida({ jogo }: { jogo: Jogo }) {
     const r = svg.current!.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 400 - C, y = ((e.clientY - r.top) / r.height) * 400 - C;
     const ang = ((Math.atan2(y, x) * 180) / Math.PI + 90 + 360) % 360;
-    return { ang, nota: notaValida(((Math.hypot(x, y) - R0) / (R - R0)) * 10 + 0.5) };
+    const dist = Math.hypot(x, y);
+    // só conta o toque sobre a roda: canto e centro não dão nota
+    return { ang, nota: notaValida(((dist - R0) / (R - R0)) * 10 + 0.5), naRoda: dist >= R0 - 4 && dist <= R + 8 };
   };
   const tocar = (e: PointerEvent) => {
     if (!editavel || e.button > 0) return;
-    const { ang, nota } = ler(e);
+    const { ang, nota, naRoda } = ler(e);
+    if (!naRoda) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     setArraste({ area: AREAS[Math.floor(ang / PASSO) % AREAS.length], nota });
   };
@@ -87,10 +90,10 @@ export default function Vida({ jogo }: { jogo: Jogo }) {
         <p className="n-vida-leg">{anteriorMes ? `pontilhado: ${nomeDoMes(anteriorMes)}` : "sem avaliação anterior"}{editavel ? "" : " · só para ver"}</p>
         <div className="n-roda">
           <svg ref={svg} viewBox="0 0 400 400" className={editavel ? "n-roda-viva" : undefined} onPointerDown={tocar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={() => setArraste(null)}>
-            <circle cx={C} cy={C} r={R + 10} className="n-roda-aro" />
+            <circle cx={C} cy={C} r={R + 8} className="n-roda-aro" />
             {AREAS.map((a, i) => {
               const n = notas[a], p = anteriores[a];
-              const [lx, ly] = ponto((i + 0.5) * PASSO, R + 30);
+              const [lx, ly] = ponto((i + 0.5) * PASSO, R + 50);
               const Icone = ICONE_AREA[a];
               return (
                 <g key={a}>

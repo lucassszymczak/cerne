@@ -53,6 +53,7 @@ describe("frase e paisagem", () => {
     expect(fraseDoAnel({ pct: 0, faltam: 9, total: 9 })).toBe("Dia novo. Faltam 9.");
     expect(fraseDoAnel({ pct: 23, faltam: 9, total: 12 })).toBe("Em movimento. Faltam 9.");
     expect(fraseDoAnel({ pct: 80, faltam: 1, total: 5 })).toBe("Passou da metade. Falta 1.");
+    expect(fraseDoAnel({ pct: 50, faltam: 5, total: 10 })).toBe("Metade do dia. Faltam 5.");
     expect(fraseDoAnel({ pct: 100, faltam: 0, total: 5 })).toBe("Dia completo.");
   });
   it("amanhecer de 18 a 52%, pôr do sol de 58 a 98%", () => {

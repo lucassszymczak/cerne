@@ -36,6 +36,7 @@ export function fraseDoAnel({ pct, faltam, total }: AnelDoDia): string {
   const falta = faltam === 1 ? "Falta 1." : `Faltam ${faltam}.`;
   if (pct === 0) return `Dia novo. ${falta}`;
   if (pct < 50) return `Em movimento. ${falta}`;
+  if (pct === 50) return `Metade do dia. ${falta}`;
   return `Passou da metade. ${falta}`;
 }
 

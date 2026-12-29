@@ -230,6 +230,8 @@ describe("Ajustes › Cartões do seu dia", () => {
     expect(r.queryByLabelText("Unidade")).toBeNull();
     expect(r.getByLabelText("Meta da noite: 7h30")).toBeInTheDocument();
     expect(r.getByLabelText("Mínimo da noite: 6h")).toBeInTheDocument();
+    expect(r.getByLabelText("Nome")).toHaveAttribute("readonly");
+    expect(r.queryByText("Ativa")).toBeNull();
     expect((await sync.listar("rotinas")).length).toBe(antes.length);
     await act(async () => { fireEvent.click(r.getByRole("button", { name: "Salvar rotina" })); await new Promise((x) => setTimeout(x, 200)); });
     const nova = ((await sync.listar("rotinas")) as any[]).find((x) => x.nome === "Sono");

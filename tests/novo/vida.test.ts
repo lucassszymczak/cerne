@@ -48,6 +48,7 @@ describe("Vida", () => {
   it("a conclusão: faltam N, depois a área que caiu ou nenhuma", () => {
     const p = notasDoMes(dez, "2026-12-01");
     expect(conclusaoDaVida(notasDoMes(jan.slice(0, 5), "2027-01-01"), p).frase).toBe("Faltam 3 para fechar a avaliação do mês.");
+    expect(conclusaoDaVida(notasDoMes(jan.slice(0, 7), "2027-01-01"), p).frase).toBe("Falta 1 para fechar a avaliação do mês.");
     expect(conclusaoDaVida(notasDoMes(jan, "2027-01-01"), p)).toMatchObject({ tipo: "caiu", area: "corpo" });
     expect(conclusaoDaVida(p, p).frase).toBe("Nenhuma área caiu desde a última avaliação.");
     expect(conclusaoDaVida(p, {}).tipo).toBe("nenhuma");

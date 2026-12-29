@@ -172,3 +172,13 @@ describe("nenhum Sono em minutos na tela", () => {
     expect(alvo.textContent).not.toContain("Noite curta");
   });
 });
+
+describe("Ativa no editor", () => {
+  it("ao editar, Ativa aparece com a descrição de em uso", async () => {
+    await versao("novo");
+    const r = abrir("/ajustes/cartoes");
+    fireEvent.click(await r.findByRole("button", { name: "Editar Sono" }, { timeout: 4000 }));
+    await r.findByText("Editar Sono");
+    expect(r.getByText("Em uso. Desligada, sai do Hoje a partir de hoje; os dias anteriores ficam como estão.")).toBeInTheDocument();
+  });
+});

@@ -67,7 +67,7 @@ export function comoConta(m: MetaApp, rotina?: RotinaApp) {
   }
 }
 
-function linhaDeProgresso(m: MetaApp, prog: number, rotina?: RotinaApp) {
+export function linhaDeProgresso(m: MetaApp, prog: number, rotina?: RotinaApp) {
   const un = unidadeDaMeta(m, rotina);
   return `${formatarValor(m, prog)} de ${formatarValor(m, Number(m.alvo))}${un ? ` ${un}` : ""}`;
 }

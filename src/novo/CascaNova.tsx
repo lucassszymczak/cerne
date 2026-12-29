@@ -16,6 +16,7 @@ import { rituaisDaVez } from "../telas/Rituais";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
 import { useAnel } from "./useAnel";
+import { useMetasDoAno } from "./ano/Ano";
 import "./novo.css";
 
 const ABAS = [
@@ -112,8 +113,9 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
                 <span>{dataLonga(jogo.hoje)}</span>
                 {pilulas.map((p) => <Link key={p.para} to={p.para} className="n-pilula">{p.nome}</Link>)}
               </p>
-              {/* As frases de Agenda, Vida e 2027 chegam com as telas novas (Etapas 2 e 3). */}
               {aba === "/" && <h1 aria-live="polite">{fraseDoAnel(anel)}</h1>}
+              {aba === "/vida" && <h1>Como está cada área?</h1>}
+              {aba === "/ano" && <TituloDoAno jogo={jogo} />}
             </div>
           ) : (
             <button type="button" className="n-b n-voltar" onClick={() => (key === "default" ? navegar("/") : navegar(-1))}>
@@ -126,6 +128,10 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
       </div>
     </>
   );
+}
+
+function TituloDoAno({ jogo }: { jogo: Jogo }) {
+  return <h1>{useMetasDoAno(jogo).titulo}</h1>;
 }
 
 /** Folha do "…": versões, as outras telas, Ajustes e a sincronização. */

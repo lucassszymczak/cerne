@@ -18,7 +18,7 @@ const nomeMes = (d: Dia) => MESES[Number(d.slice(5, 7)) - 1];
 const Maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const ddmm = (d: Dia) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
-const PERGUNTAS: Array<{ chave: "deu_certo" | "travou" | "repetir"; titulo: string; dica: string }> = [
+export const PERGUNTAS: Array<{ chave: "deu_certo" | "travou" | "repetir"; titulo: string; dica: string }> = [
   { chave: "deu_certo", titulo: "O que deu certo?", dica: "O que andou bem este mês" },
   { chave: "travou", titulo: "O que travou?", dica: "Sem culpa, só para entender" },
   { chave: "repetir", titulo: "Uma coisa que eu quero repetir", dica: "Algo que funcionou e vale manter" },

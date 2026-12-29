@@ -80,3 +80,20 @@ export function projecaoDaMeta(m: Meta, f: FontesMeta, hoje: Dia): number | null
 
 /** Quantos dias faltam até 31/12 do ano da meta (sem contar hoje). */
 export const diasQueFaltam = (m: Meta, hoje: Dia) => Math.max(0, diasEntre(hoje, `${m.ano}-12-31`));
+
+/** Onde o ano está (o risco branco), de 0 a 100: dia do ano ÷ dias do ano. */
+export function riscoDoAno(hoje: Dia): number {
+  const ano = hoje.slice(0, 4);
+  const total = diasEntre(`${ano}-01-01`, `${ano}-12-31`) + 1;
+  return ((diasEntre(`${ano}-01-01`, hoje) + 1) / total) * 100;
+}
+
+/** "no ritmo" se a % da meta alcança o risco; senão, "um pouco atrás". */
+export const noRitmo = (pct: number, hoje: Dia) => pct >= riscoDoAno(hoje);
+
+/** Título do Meu 2027. */
+export function tituloDoAno(pcts: number[], hoje: Dia): string {
+  if (pcts.length === 0) return `Crie sua primeira meta de ${hoje.slice(0, 4)}.`;
+  const n = pcts.filter((p) => noRitmo(p, hoje)).length;
+  return `${n} de ${pcts.length} ${pcts.length === 1 ? "meta" : "metas"} no ritmo.`;
+}

@@ -29,6 +29,8 @@ const Carregando = () => <main className="conteudo estreito" aria-busy="true" />
 // Novo Cerne: só carrega quando a versão nova está em uso, para o Antigo não ficar mais pesado.
 const CascaNova = lazy(() => import("./novo/CascaNova"));
 const HojeNovo = lazy(() => import("./novo/HojeNovo"));
+const VidaNova = lazy(() => import("./novo/vida/Vida"));
+const AnoNovo = lazy(() => import("./novo/ano/Ano"));
 const AgendaNova = lazy(() => import("./novo/agenda/AgendaNova"));
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
@@ -58,9 +60,9 @@ export function Telas() {
       {jogo && (
         <Routes>
           <Route path="/" element={hoje(jogo)} />
-          {/* Vida e 2027 ganham telas novas na Etapa 3; até lá (e sempre no Antigo), Temporada e Metas. */}
-          <Route path="/vida" element={<SoComJogo><Temporada jogo={jogo} aba="temporada" /></SoComJogo>} />
-          <Route path="/ano" element={<Metas jogo={jogo} />} />
+          {/* No Novo Cerne, Vida e 2027 têm telas próprias; no Antigo, Temporada e Metas. */}
+          <Route path="/vida" element={novo ? <Suspense fallback={null}><VidaNova jogo={jogo} /></Suspense> : <SoComJogo><Temporada jogo={jogo} aba="temporada" /></SoComJogo>} />
+          <Route path="/ano" element={novo ? <Suspense fallback={null}><AnoNovo jogo={jogo} /></Suspense> : <Metas jogo={jogo} />} />
           <Route path="/missoes" element={<Missoes jogo={jogo} />} />
           <Route path="/missoes/:id" element={<DetalheMissao jogo={jogo} />} />
           <Route path="/projetos/:id" element={<DetalheProjeto jogo={jogo} />} />

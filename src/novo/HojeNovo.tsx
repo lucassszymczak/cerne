@@ -6,7 +6,7 @@ import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao, gravarSono, marcarRotina, somarQuantidade } from "../app/acoes";
-import {
+import { dividirLargura,
   anelDoAno, deitarPelasHoras, diasNoAno, emHora, leituraDoHoje, minutosDeFoco, notaDeVida, registroDoDia,
   faseDaArvore, INFO_FUNDO, passoDaCena, semanaDoCartao, textosDaCena, top3, travaDaMissao, unidadeDe, valorNoDia, type Cartao, type Dia,
 } from "../jogo";
@@ -323,6 +323,9 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   const h0 = Math.min(6, ...itens.map((e) => Math.floor(e.ini / 60))), h1 = Math.min(24, Math.max(22, ...itens.map((e) => Math.ceil(e.fim / 60))));
   const x = (min: number) => Math.max(0, Math.min(100, ((min / 60 - h0) / (h1 - h0)) * 100));
   const falta = itens.filter((e) => e.fim > agora);
+  const faixas = dividirLargura(itens);
+  const alturaDe = (e: { col: number; cols: number }) => [e.col / e.cols, (e.col + 1) / e.cols];
+  const mesmaAltura = (a: { col: number; cols: number }, b: { col: number; cols: number }) => { const [a0, a1] = alturaDe(a), [b0, b1] = alturaDe(b); return a0 < b1 && b0 < a1; };
   const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
   const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode, extra = "") => {
     const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${extra}`;
@@ -346,14 +349,18 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
           const min = Math.floor(((h0 + ((ev.clientX - r.left) / r.width) * (h1 - h0)) * 60) / 30) * 30;
           abrir({ dia: jogo.hoje, hora: emHora(min) });
         }} />
-        {itens.map((e) => {
-          // bloco curto: o tamanho continua o da duração, e o nome sai ao lado, até o próximo compromisso
-          const larg = x(e.fim) - x(e.ini), curto = larg < 9;
-          const prox = Math.min(100, ...itens.filter((o) => o !== e && o.ini >= e.ini && o.fim > e.ini).map((o) => x(o.ini)));
-          const livre = Math.max(0, prox - x(e.fim));
-          return item(e, { left: `${x(e.ini)}%`, width: `calc(${larg}% - 3px)`, ["--livre" as string]: `${(livre / Math.max(larg, .1)) * 100}%` }, <span title={e.titulo}>{e.titulo}</span>, curto ? (livre >= 4 ? " curto" : " mudo") : "");
-        })}
+        {/* a linha de agora fica atrás dos compromissos: nunca passa por cima de um nome */}
         <i className="n-agora" style={{ left: `${x(agora)}%` }} aria-hidden="true" />
+        {faixas.map((e) => {
+          // sobrepostos dividem a altura da fita, cada um na sua faixa e com o seu nome
+          const larg = x(e.fim) - x(e.ini), curto = larg < 9;
+          // bloco curto: o tamanho continua o da duração, e o nome sai ao lado, até o próximo na mesma altura
+          const prox = Math.min(100, ...faixas.filter((o) => o !== e && o.ini >= e.ini && o.fim > e.ini && mesmaAltura(o, e)).map((o) => x(o.ini)));
+          const livre = Math.max(0, prox - x(e.fim));
+          const faixa = e.cols > 1 ? { top: `calc(5px + ${e.col} * (100% - 10px) / ${e.cols})`, height: `calc((100% - 10px) / ${e.cols} - 2px)`, bottom: "auto" } : {};
+          return item(e, { left: `${x(e.ini)}%`, width: `calc(${larg}% - 3px)`, ["--livre" as string]: `${(livre / Math.max(larg, .1)) * 100}%`, ...faixa },
+            <span title={e.titulo}>{e.titulo}</span>, (curto ? (livre >= 4 ? " curto" : " mudo") : "") + (e.cols > 1 ? " meia" : ""));
+        })}
       </div>
       <div className="n-prox n-so-cel">
         {falta.length ? falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span>{e.titulo}</span></>)) : <p className="n-sub">Nada mais marcado para hoje.</p>}

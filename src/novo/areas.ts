@@ -7,3 +7,10 @@ export const COR_AREA: Record<Area, string> = {
 };
 export const SEM_AREA = "#9A93AB";
 export const corDaArea = (a?: Area | null) => (a ? COR_AREA[a] : SEM_AREA);
+
+import { IconBriefcase, IconCoins, IconDeviceGamepad2, IconFlame, IconHeart, IconHorseToy, IconNotebook, IconRun } from "@tabler/icons-react";
+/** Ícone de cada área (Tabler, de contorno). Sempre ao lado do nome. */
+export const ICONE_AREA = {
+  trabalho: IconBriefcase, conhecimento: IconNotebook, financas: IconCoins, corpo: IconRun,
+  marido: IconHeart, pai: IconHorseToy, fe: IconFlame, lazer: IconDeviceGamepad2,
+} as const;

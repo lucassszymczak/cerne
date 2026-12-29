@@ -414,3 +414,21 @@ export async function salvarConta(sync: Sync, conta: Conta, missoes: readonly { 
     await sync.gravar("missoes", missaoDaConta(conta, d.competencia, sync.userId) as unknown as Linha);
   }
 }
+
+// ---------- Vida (Novo Cerne, Etapa 3) ----------
+
+/** A nota é do Lucas: uma por área no mês de hoje. Meses anteriores são só para ver. */
+export async function avaliarArea(sync: Sync, mes: Dia, area: Area, nota: number, hoje: Dia) {
+  if (mes !== `${hoje.slice(0, 7)}-01` || !(nota >= 1 && nota <= 10)) return false;
+  await sync.gravar("avaliacoes_vida", { id: idDe(sync.userId, "vida", mes, area), mes, area, nota: Math.round(nota) });
+  return true;
+}
+
+/** "Criar missão" da Vida: uma missão aberta na área, planejada para amanhã. */
+export async function missaoNaArea(sync: Sync, titulo: string, area: Area, amanha: Dia) {
+  const t = titulo.trim();
+  if (!t) return null;
+  const id = novoId();
+  await sync.gravar("missoes", { id, titulo: t, area, status: "aberta", data_planejada: amanha, origem: "manual" });
+  return id;
+}

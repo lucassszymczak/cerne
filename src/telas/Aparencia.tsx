@@ -12,6 +12,11 @@ import { Interruptor } from "../ui/Foco";
 import { Check } from "../ui/Jogo";
 import { NOME_ESTACAO } from "./Temporada";
 import "./temporada.css";
+import { lazy, Suspense } from "react";
+import { useVersoes } from "../app/versao";
+
+// O fundo só existe no Novo Cerne: o Antigo não carrega nada disso.
+const SeletorAparencia = lazy(() => import("../novo/SeletorAparencia").then((m) => ({ default: m.SeletorAparencia })));
 
 const DESCRICAO: Record<string, string> = {
   brasa: "Cobre e vinho, sol baixo no campo. Padrão do Cerne.",
@@ -54,6 +59,7 @@ export function ConteudoAparencia({ jogo }: { jogo: Jogo }) {
   const atual = TEMAS.find((t) => t.tema === tema)!;
   const base = import.meta.env.BASE_URL;
   const ligado = useModoJogo();
+  const { app } = useVersoes();
   return (
     <>
       <section className="cartao" aria-labelledby="t-luz">
@@ -71,6 +77,8 @@ export function ConteudoAparencia({ jogo }: { jogo: Jogo }) {
           ))}
         </div>
       </section>
+      {app === "novo" && <section className="cartao novo n-cartao-fundo"><Suspense fallback={null}><SeletorAparencia estacao={jogo.estacao} soFundo /></Suspense>
+        <span className="apoio">Cada tema traz o próprio fundo. Escolher um fundo aqui não muda a cor; escolher um tema depois volta ao fundo dele.</span></section>}
       {ligado && <section className="cartao" aria-labelledby="t-estacao">
         <div className="cartao-cab"><h2 id="t-estacao">Estação</h2><span className="legenda">{jogo.rodada ? `rodada ${jogo.rodada} · muda sozinha` : "começa no verão"}</span></div>
         <ul className="estacoes">

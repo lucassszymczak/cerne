@@ -34,9 +34,9 @@ export const TABELAS_LOCAIS = TABELAS.filter((t) => !SO_NO_SERVIDOR.has(t)) as T
 /** Um banco por usuário: trocar de conta no mesmo aparelho não mistura dados. */
 export function abrirLocal(userId: string): Promise<BancoLocal> {
   // versão 2 (Etapa 7): entra rotinas_versoes; versão 3 (Etapa 8): metas, metas_temporada
-  // e dinheiro_meses; versão 4 (Janela 1): contas, notas, treinos_apex e push_inscricoes.
-  // As gavetas que já existem ficam como estão.
-  return openDB<CerneDB>(`cerne-${userId}`, 4, {
+  // e dinheiro_meses; versão 4 (Janela 1): contas, notas, treinos_apex e push_inscricoes;
+  // versão 5 (Novo Cerne): avaliacoes_vida. As gavetas que já existem ficam como estão.
+  return openDB<CerneDB>(`cerne-${userId}`, 5, {
     upgrade(db, versaoAntiga) {
       for (const t of TABELAS_LOCAIS) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: "id" });
       if (versaoAntiga < 1) {

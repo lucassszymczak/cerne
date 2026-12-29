@@ -112,6 +112,8 @@ export function useJogo() {
       metas: (tabelas.metas as unknown as MetaApp[]).filter((m) => !m.arquivada),
       metasTemporada: tabelas.metas_temporada as unknown as (Linha & { temporada_id: string; meta_id: string })[],
       dinheiro: tabelas.dinheiro_meses as unknown as (Linha & { mes: string; guardado: number | string })[],
+      // Novo Cerne
+      avaliacoesVida: (tabelas.avaliacoes_vida ?? []) as unknown as (Linha & { mes: string; area: Area; nota: number })[],
     };
   }, [tabelas, hoje, agora]);
 }
@@ -138,6 +140,8 @@ export interface Preferencias {
   // Janela 1
   avisos: unknown; antecedencia_padrao_min: number;
   apex_ativo: boolean; apex_rotina_id: string | null; apex_desde: string | null; apex_ultima_busca: string | null;
+  // Novo Cerne
+  versao_app: "antigo" | "novo"; versao_agenda: "antiga" | "nova"; dia_dificil: string | null; fundo?: string | null;
 }
 export type MarcoApp = Linha & Marco & { temporada_id: string; recompensa: string; recompensa_minima?: string | null };
 export type PlantioApp = Linha & { temporada_id: string; rodada: string; especie: string; variacao: number; escolhida_em?: string };

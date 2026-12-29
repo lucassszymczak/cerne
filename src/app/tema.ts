@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Sync } from "../dados/sync";
 import { TEMAS, type Tema } from "../floresta/cena";
+import { aplicarFundo, fundoEscolhido } from "./fundo";
 
 const CHAVE_TEMA = "cerne.tema";
 const CHAVE_REDUZIR = "cerne.reduzir";
@@ -43,9 +44,11 @@ export function useAparencia() {
   return { tema: (ehTema(tema) ? tema : "brasa") as Tema, reduzir: r === "1" };
 }
 
-export function escolherTema(sync: Sync | null, t: Tema) {
+/** Escolher um tema traz o fundo dele (Novo Cerne): o fundo escolhido à mão é limpo. */
+export function escolherTema(sync: Sync | null, t: Tema, comFundo = fundoEscolhido() != null) {
   aplicarTema(t);
-  if (sync) void sync.gravar("preferencias", { id: sync.userId, tema: t });
+  aplicarFundo(null);
+  if (sync) void sync.gravar("preferencias", comFundo ? { id: sync.userId, tema: t, fundo: null } : { id: sync.userId, tema: t });
 }
 
 export function escolherReduzir(sync: Sync | null, sim: boolean) {

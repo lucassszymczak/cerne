@@ -331,3 +331,9 @@
 .ajuste-linha.linha-interruptor { padding-top: 12px; padding-bottom: 12px; }
 .ajuste-linha .r.quebra { white-space: normal; }
 .ajuste-linha .interruptor { flex: none; }
+
+/* Novo Cerne: "Versão do Cerne", no topo de Ajustes */
+.ajustes-grupo > .cartao.versao-cartao { padding: 14px 16px; gap: 12px; }
+.versao-op { display: flex; flex-direction: column; gap: 6px; }
+.versao-op .t { font-weight: 500; }
+.versao-cartao .apoio { color: var(--tx2); font-size: 14px; line-height: 19px; margin: 0; }

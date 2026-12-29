@@ -39,7 +39,7 @@ const MENU: Destino[] = [
 /** Destinos que moram na folha "Mais" do celular. */
 const NO_MAIS = ["/missoes", "/projetos", "/largada", "/foco", "/dinheiro", "/revisao", "/temporada", "/loja", "/floresta", "/bau"];
 
-const CtxAnotar = createContext<() => void>(() => {});
+export const CtxAnotar = createContext<() => void>(() => {});
 export const useAnotar = () => useContext(CtxAnotar);
 
 const ativo = (para: string, caminho: string) =>
@@ -133,7 +133,7 @@ export function Casca({ jogo, children }: { jogo: Jogo | null; children: ReactNo
 }
 
 /** Folha do Anotar rápido: Enter envia para a Caixa de entrada e a folha continua aberta para a próxima. */
-function AnotarRapido({ fechar }: { fechar: () => void }) {
+export function AnotarRapido({ fechar }: { fechar: () => void }) {
   const { sync } = useSessao();
   const [texto, setTexto] = useState("");
   const [enviados, setEnviados] = useState(0);

@@ -22,3 +22,6 @@ export * from "./avisos";
 export * from "./bilhetes";
 export * from "./contas";
 export * from "./agenda";
+export * from "./anel";
+export * from "./vida";
+export * from "./fundos";

@@ -1,5 +1,6 @@
 // Ajustes (Etapa 7b; grupos do planner e modo jogo na Etapa 8): uma lista de grupos; cada linha abre uma subtela. No computador,
 // a lista fica à esquerda e a subtela à direita.
+import { SeletorVersoes } from "../app/SeletorVersoes";
 import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
@@ -139,6 +140,10 @@ function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
         <h1 id="t-ajustes">Ajustes</h1>
         <span className="apoio">Tudo o que você muda aqui chega ao outro aparelho.</span>
       </div>
+      <section className="ajustes-grupo" aria-labelledby="g-versao">
+        <h2 id="g-versao">Versão do Cerne</h2>
+        <div className="cartao versao-cartao"><SeletorVersoes estilo="antigo" /></div>
+      </section>
       {grupos.map((g) => (
         <section key={g.nome} className="ajustes-grupo" aria-labelledby={`g-${g.nome}`}>
           <h2 id={`g-${g.nome}`}>{g.nome}</h2>

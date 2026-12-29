@@ -29,6 +29,7 @@ export const TABELAS = [
   "tokens_captura",
   "preferencias",
   "dinheiro_meses",
+  "avaliacoes_vida", // Novo Cerne: nota de vida por área e mês
   "push_inscricoes",
   "avisos_enviados",
   "tokens_agenda",

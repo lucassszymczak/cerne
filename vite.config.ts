@@ -35,13 +35,25 @@ export default defineConfig({
         // A arte da floresta e os objetos do jogo (baú, moedas e cupom) não entram
         // no pacote inicial: são baixados quando usados e guardados para usar sem internet.
         globPatterns: ["**/*.{js,css,html,woff2,svg,png}"],
-        globIgnores: ["floresta/**", "objetos/**"],
+        globIgnores: ["floresta/**", "objetos/**", "fundos/**"],
         navigateFallback: "index.html",
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.includes("/floresta/") || url.pathname.includes("/objetos/"),
             handler: "CacheFirst",
             options: { cacheName: "floresta", expiration: { maxEntries: 120 } },
+          },
+          // Novo Cerne: só o fundo em uso é baixado, e guardado ao usar. O cena.json
+          // pergunta à rede primeiro, para o fundo passar a valer quando a arte chegar.
+          {
+            urlPattern: ({ url }) => url.pathname.includes("/fundos/") && url.pathname.endsWith(".json"),
+            handler: "NetworkFirst",
+            options: { cacheName: "fundos-cena", networkTimeoutSeconds: 4 },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.includes("/fundos/"),
+            handler: "CacheFirst",
+            options: { cacheName: "fundos", expiration: { maxEntries: 60 } },
           },
         ],
       },

@@ -52,3 +52,17 @@ Cartões, abas e botões de luz sobre a cena ficam opacos (fundo a 92%), e o tex
 | Aparência | 100 | 100 | 96 |
 
 Meta: 85, 95 e 90. O ponto que falta em Boas práticas é o erro no console do build de demonstração, que não tem servidor de verdade.
+
+## Novo Cerne · texto sobre os fundos (29/12/2026)
+
+Como foi medido: o Hoje aberto em 390×844 (celular) e 1440×810 (computador), com o texto escondido; em cada área de texto, o pixel mais claro do fundo (percentil 95) contra o texto (#F7F4FB, ou 84% dele nos textos de apoio). Sem contar a sombra do texto, que só ajuda. O tema não muda o fundo dos campos: os números valem para os 5 temas.
+
+Para passar em 100%, entrou uma camada escura no alto da tela que acompanha a claridade do céu (mínimo de 35%, até 100% com o dia completo). Fica por baixo do véu de sempre.
+
+| Fundo | Dia | Celular (pior texto) | Computador (pior texto) |
+|---|---|---|---|
+| campos | 0% | 5,3:1 (nota de vida) | 8,7:1 (leitura do dia) |
+| campos | 50% | 5,7:1 (leitura do dia) | 6,5:1 (leitura do dia) |
+| campos | 100% | 7,1:1 (nota de vida) | 7,5:1 (leitura do dia) |
+
+Os outros 9 fundos (bruma, cidade, janela, cachoeira, lago, mar, estrada, mesa, sala) ainda estão com a arte em produção. Medir cada um quando os arquivos chegarem, do mesmo jeito; até lá, o app mostra os campos no lugar deles.

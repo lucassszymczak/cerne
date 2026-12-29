@@ -26,26 +26,37 @@ const Aparencia = lazy(() => import("./telas/Aparencia"));
 const Ajustes = lazy(() => import("./telas/Ajustes"));
 const FlorestaCheia = lazy(() => import("./telas/FlorestaCheia"));
 const Carregando = () => <main className="conteudo estreito" aria-busy="true" />;
+// Novo Cerne: só carrega quando a versão nova está em uso, para o Antigo não ficar mais pesado.
+const CascaNova = lazy(() => import("./novo/CascaNova"));
+const HojeNovo = lazy(() => import("./novo/HojeNovo"));
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
 import { ProvedorCelebrar } from "./ui/Celebrar";
 import { ProvedorConfirmar } from "./ui/Confirmar";
 import { useEstadoSync } from "./app/sessao";
+import { useVersoes } from "./app/versao";
+import type { ReactNode } from "react";
 
 export function Telas() {
   const jogo = useJogo();
   const { sync } = useSessao();
   const estado = useEstadoSync(sync);
   // só depois de ouvir o servidor uma vez: num aparelho novo, a lista pode estar a caminho
+  const versoes = useVersoes();
   if (jogo && !jogo.configurado && estado?.ultimaSync) return <PrimeiroAcesso />;
+  const novo = versoes.app === "novo";
+  const hoje = (j: NonNullable<typeof jogo>) => (novo ? <Suspense fallback={null}><HojeNovo jogo={j} /></Suspense> : <Hoje jogo={j} />);
   return (
-    <Casca jogo={jogo}>
+    <CascaDaVez novo={novo} jogo={jogo}>
       {jogo && <VigiaConquistas jogo={jogo} />}
       {jogo && <SincronizarAparencia jogo={jogo} />}
       {jogo && (
         <Routes>
-          <Route path="/" element={<Hoje jogo={jogo} />} />
+          <Route path="/" element={hoje(jogo)} />
+          {/* Vida e 2027 ganham telas novas na Etapa 3; até lá (e sempre no Antigo), Temporada e Metas. */}
+          <Route path="/vida" element={<SoComJogo><Temporada jogo={jogo} aba="temporada" /></SoComJogo>} />
+          <Route path="/ano" element={<Metas jogo={jogo} />} />
           <Route path="/missoes" element={<Missoes jogo={jogo} />} />
           <Route path="/missoes/:id" element={<DetalheMissao jogo={jogo} />} />
           <Route path="/projetos/:id" element={<DetalheProjeto jogo={jogo} />} />
@@ -75,11 +86,18 @@ export function Telas() {
           <Route path="/revisao" element={<Revisao jogo={jogo} />} />
           <Route path="/aparencia" element={<Suspense fallback={<Carregando />}><Aparencia jogo={jogo} /></Suspense>} />
           <Route path="/ajustes/*" element={<Suspense fallback={<Carregando />}><Ajustes jogo={jogo} /></Suspense>} />
-          <Route path="*" element={<Hoje jogo={jogo} />} />
+          <Route path="*" element={hoje(jogo)} />
         </Routes>
       )}
-    </Casca>
+    </CascaDaVez>
   );
+}
+
+/** Casca do Antigo ou do Novo, conforme a versão em uso. Fica fora de Telas para não remontar. */
+function CascaDaVez({ novo, jogo, children }: { novo: boolean; jogo: ReturnType<typeof useJogo>; children: ReactNode }) {
+  return novo
+    ? <Suspense fallback={null}><CascaNova jogo={jogo}>{children}</CascaNova></Suspense>
+    : <Casca jogo={jogo}>{children}</Casca>;
 }
 
 function Rotas() {

@@ -36,6 +36,7 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - a agenda assinada no iPhone mostra blocos de foco e missões com hora;
     - os avisos fixos são abertura, fechamento, fim de rodada e Revisão do mês.
   - **24/12 (manhã): a T1 passou a ter 16 rodadas, de 10/01 a 01/05/2027** (decisão do Lucas, em Ajustes › Temporada e prêmios). As semanas leves, os marcos e as estações ficam proporcionais, como a tela mostra. **Os Treinos do Apex (J1d) saíram da Janela 1**, também por decisão do Lucas: o `apexrun` continua intocado.
+  - **28 e 29/12: Novo Cerne** (`docs/novo-cerne.md`): painel em vidro com objetos que reagem, anel do dia, paisagem que clareia, Vida com notas e agenda nova, ao lado do app atual. Um botão alterna entre **Antigo Cerne** e **Novo Cerne**, e outro entre a agenda antiga e a nova, até o Lucas escolher. **A agenda no iPhone (.ics) sai de uso:** o Cerne não traz nem manda compromissos para o calendário do iPhone; quem avisa é o próprio Cerne.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -778,6 +779,41 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 **Fim da T1:** balanceador (revisão dos pesos com os dados) e brasão.
 
+## Novo Cerne (decisões de 28 e 29/12)
+
+Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tudo o que está nas outras seções continua valendo para o Antigo Cerne.** No Novo, valem as regras de jogo, dados, voz e acessibilidade deste arquivo, com as diferenças abaixo.
+
+**Duas versões, os mesmos dados**
+- `preferencias.versao_app` (`antigo` ou `novo`) e `preferencias.versao_agenda` (`antiga` ou `nova`). Trocar vale na hora e não apaga nada.
+- Código novo só em `src/novo/`. Regras em `src/jogo/`, para as duas versões. O visual do Antigo não muda.
+
+**Regras novas**
+- **Anel do dia:** média simples dos cartões do Hoje e das missões do Top 3, todos com o mesmo peso. Água, sono e foco contam em parte. É informação: não muda dia vencido, XP nem ouro.
+- **Compromisso** é missão com dia e hora, agora com `duracao_min`. O Lucas sempre escolhe a hora de começar e a de terminar.
+- **Nota de vida:** nota de 1 a 10 por área, uma vez por mês (`avaliacoes_vida`), dada pelo Lucas. A roda de XP continua na Temporada.
+- **Dia difícil:** mostra as versões mínimas só naquele dia. Não gasta coringa.
+- **Sem calendário externo:** nada entra nem sai para iPhone, Google ou Outlook.
+
+**Visual**
+- **Nada se acessa deslizando para o lado no celular.** No computador, o Hoje cabe numa tela.
+- **Fundo:** a paisagem da estação, que vai da noite ao amanhecer e ao pôr do sol conforme o anel. O tema muda só as cores de destaque. Véu sobre a imagem: `linear-gradient(180deg, rgba(14,8,18,.56), rgba(14,8,18,.26) 42%, rgba(12,7,12,.58))`.
+- **Vidro:** `linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.045))` sobre rgba(16,11,24,.54); borda rgba(255,255,255,.2); reflexo `inset 0 1px 0 rgba(255,255,255,.34)`; `blur(18px) saturate(150%)`; raio 26.
+- **Tipografia:** só Outfit. Título da tela 30 px (38 no computador), 600; número do anel 58 (72), 600; título de cartão 17, 600; corpo 15; mínimo de 13. A Doto e a Courier ficam no Antigo e na máquina de escrever.
+- **Espaços:** entre cartões, 12 a 14; dentro do cartão, 14 a 16. Botão: altura 44, raio 999. Botão principal: degradê `--acc` → `--acc2`, um por tela.
+- **Cor de cada área** (agenda, roda e metas), sempre com o nome escrito:
+
+  | Área | Cor | Área | Cor |
+  |---|---|---|---|
+  | Trabalho | #3E86F5 | Marido | #E4466C |
+  | Conhecimento | #8B6CF6 | Pai | #EFA62F |
+  | Finanças | #2FB36B | Fé | #C458E0 |
+  | Corpo | #F07A3C | Lazer | #25B8BE |
+
+  Sem área: #9A93AB. No compromisso, o fundo é 40% da cor sobre rgba(20,14,28,.88), com texto branco.
+- **Objetos:** copo e lua desenhados por código; tênis em imagem do Lucas (`public/objetos/tenis.webp`), com o SVG do protótipo enquanto ela não chega.
+
+**Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo.
+
 ## O que não fazer
 
 - Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
@@ -793,3 +829,4 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 - Não usar serviço pago nem API de IA dentro do app. O "Levar ao mentor" é copiar e abrir um link.
 - Não registrar em log o conteúdo do Lucas, principalmente as páginas escritas.
 - Não fazer commit ou push sem o Lucas pedir. Trabalhe em branch.
+- No Novo Cerne: não mudar o Antigo, não ligar com calendário externo e não esconder nada atrás de rolagem lateral.

@@ -145,13 +145,15 @@ function pintaSono() {
 }
 
 /* ---------- fundo e tema ---------- */
-function pintaCeu() { if (fundo === "campos") return; const w = innerWidth / innerHeight, L = Math.min(160, 120 * w), x = lim(FUNDOS.info[fundo][2] - L / 2, 0, 160 - L); $("#cs").innerHTML = `<svg viewBox="${x} 0 ${L} 120" preserveAspectRatio="xMidYMin slice">${FUNDOS.cena[fundo](pCeu)}</svg>`; }
-function clareia(p) { cancelAnimationFrame(rafC); const a = pCeu, t0 = performance.now(); if (calmo || fundo === "campos") { pCeu = p; return pintaCeu(); } let u = 0; const f = (t) => { const k = lim((t - t0) / 1600, 0, 1); if (t - u > 45 || k === 1) { u = t; pCeu = a + (p - a) * k * (2 - k); pintaCeu(); } if (k < 1) rafC = requestAnimationFrame(f); }; rafC = requestAnimationFrame(f); }
+const foto = () => fundo === "campos" || !!FUNDOS.arte[fundo];
+function pintaCeu() { if (foto()) return; const w = innerWidth / innerHeight, L = Math.min(160, 120 * w), x = lim(FUNDOS.info[fundo][2] - L / 2, 0, 160 - L); $("#cs").innerHTML = `<svg viewBox="${x} 0 ${L} 120" preserveAspectRatio="xMidYMin slice">${FUNDOS.cena[fundo](pCeu)}</svg>`; }
+function clareia(p) { cancelAnimationFrame(rafC); const a = pCeu, t0 = performance.now(); if (calmo || foto()) { pCeu = p; return pintaCeu(); } let u = 0; const f = (t) => { const k = lim((t - t0) / 1600, 0, 1); if (t - u > 45 || k === 1) { u = t; pCeu = a + (p - a) * k * (2 - k); pintaCeu(); } if (k < 1) rafC = requestAnimationFrame(f); }; rafC = requestAnimationFrame(f); }
 function veste() {
   const t = TEMAS[tema], r = document.documentElement.style; r.setProperty("--acc", t[1]); r.setProperty("--acc2", t[2]); r.setProperty("--ink", t[3]);
-  const e = fundo !== "campos"; $("#ceu").classList.toggle("esb", e); $(".flor").classList.toggle("esb", e); pintaCeu();
+  const A = FUNDOS.arte[fundo], im = $$("#ceu > img"); (A ? ["noite", "amanhecer", "dia"].map((l) => A.pasta + l + ".webp") : ["noite", "amanhecer", "por"].map((l) => `img/cena-${l}.webp`)).forEach((s, i) => { if (im[i].getAttribute("src") !== s) im[i].src = s; im[i].style.objectPosition = `50% ${A ? A.py : "27%"}`; im[i].style.filter = A ? `brightness(${A.luz3[i]})` : ""; });
+  $("#ceu").classList.toggle("esb", !foto()); $(".flor").classList.toggle("esb", fundo !== "campos"); pintaCeu();
   $("#tms").innerHTML = Object.entries(TEMAS).map(([k, v]) => `<button data-tm="${k}" aria-pressed="${k === tema}" style="--a:${v[1]};--b:${v[2]}"><i></i>${v[0]}</button>`).join("");
-  $("#fds").innerHTML = Object.entries(FUNDOS.info).map(([k, v]) => `<button data-fd="${k}" aria-pressed="${k === fundo}">${k === "campos" ? '<img src="img/cena-por.webp" alt="">' : `<svg viewBox="0 18 160 74" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FUNDOS.cena[k](.6)}</svg>`}<span>${v[0]}</span></button>`).join("");
+  $("#fds").innerHTML = Object.entries(FUNDOS.info).map(([k, v]) => `<button data-fd="${k}" aria-pressed="${k === fundo}">${k === "campos" || FUNDOS.arte[k] ? `<img src="${FUNDOS.arte[k] ? FUNDOS.arte[k].pasta + "dia" : "img/cena-por"}.webp" alt="">` : `<svg viewBox="0 18 160 74" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FUNDOS.cena[k](.6)}</svg>`}<span>${v[0]}</span></button>`).join("");
 }
 $("#dMais").addEventListener("click", (e) => { const t = e.target.closest("[data-tm]"), f = e.target.closest("[data-fd]"); if (!t && !f) return; if (t) { tema = t.dataset.tm; fundo = TEMAS[tema][4]; } else fundo = f.dataset.fd; pCeu = Math.max(0, ultP) / 100; const y = $("#dMais").scrollTop; veste(); tudo(); $("#dMais").scrollTop = y; $(t ? `[data-tm="${tema}"]` : `[data-fd="${fundo}"]`).focus({ preventScroll: true }); });
 
@@ -174,7 +176,7 @@ function hoje() {
   const v = S.top[0][2] && S.treino && S.hab[0][3] && S.hab[1][3], n = 4 + +v;
   $("#segs").innerHTML = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("");
   const I0 = FUNDOS.info[fundo]; $("#florR").textContent = `Rodada 2 · ${I0[3]}`; $("#florT").textContent = v ? I0[5] : "4 de 5 dias"; $("#florS").textContent = v ? `Rodada vencida. ${I0[6]}` : `${I0[4]} Se não der, você fica onde está.`;
-  const kt = fundo + n; if (fundo !== "campos" && $("#kt").dataset.k !== kt) { $("#kt").dataset.k = kt; const g = (m) => `<svg viewBox="0 0 200 64" preserveAspectRatio="xMaxYMid ${m}">${FUNDOS.cartao[fundo](n)}</svg>`; $("#kt").innerHTML = g("slice") + g("meet"); }
+  const kt = fundo + n; if (fundo !== "campos" && $("#kt").dataset.k !== kt) { $("#kt").dataset.k = kt; $("#kt").innerHTML = FUNDOS.quadro(fundo, n, false) + FUNDOS.quadro(fundo, n, true); }
   $("#aMuda").style.cssText = `left:72%;height:62%;opacity:${v ? 0 : 1};transform:scale(${v ? 1.25 : 1})`; $("#aArv").style.cssText = `left:72%;height:96%;opacity:${v ? 1 : 0};transform:scale(${v ? 1 : .62})`;
   if (v && !venceu) { confete($(".flor")); avisa(`Dia vencido. ${FUNDOS.info[fundo][5]}`); } venceu = v;
   const no = S.notas.filter(Boolean); $("#notaVida").textContent = no.length === 8 ? Math.round(no.reduce((a, b) => a + b) / 8 * 10) : `${no.length}/8`;

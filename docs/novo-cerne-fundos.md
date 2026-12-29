@@ -79,12 +79,13 @@ A cena mostra **a rodada da semana**: um passo por dia vencido, cinco passos. A 
 - A imagem tem `alt` com o estado: "Trilha da montanha, 4 de 5 luzes acesas".
 
 ### Como montar
-Um componente só, `CenaDaRodada`, com três modos. O `cena.json` de cada fundo diz qual usar.
-- **`trilha`** (lago, bruma, mar, cachoeira, estrada, mesa): `cartao.webp` com desenho por cima, em SVG, nos pontos do arquivo. Luzes, linha, bandeira, vistos à caneta e brilhos são do código. No mar, o veleiro é uma imagem à parte, `barco.webp`.
-- **`revela`** (cidade, janela, sala): `cartao.webp` é o começo e `cartao-fim.webp` é o fim, com o mesmo enquadramento. A cada passo, uma máscara mostra mais uma área da imagem final. Na janela, a chuva por cima usa `public/floresta/efeitos/gotas-vidro.webp`, com opacidade menor a cada dia.
+Um componente só, `CenaDaRodada`, com quatro modos. O `cena.json` de cada fundo diz qual usar.
+- **`passos`** (bruma, cidade, janela, cachoeira): seis imagens prontas, `passo-0.webp` a `passo-5.webp`, com as luzes já na imagem. O app mostra só a do passo atual e troca com passagem de 0,7 s. Nada é desenhado por cima.
+- **`trilha`** (lago, mar, estrada, mesa): `cartao.webp` com desenho por cima, em SVG, nos pontos do arquivo. Luzes, linha, bandeira, vistos à caneta e brilhos são do código. No mar, o veleiro é uma imagem à parte, `barco.webp`.
+- **`revela`** (sala): `cartao.webp` é o começo e `cartao-fim.webp` é o fim, com o mesmo enquadramento. A cada passo, uma máscara mostra mais uma área da imagem final.
 - **`arvore`** (campos): o que já existe.
 
-Formato: `{ "modo": "trilha", "pontos": [[x, y], …], "final": { … } }`, com coordenadas de 0 a 1 sobre a imagem. O estúdio escreve esses arquivos ao entregar a arte.
+Formato: `{ "modo": "trilha", "pontos": [[x, y], …], "final": { … } }`, com coordenadas de 0 a 1 sobre a imagem. O estúdio escreve esses arquivos ao entregar a arte. Os fundos do lote 2 também podem chegar no modo `passos`.
 
 **Enquadramento**
 - **Celular:** a cena em cima, com 204 px, sumindo embaixo; o texto e os segmentos ficam abaixo dela. Nunca texto sobre a ação.

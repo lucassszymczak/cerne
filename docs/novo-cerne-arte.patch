@@ -1,0 +1,126 @@
+diff --git a/src/novo/CenaDaRodada.tsx b/src/novo/CenaDaRodada.tsx
+index 5e8847b..aba3c13 100644
+--- a/src/novo/CenaDaRodada.tsx
++++ b/src/novo/CenaDaRodada.tsx
+@@ -24,6 +24,7 @@ export function CenaDaRodada({ fundo, cena, passo, estacao, arvores }: {
+   return (
+     <span className={`n-cena n-cena-${cena.modo}`} role="img" aria-label={alt} data-passo={passo}>
+       {cena.modo === "arvore" || fundo === "campos" ? <Arvores estacao={estacao} arvores={arvores} />
++        : cena.modo === "passos" ? <Passos fundo={fundo} cena={cena} passo={passo} />
+         : cena.modo === "revela" ? <Revela fundo={fundo} cena={cena} passo={passo} novo={novo} />
+         : <Trilha fundo={fundo} cena={cena} passo={passo} novo={novo} />}
+     </span>
+@@ -75,6 +76,24 @@ function Trilha({ fundo, cena, passo, novo }: { fundo: Fundo; cena: CenaJson; pa
+   );
+ }
+ 
++/** passos: uma imagem pronta por dia vencido (passo-0 a passo-5); a anterior fica embaixo na troca. */
++function Passos({ fundo, cena, passo }: { fundo: Fundo; cena: CenaJson; passo: number }) {
++  const [antes, setAntes] = useState<number | null>(null);
++  const ultimo = useRef(passo);
++  useEffect(() => {
++    if (passo === ultimo.current) return;
++    setAntes(ultimo.current); ultimo.current = passo;
++    const id = setTimeout(() => setAntes(null), 750);
++    return () => clearTimeout(id);
++  }, [passo]);
++  return (
++    <span className="n-quadro" style={quadro(cena)}>
++      {antes != null && <img className="n-fundo" src={arquivoDoFundo(fundo, `passo-${antes}.webp`)} alt="" />}
++      <img key={passo} className={`n-fundo${antes != null ? " n-revela novo" : ""}`} src={arquivoDoFundo(fundo, `passo-${passo}.webp`)} alt="" />
++    </span>
++  );
++}
++
+ /** revela: começo e fim com o mesmo enquadramento; cada passo mostra mais uma área do fim. */
+ function Revela({ fundo, cena, passo, novo }: { fundo: Fundo; cena: CenaJson; passo: number; novo: number | null }) {
+   const areas = cena.areas?.length ? cena.areas.slice(0, 5)
+diff --git a/src/novo/Paisagem.tsx b/src/novo/Paisagem.tsx
+index dd25d42..c03bf70 100644
+--- a/src/novo/Paisagem.tsx
++++ b/src/novo/Paisagem.tsx
+@@ -1,7 +1,7 @@
+ // Paisagem do Novo Cerne: três luzes do mesmo fundo empilhadas. A noite fica embaixo;
+ // amanhecer e dia aparecem conforme a % do dia. Só a opacidade muda.
+ // Os campos usam a arte da estação (public/floresta); os outros, public/fundos/<slug>.
+-import { useEffect, useState } from "react";
++import { useEffect, useState, type CSSProperties } from "react";
+ import { luzesDaPaisagem, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
+ import { useAparencia } from "../app/tema";
+ import { useFundoEscolhido } from "../app/fundo";
+@@ -34,13 +34,14 @@ function Img({ srcs, opacity }: { srcs: string[]; opacity?: number }) {
+ 
+ function Camadas({ f, estacao, pct, larga }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean }) {
+   const l = luzesDaPaisagem(pct);
++  const cena = useArte([f]).cena(f), alt = cena?.alturaDoFundo;
+   return (
+-    <div className={`n-luzes${f === "campos" ? "" : " n-novo-fundo"}`} data-fundo={f}>
++    <div className={`n-luzes${f === "campos" ? "" : " n-novo-fundo"}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
+       <Img srcs={fontes(f, estacao, "noite", larga)} />
+       <Img srcs={fontes(f, estacao, "amanhecer", larga)} opacity={l.amanhecer} />
+       <Img srcs={fontes(f, estacao, "dia", larga)} opacity={l.por} />
+       {/* leitura: quanto mais claro o céu, mais escura a parte de cima (4,5:1 em 0, 50 e 100%) */}
+-      <i className="n-reforco" style={{ opacity: Math.max(.35, l.por, l.amanhecer * .6) }} />
++      <i className="n-reforco" style={{ opacity: cena?.reforco ?? Math.max(.35, l.por, l.amanhecer * .6) }} />
+     </div>
+   );
+ }
+diff --git a/src/novo/fundos.ts b/src/novo/fundos.ts
+index 7ff2684..921b557 100644
+--- a/src/novo/fundos.ts
++++ b/src/novo/fundos.ts
+@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
+ import { FUNDOS, MODO_PADRAO, type Fundo } from "../jogo";
+ 
+ export interface CenaJson {
+-  modo: "trilha" | "revela" | "arvore";
++  modo: "trilha" | "revela" | "passos" | "arvore";
+   /** Pontos de 0 a 1 sobre a imagem: um por passo. */
+   pontos?: [number, number][];
+   /** Áreas que a máscara revela (modo revela): [x, y, largura, altura] de 0 a 1. */
+@@ -17,6 +17,10 @@ export interface CenaJson {
+   final?: { ponto?: [number, number]; brilho?: boolean };
+   /** Veleiro em imagem à parte (barco.webp). */
+   barco?: boolean;
++  /** Altura do fundo da tela no object-position (0 a 1; padrão 0,27). */
++  alturaDoFundo?: number;
++  /** Reforço de leitura fixo para a arte já tratada (0 a 1); sem ele, vale a conta padrão. */
++  reforco?: number;
+   /** Gotas no vidro por cima (janela). */
+   gotas?: boolean;
+ }
+diff --git a/src/novo/novo.css b/src/novo/novo.css
+index 2e7718d..15cc242 100644
+--- a/src/novo/novo.css
++++ b/src/novo/novo.css
+@@ -7,7 +7,7 @@
+ .n-ceu { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0b0c14; pointer-events: none; }
+ .n-luzes { position: absolute; inset: 0; animation: n-troca .7s ease; }
+ @keyframes n-troca { from { opacity: 0; } }
+-.n-ceu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 27%; transition: opacity 1.6s ease; }
++.n-ceu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--alt, 27%); transition: opacity 1.6s ease; }
+ .n-reforco { position: absolute; inset: 0; z-index: 1; transition: opacity 1.6s ease;
+   background: linear-gradient(180deg, rgba(14,8,18,.62), rgba(14,8,18,.5) 38%, rgba(14,8,18,.18) 62%, transparent 80%); }
+ /* fundos novos: mais uma camada para a leitura */
+@@ -75,7 +75,11 @@
+ .n-anel-lado { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ .n-ins { font-weight: 500; font-size: 15px; line-height: 1.4; text-wrap: balance; }
+ .n-pe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+-.n-nota { font-size: 13px; color: var(--n-tx2); line-height: 1.25; text-decoration: none; min-height: 44px; }
++/* sombra suave só atrás dos textos soltos do topo, sempre atrás do título */
++.n-ins, .n-nota { position: relative; isolation: isolate; }
++.n-ins::before, .n-nota::before { content: ""; position: absolute; z-index: -1; inset: -16px -22px; border-radius: 40px; background: rgba(14,8,18,.44); filter: blur(14px); pointer-events: none; }
++.n-topo { position: relative; z-index: 1; }
++.n-nota { font-size: 13px; color: var(--n-tx); line-height: 1.25; text-decoration: none; min-height: 44px; }
+ .n-nota b { display: block; font-size: 30px; font-weight: 600; color: var(--n-tx); line-height: 1; }
+ 
+ /* objetos */
+@@ -267,6 +271,8 @@
+   .n-cena { position: absolute; inset: 0; height: auto; border-radius: inherit; -webkit-mask-image: none; mask-image: none; z-index: -1; }
+   .n-cena::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,10,14,.82), rgba(20,10,14,.48) 40%, transparent 68%); }
+   .n-cena-trilha .n-quadro, .n-cena-revela .n-quadro { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
++  .n-cena-passos .n-quadro { min-width: 100%; }
++  .n-cena-passos .n-fundo { object-position: 100% 50%; }
+   .n-flor-txt { position: relative; height: 100%; margin: 0; padding: 18px; max-width: 46%; }
+   .n-flor-s { max-width: 400px; }
+   .n-lista { grid-column: 5; grid-row: 1 / 3; overflow: auto; scrollbar-width: thin; }

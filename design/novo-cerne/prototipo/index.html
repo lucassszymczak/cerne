@@ -92,7 +92,8 @@ h2{font-size:17px;font-weight:600}
 .topo,.anelbox{text-shadow:0 1px 10px rgba(10,5,14,.75)}.seg,.b{text-shadow:none}
 .ins{font-weight:500;font-size:15px;text-wrap:balance}
 .pe{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.pc .pe{margin:0;justify-content:center;flex-wrap:nowrap}
-.nota{font-size:13px;color:var(--tx2);line-height:1.25}.nota b{display:block;font-size:30px;font-weight:600;color:var(--tx);line-height:1}
+.nota{font-size:13px;color:var(--tx);line-height:1.25}
+.anelbox{position:relative;isolation:isolate}.topo{position:relative;z-index:1}#btMais{flex:none}.pc #kt svg.est{left:-2%;width:104%;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}.pc #kt:has(.est)>svg:first-child{display:none}.ins,.nota{position:relative}.ins::before,.nota::before{content:"";position:absolute;z-index:-1;inset:-22px -26px;border-radius:40px;background:rgba(14,8,18,.44);filter:blur(16px)}.nota b{display:block;font-size:30px;font-weight:600;color:var(--tx);line-height:1}
 
 .cel .obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cel .carta{height:300px;padding:13px 13px 14px}.cel .carta .cab{font-size:13px}.cel .carta .cab h2{font-size:16px}
@@ -360,7 +361,7 @@ dialog small{font-size:14px;color:var(--tx2);display:block}
  <div class="op"><p>Agenda</p><div class="seg" id="sAg"><button data-x="nova" aria-pressed="true">Agenda nova</button><button data-x="antiga" aria-pressed="false">Agenda antiga</button></div></div>
  <small>Os dados são os mesmos nas duas versões. Trocar não apaga nada.</small>
  <div class="op" style="margin-top:18px"><p>Tema</p><div class="tms" id="tms"></div></div>
- <div class="op" style="margin:0"><p>Fundo</p><div class="fds" id="fds"></div><small style="margin-top:8px">Fora os campos, são esboços: a arte final será realista.</small></div></dialog>
+ <div class="op" style="margin:0"><p>Fundo</p><div class="fds" id="fds"></div><small style="margin-top:8px">Os cinco fundos dos temas já têm a arte final. Os outros são esboços.</small></div></dialog>
 <dialog id="dEv" aria-labelledby="dEt"><div class="cab"><h2 id="dEt">Novo compromisso</h2><button class="b q" data-fecha aria-label="Fechar"></button></div>
  <form class="fm" id="fEv" novalidate>
   <div class="t"><label for="eT">O que é</label><input id="eT" placeholder="Dentista" autocomplete="off" maxlength="120"></div>

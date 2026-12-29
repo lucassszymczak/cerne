@@ -29,6 +29,7 @@ const Carregando = () => <main className="conteudo estreito" aria-busy="true" />
 // Novo Cerne: só carrega quando a versão nova está em uso, para o Antigo não ficar mais pesado.
 const CascaNova = lazy(() => import("./novo/CascaNova"));
 const HojeNovo = lazy(() => import("./novo/HojeNovo"));
+const AgendaNova = lazy(() => import("./novo/agenda/AgendaNova"));
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
@@ -46,6 +47,9 @@ export function Telas() {
   const versoes = useVersoes();
   if (jogo && !jogo.configurado && estado?.ultimaSync) return <PrimeiroAcesso />;
   const novo = versoes.app === "novo";
+  const agendaNova = versoes.agenda === "nova";
+  const agenda = (j: NonNullable<typeof jogo>, aba: "mes" | "semana" | "dia", visao?: "dia" | "semana" | "mes") =>
+    agendaNova ? <Suspense fallback={null}><AgendaNova jogo={j} visao={visao} /></Suspense> : <Agenda jogo={j} aba={aba} />;
   const hoje = (j: NonNullable<typeof jogo>) => (novo ? <Suspense fallback={null}><HojeNovo jogo={j} /></Suspense> : <Hoje jogo={j} />);
   return (
     <CascaDaVez novo={novo} jogo={jogo}>
@@ -74,9 +78,12 @@ export function Telas() {
           <Route path="/floresta" element={<SoComJogo><Suspense fallback={<Carregando />}><FlorestaCheia jogo={jogo} /></Suspense></SoComJogo>} />
           <Route path="/cartoes" element={<TelaCartoes jogo={jogo} />} />
           <Route path="/cartoes/:id" element={<TelaCartoes jogo={jogo} />} />
-          <Route path="/agenda" element={<Agenda jogo={jogo} aba="mes" />} />
-          <Route path="/agenda/semana" element={<Agenda jogo={jogo} aba="semana" />} />
-          <Route path="/agenda/dia/:dia" element={<Agenda jogo={jogo} aba="dia" />} />
+          {/* Agenda nova ou antiga, pelo botão próprio. O Mural é o mesmo nas duas. */}
+          <Route path="/agenda" element={agenda(jogo, "mes")} />
+          <Route path="/agenda/semana" element={agenda(jogo, "semana", "semana")} />
+          <Route path="/agenda/semana/:dia" element={agenda(jogo, "semana", "semana")} />
+          <Route path="/agenda/mes/:dia" element={agenda(jogo, "mes", "mes")} />
+          <Route path="/agenda/dia/:dia" element={agenda(jogo, "dia", "dia")} />
           <Route path="/agenda/mural" element={<Agenda jogo={jogo} aba="mural" />} />
           <Route path="/metas" element={<Metas jogo={jogo} />} />
           <Route path="/metas/nova" element={<NovaMeta jogo={jogo} />} />

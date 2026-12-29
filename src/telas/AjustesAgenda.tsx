@@ -1,4 +1,6 @@
 // Janela 1 · J1e: Ajustes › Agenda no iPhone (design/janela1/06).
+// Fora de Ajustes desde o Novo Cerne, Etapa 2 (decisão do Lucas, 29/12/2026): sem uso, como a função
+// `agenda` e a tabela tokens_agenda. A limpeza fica para quando ele escolher a versão final.
 import { useEffect, useState } from "react";
 import { IconCalendar, IconLink, IconRefresh } from "@tabler/icons-react";
 import type { Jogo } from "../app/dados";

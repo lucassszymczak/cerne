@@ -1,6 +1,6 @@
 // Janela 1 · J1e: Ajustes › Agenda no iPhone.
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { IDBFactory } from "fake-indexeddb";
 import { Sync, type Remoto } from "../src/dados/sync";
@@ -138,34 +138,20 @@ const pronto = async () => {
 
 
 
-describe("Agenda no iPhone", () => {
-  it("prévia de hoje com o bloco de foco e a missão com hora; sem link, o botão cria um", async () => {
-    aplicarModoJogo(false);
-    await sync.gravar("missoes", { id: id(4000), titulo: "Reunião da equipe", area: "trabalho", status: "aberta", origem: "manual", data_planejada: HOJE, hora: "15:30" });
-    await sync.gravar("blocos_foco", { id: id(4001), inicio: as(HOJE, "06:50"), termino_previsto: as(HOJE, "07:35"), duracao: 45, area: "trabalho", concluido: true, minutos_validos: 45 });
-    const r = abrir("/ajustes/agenda");
-    await pronto();
-    expect(await r.findByText("Bloco de foco · Trabalho")).toBeInTheDocument();
-    expect(r.getByText("Reunião da equipe")).toBeInTheDocument();
-    expect(r.getAllByText("missão com hora").length).toBeGreaterThan(0);
-    expect(await r.findByText("Nenhum link ainda. O botão acima cria um.")).toBeInTheDocument();
-    expect(r.getByRole("button", { name: "Copiar link" })).toBeDisabled();
-    expect(r.getByRole("button", { name: "Trocar link" })).toBeDisabled();
-    const t = texto(); expect(t.match(PROIBIDAS)).toBeNull();
-  });
-
-  it("com link criado em outro aparelho: pede para trocar; trocar pede confirmação e revoga o antigo", async () => {
+describe("Agenda no iPhone saiu de Ajustes (Novo Cerne, Etapa 2)", () => {
+  it("a lista de Ajustes não tem mais a linha, e o endereço antigo cai na lista", async () => {
     tokensAgenda = [{ id: "t1", criado_em: "2026-12-24T13:00:00Z", revogado_em: null }];
-    const r = abrir("/ajustes/agenda");
+    aplicarModoJogo(false);
+    const r = abrir("/ajustes");
     await pronto();
-    expect(await r.findByText(/Link ativo · criado em 24\/12\. Para ver o link, troque por um novo\./)).toBeInTheDocument();
-    expect(r.getByRole("button", { name: "Copiar link" })).toBeDisabled();
-    fireEvent.click(r.getByRole("button", { name: "Trocar link" }));
-    expect(await r.findByText("O link antigo para de funcionar na hora. Depois, assine o novo no iPhone.")).toBeInTheDocument();
+    expect(await r.findByRole("link", { name: /Avisos/ })).toBeInTheDocument();
+    expect(r.queryByText("Agenda no iPhone")).toBeNull();
+    expect(texto().match(PROIBIDAS)).toBeNull();
+    cleanup();
+    const r2 = abrir("/ajustes/agenda");
+    await pronto();
+    expect(r2.queryByText("Agenda no iPhone")).toBeNull();
+    expect(r2.queryByRole("button", { name: "Trocar link" })).toBeNull();
     expect(trocar).not.toHaveBeenCalled();
-    fireEvent.click(r.getAllByRole("button", { name: "Trocar link" }).at(-1)!);
-    await waitFor(() => expect(trocar).toHaveBeenCalledTimes(1));
-    expect(await r.findByText(/Link ativo · criado em 20\/01$/)).toBeInTheDocument();
-    expect(r.getByRole("button", { name: "Copiar link" })).toBeEnabled();
   });
 });

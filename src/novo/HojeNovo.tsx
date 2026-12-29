@@ -7,7 +7,7 @@ import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao, gravarSono, marcarRotina, somarQuantidade } from "../app/acoes";
 import {
-  anelDoAno, deitarPelasHoras, diaLocal, diasNoAno, leituraDoHoje, minutosDeFoco, notaDeVida, registroDoDia,
+  anelDoAno, deitarPelasHoras, diasNoAno, emHora, leituraDoHoje, minutosDeFoco, notaDeVida, registroDoDia,
   faseDaArvore, INFO_FUNDO, passoDaCena, semanaDoCartao, textosDaCena, top3, travaDaMissao, unidadeDe, valorNoDia, type Cartao, type Dia,
 } from "../jogo";
 import { useCartoes } from "../telas/Cartoes";
@@ -21,18 +21,14 @@ import type { Jogo, RotinaApp } from "../app/dados";
 import { corDaArea } from "./areas";
 import { ehDiaDificil, useAnel } from "./useAnel";
 import { CartaAgua, CartaSono, CartaTreino } from "./objetos/Objetos";
+import { useAvisoNovo } from "./Aviso";
+import { EditorCompromisso, type AbrirEditor } from "./agenda/Editor";
+import { CaixaFrase } from "./agenda/CaixaFrase";
+import { itensDoDia, type ItemAg } from "./agenda/itens";
 
 const R = 84, VOLTA = 2 * Math.PI * R;
 const HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false });
 const emHoras = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h + m / 60; };
-
-// ---------- Aviso curto (dia difícil, dia vencido) ----------
-function useAviso() {
-  const [texto, setTexto] = useState<{ t: string; n: number } | null>(null);
-  useEffect(() => { if (!texto) return; const id = setTimeout(() => setTexto(null), 3200); return () => clearTimeout(id); }, [texto]);
-  const el = <div className="n-aviso" role="status" aria-live="polite">{texto && <span key={texto.n}>{texto.t}</span>}</div>;
-  return { avisar: (t: string) => setTexto((x) => ({ t, n: (x?.n ?? 0) + 1 })), el };
-}
 
 // ---------- Anel ----------
 export function Anel({ pct }: { pct: number }) {
@@ -91,7 +87,8 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
   const dificil = ehDiaDificil(jogo);
   const leitura = useMemo(() => leituraDoHoje(doHoje, todos, dados, jogo.hoje), [doHoje, todos, dados, jogo.hoje]);
   const vida = notaDeVida(jogo.avaliacoesVida, jogo.hoje);
-  const { avisar, el: aviso } = useAviso();
+  const { avisar, el: aviso } = useAvisoNovo();
+  const [editor, setEditor] = useState<AbrirEditor | null>(null);
 
   // os três objetos e o resto, que vai para Hábitos
   const copo = doHoje.find((c) => c.rotina?.unidade === "copos");
@@ -131,10 +128,11 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
         </div>
       )}
 
-      <Top3EHabitos jogo={jogo} habitos={habitos} dificil={dificil} />
+      <Top3EHabitos jogo={jogo} habitos={habitos} dificil={dificil} frase={<CaixaFrase jogo={jogo} avisar={avisar} />} />
       <CartaFloresta jogo={jogo} avisar={avisar} />
-      <AgendaDeHoje jogo={jogo} />
+      <AgendaDeHoje jogo={jogo} abrir={setEditor} />
       <BarraDoAno jogo={jogo} />
+      {editor && <EditorCompromisso jogo={jogo} abrir={editor} fechar={() => setEditor(null)} avisar={avisar} />}
       {aviso}
     </main>
   );
@@ -183,7 +181,7 @@ function ObjetoTreino({ jogo, c, dificil }: { jogo: Jogo; c: Cartao; dificil: bo
 }
 
 // ---------- Top 3 e hábitos ----------
-function Top3EHabitos({ jogo, habitos, dificil }: { jogo: Jogo; habitos: Cartao[]; dificil: boolean }) {
+function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: Cartao[]; dificil: boolean; frase: React.ReactNode }) {
   const { sync } = useSessao();
   const { dados } = useCartoes(jogo);
   const lugares = top3(jogo.missoes, jogo.hoje) as Array<Jogo["missoes"][number] | null>;
@@ -240,6 +238,7 @@ function Top3EHabitos({ jogo, habitos, dificil }: { jogo: Jogo; habitos: Cartao[
           </ul>
         </>
       )}
+      {frase}
     </section>
   );
 }
@@ -318,55 +317,42 @@ function MetasEmFoco({ jogo }: { jogo: Jogo }) {
 }
 
 // ---------- Agenda de hoje ----------
-type ItemAgenda = { id: string; titulo: string; ini: number; fim: number; area?: string | null; feito: boolean; para: string; so?: boolean };
-
-function itensDeHoje(jogo: Jogo): ItemAgenda[] {
-  const missoes = jogo.missoes
-    .filter((m) => m.data_planejada === jogo.hoje && m.status !== "arquivada" && (m as { hora?: string | null }).hora)
-    .map((m) => {
-      const ini = emHoras(String((m as { hora?: string }).hora).slice(0, 5));
-      const dur = ((m as { duracao_min?: number | null }).duracao_min ?? 30) / 60;
-      return { id: m.id, titulo: m.titulo, ini, fim: ini + dur, area: m.area, feito: m.status === "feita", para: `/missoes/${m.id}` };
-    });
-  const blocos = jogo.blocos.filter((b) => diaLocal(b.inicio) === jogo.hoje).map((b) => {
-    const ini = emHoras(HORA.format(new Date(b.inicio)));
-    const m = jogo.missoes.find((x) => x.id === b.missao_id);
-    return { id: b.id, titulo: `Bloco de foco${m ? ` · ${m.titulo}` : ""}`, ini, fim: ini + (b.minutos_validos || b.duracao) / 60, area: b.area, feito: !!b.concluido, para: "/foco", so: true };
-  });
-  return [...missoes, ...blocos].sort((a, b) => a.ini - b.ini);
-}
-
-const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
-
-function AgendaDeHoje({ jogo }: { jogo: Jogo }) {
-  const itens = itensDeHoje(jogo);
-  const agora = emHoras(HORA.format(jogo.agora));
-  const h0 = Math.min(6, ...itens.map((e) => Math.floor(e.ini))), h1 = Math.min(24, Math.max(22, ...itens.map((e) => Math.ceil(e.fim))));
-  const x = (h: number) => Math.max(0, Math.min(100, ((h - h0) / (h1 - h0)) * 100));
+function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => void }) {
+  const itens = itensDoDia(jogo, jogo.hoje);
+  const agora = emHoras(HORA.format(jogo.agora)) * 60;
+  const h0 = Math.min(6, ...itens.map((e) => Math.floor(e.ini / 60))), h1 = Math.min(24, Math.max(22, ...itens.map((e) => Math.ceil(e.fim / 60))));
+  const x = (min: number) => Math.max(0, Math.min(100, ((min / 60 - h0) / (h1 - h0)) * 100));
   const falta = itens.filter((e) => e.fim > agora);
-  const estilo = (e: ItemAgenda) => ({ ["--c" as string]: corDaArea(e.area as never) });
-  const rotulo = (e: ItemAgenda) => `${hhmm(e.ini)} às ${hhmm(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area as keyof typeof NOME_AREA] : "sem área"}${e.feito ? ", feito" : ""}`;
+  const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
+  const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode) => {
+    const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}`;
+    const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as React.CSSProperties;
+    return e.tipo === "missao"
+      ? <button key={e.id} type="button" className={classe} style={st} aria-label={rotulo(e)} onClick={() => abrir({ missao: e.missao })}>{corpo}</button>
+      : <Link key={e.id} to={e.para!} className={classe} style={st} aria-label={rotulo(e)}>{corpo}</Link>;
+  };
   return (
     <section className="n-v n-dia" aria-labelledby="n-t-agenda">
-      <div className="n-cab"><h2 id="n-t-agenda">Agenda de hoje</h2><Link to="/agenda" className="n-link">Abrir a agenda</Link></div>
+      <div className="n-cab"><h2 id="n-t-agenda">Agenda de hoje</h2>
+        <span className="n-cab-acoes">
+          <button type="button" className="n-b n-q n-so-pc-flex" aria-label="Novo compromisso" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={18} stroke={1.8} aria-hidden="true" /></button>
+          <Link to="/agenda" className="n-link">Abrir a agenda</Link>
+        </span>
+      </div>
       <div className="n-fita n-so-pc">
-        {[6, 8, 10, 12, 14, 16, 18, 20].filter((h) => h >= h0 && h < h1).map((h) => <span key={h} className="n-h" style={{ left: `${x(h)}%` }} aria-hidden="true">{h}h</span>)}
-        <div className="n-fita-bg" aria-hidden="true" />
-        {itens.map((e) => (
-          <Link key={e.id} to={e.para} className={`n-ev${e.feito ? " ok" : ""}${e.so ? " so" : ""}`} aria-label={rotulo(e)}
-            style={{ ...estilo(e), left: `${x(e.ini)}%`, width: `calc(${x(e.fim) - x(e.ini)}% - 3px)` }}><span>{e.titulo}</span></Link>
-        ))}
+        {[6, 8, 10, 12, 14, 16, 18, 20].filter((h) => h >= h0 && h < h1).map((h) => <span key={h} className="n-h" style={{ left: `${x(h * 60)}%` }} aria-hidden="true">{h}h</span>)}
+        <div className="n-fita-bg" aria-hidden="true" onClick={(ev) => {
+          const r = ev.currentTarget.getBoundingClientRect();
+          const min = Math.floor(((h0 + ((ev.clientX - r.left) / r.width) * (h1 - h0)) * 60) / 30) * 30;
+          abrir({ dia: jogo.hoje, hora: emHora(min) });
+        }} />
+        {itens.map((e) => item(e, { left: `${x(e.ini)}%`, width: `calc(${x(e.fim) - x(e.ini)}% - 3px)` }, <span>{e.titulo}</span>))}
         <i className="n-agora" style={{ left: `${x(agora)}%` }} aria-hidden="true" />
       </div>
       <div className="n-prox n-so-cel">
-        {falta.length ? falta.map((e) => (
-          <Link key={e.id} to={e.para} className={`n-ev${e.feito ? " ok" : ""}${e.so ? " so" : ""}`} style={estilo(e)} aria-label={rotulo(e)}>
-            <time>{hhmm(e.ini)}</time><span>{e.titulo}</span>
-          </Link>
-        )) : <p className="n-sub">Nada mais marcado para hoje.</p>}
+        {falta.length ? falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span>{e.titulo}</span></>)) : <p className="n-sub">Nada mais marcado para hoje.</p>}
       </div>
-      {/* O editor de compromisso chega na Etapa 2; até lá, o "+" abre o dia na agenda. */}
-      <Link to={`/agenda/dia/${jogo.hoje}`} className="n-b n-so-cel n-mais-comp"><IconPlus size={20} stroke={1.8} aria-hidden="true" />Compromisso</Link>
+      <button type="button" className="n-b n-so-cel n-mais-comp" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={20} stroke={1.8} aria-hidden="true" />Compromisso</button>
     </section>
   );
 }

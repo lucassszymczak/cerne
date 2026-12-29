@@ -25,3 +25,5 @@ export * from "./agenda";
 export * from "./anel";
 export * from "./vida";
 export * from "./fundos";
+export * from "./frase";
+export * from "./compromissos";

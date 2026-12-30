@@ -102,7 +102,7 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - `@fontsource/courier-prime` (400 e 700), só na máquina de escrever.
 - **Ícones:** `@tabler/icons-react`, contorno, traço 1,8, de 20 a 21 px. Os ícones com brilho são desenhos próprios em SVG (veja Identidade visual).
 - **Datas:** `date-fns` com `pt-BR`, fuso America/Sao_Paulo, semana de domingo a sábado (`weekStartsOn: 0`; nunca a semana ISO).
-- **Som:** Web Audio API, gerado no aparelho. Nenhum arquivo de áudio e nenhuma biblioteca.
+- **Som:** Web Audio API, gerado no aparelho. Nenhuma biblioteca. Nenhum arquivo de áudio, com uma exceção (decisão do Lucas, 30/12): a gravação da máquina de escrever no Novo Cerne (`public/maquina/hermes.flac`, domínio público).
 - **Testes:** Vitest + Testing Library. RLS testado com dois usuários sintéticos.
 
 ## Regras do jogo (preset Equilibrado, aprovado pelo Lucas em 17/12)
@@ -815,11 +815,17 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 - **Imagens:** no Novo Cerne, os fundos e as cenas também são realistas, gerados pelo Lucas e tratados pelo estúdio. O Code só copia os arquivos.
 - **Objetos:** copo e lua desenhados por código; tênis em imagem (`public/objetos/tenis.webp`: gerada pelo Lucas, tratada pelo estúdio), com solado azul, detalhes laranja e malha branca, iguais em todos os temas.
 
+**Máquina de escrever (decisão do Lucas, 30/12)**
+- Tela Escrever própria, em `docs/novo-cerne-maquina.md`: máquina verde-oliva em imagem, 38 ganchos que saem do próprio lugar, carro que anda e som gravado de uma Hermes 3000. Modelo em `design/novo-cerne/maquina/`.
+- Padrão: folha Creme lisa, Special Elite, tinta preta, sino claro e carro que volta em toda linha. As outras folhas, letras, tintas e sons ficam em "Opções", na própria tela.
+- Entra por um cartão no Hoje, que é só atalho: não conta no anel. As opções ficam em `preferencias.escrever_efeitos.novo`.
+- A máquina de escrever do Antigo não muda.
+
 **Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo.
 
 ## O que não fazer
 
-- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), e no Novo Cerne também nos fundos, nas cenas e no tênis, com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
+- Não usar emoji nem ícones ou imagens de terceiros, nem cor fora dos tokens do tema. Imagens realistas só na Floresta e nos objetos do jogo (baú, moedas e cupom), e no Novo Cerne também nos fundos, nas cenas, no tênis e na máquina de escrever, com a arte entregue pelo estúdio. Não pôr vidro com desfoque dentro de vidro com desfoque. Uma única ação em degradê por tela; dourado só no ouro.
 - Não fazer árvore murchar, secar ou sumir. Rodada perdida vira muda e fica.
 - Não contar dias seguidos (nem em "dias sem"), não tirar XP, ouro ou nível por falha e não mostrar mensagem de cobrança.
 - Não mostrar nenhum número do jogo com o modo jogo desligado.

@@ -6,7 +6,7 @@
 
 ## 1. O que o Lucas decidiu
 
-1. Entram **10 fundos**. Cada um vai da noite ao amanhecer e ao dia completo, conforme o anel.
+1. Entram **10 fundos**. Cada um vai do amanhecer ao dia completo, conforme o anel (a noite saiu em 29/12).
 2. **Cada tema traz o próprio fundo.** Em Aparência, ele pode trocar só o fundo e manter a cor.
 3. O **cartão grande acompanha o cenário**: cada fundo tem uma cena própria de avanço.
 
@@ -32,8 +32,8 @@
 
 ### Arquivos
 `public/fundos/<slug>/`, em WebP, entregues pelo estúdio. O Code só copia.
-- `noite.webp`, `amanhecer.webp`, `dia.webp`: verticais, mesmo enquadramento.
-- `noite-larga.webp`, `amanhecer-larga.webp`, `dia-larga.webp`: para o computador.
+- `amanhecer.webp`, `dia.webp`: verticais, mesmo enquadramento. O app não usa mais `noite.webp`; ela só existe nos fundos do lote 1.
+- `amanhecer-larga.webp`, `dia-larga.webp`: para o computador.
 - `cartao.webp` e, quando houver, `cartao-fim.webp`: a cena do cartão.
 - `cena.json`: os pontos da cena (seção 3).
 
@@ -68,7 +68,7 @@ A cena mostra **a rodada da semana**: um passo por dia vencido, cinco passos. A 
 - Título: "4 de 5 dias". Com a rodada vencida, a frase da tabela, e "Rodada vencida." antes do complemento.
 - Quando falta 1 dia: a frase da tabela e "Se não der, você fica onde está."
 - Quando faltam mais: "Faltam 3 dias. Um dia que não der não apaga nada."
-- Pré-temporada: a cena no passo 0 e "A primeira rodada começa em 10/01."
+- Pré-temporada: a cena no passo 0 e "A primeira rodada começa em 03/01."
 
 **Regras**
 - **Nunca volta para trás** dentro da rodada. Todo domingo a cena recomeça.
@@ -80,12 +80,12 @@ A cena mostra **a rodada da semana**: um passo por dia vencido, cinco passos. A 
 
 ### Como montar
 Um componente só, `CenaDaRodada`, com quatro modos. O `cena.json` de cada fundo diz qual usar.
-- **`passos`** (bruma, cidade, janela, cachoeira): seis imagens prontas, `passo-0.webp` a `passo-5.webp`, com as luzes já na imagem. O app mostra só a do passo atual e troca com passagem de 0,7 s. Nada é desenhado por cima.
+- **`passos`** (bruma, cidade, janela, cachoeira e os cinco do lote 2: estrada, lago, sala, mar e mesa): seis imagens prontas, `passo-0.webp` a `passo-5.webp`, com as luzes já na imagem. O app mostra só a do passo atual e troca com passagem de 0,7 s. Nada é desenhado por cima.
 - **`trilha`** (lago, mar, estrada, mesa): `cartao.webp` com desenho por cima, em SVG, nos pontos do arquivo. Luzes, linha, bandeira, vistos à caneta e brilhos são do código. No mar, o veleiro é uma imagem à parte, `barco.webp`.
 - **`revela`** (sala): `cartao.webp` é o começo e `cartao-fim.webp` é o fim, com o mesmo enquadramento. A cada passo, uma máscara mostra mais uma área da imagem final.
 - **`arvore`** (campos): o que já existe.
 
-Formato: `{ "modo": "trilha", "pontos": [[x, y], …], "final": { … } }`, com coordenadas de 0 a 1 sobre a imagem. O estúdio escreve esses arquivos ao entregar a arte. Os fundos do lote 2 também podem chegar no modo `passos`.
+Formato: `{ "modo": "trilha", "pontos": [[x, y], …], "final": { … } }`, com coordenadas de 0 a 1 sobre a imagem. O estúdio escreve esses arquivos ao entregar a arte. **Entrega de 29/12:** os cinco fundos do lote 2 vieram no modo `passos`. Os modos `trilha` e `revela` ficam sem uso; não falta `barco.webp`, `cartao.webp` nem `cartao-fim.webp`.
 
 **Enquadramento**
 - **Celular:** a cena em cima, com 204 px, sumindo embaixo; o texto e os segmentos ficam abaixo dela. Nunca texto sobre a ação.

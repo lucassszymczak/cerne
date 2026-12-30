@@ -1,5 +1,7 @@
 # Novo Cerne · painel em vidro e agenda nova
 
+> **Atualização de 29/12:** a estreia passou para terça, 05/01, e a T1 vai de 03/01 a 01/05, com 17 rodadas. As datas abaixo são as de antes.
+>
 > **Quando:** de 29/12/2026 a 09/01/2027, antes da estreia da Temporada 1 (domingo, 10/01).
 >
 > **Para começar:** leia o `CLAUDE.md` (seção **Novo Cerne**), este documento e abra `design/novo-cerne/prototipo/index.html` no navegador. Depois comece pela Etapa 1.
@@ -86,7 +88,7 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - **Topo:** a data e a frase da tela, em Outfit 600 (30 px no celular, 38 px no computador). Ao lado da data, quando houver: "3 para triar" (Caixa de entrada) e o ritual da vez ("Abrir o dia", "Fechar o dia", "Fim de rodada", "Revisão do mês"), como pílulas que abrem as telas de hoje.
 - **Botão "…":** versões; Missões, Foco, Escrever, Mural; Temporada e Loja (só com o jogo ligado); Ajustes; e o estado da sincronização.
 - **Telas que não mudam** (Missões, Foco, Escrever, Mural, Temporada, Loja, Dinheiro, Revisão, Metas, Ajustes, rituais) abrem dentro da casca nova, sobre a paisagem, com um botão de voltar.
-- **Paisagem:** ocupa o fundo inteiro e muda com o anel do dia. Três imagens já existentes empilhadas, da estação atual: `public/floresta/<estacao>/cena-noite.webp`, `cena-amanhecer.webp` e `cena-por.webp`.
+- **Paisagem:** ocupa o fundo inteiro e muda com o anel do dia. Duas imagens já existentes empilhadas, da estação atual: `public/floresta/<estacao>/cena-amanhecer.webp` e `cena-por.webp` (a noite saiu em 29/12: ficava sempre coberta).
   - O dia já começa com luz e clareia até 100% (decisão do Lucas, 29/12). Opacidade do amanhecer: 1, sempre. Da luz do dia (`cena-por`): `0,45 + (p / 100) × 0,55`, entre 0 e 1. `p` é a % do dia.
   - Passagem de 1,6 s só na opacidade. Sem véu por cima: veja `docs/novo-cerne-luz.md`.
   - A partir de 900 px, use `cena-<luz>-larga.webp` quando o arquivo existir; até lá, a vertical, como no protótipo.
@@ -137,7 +139,7 @@ Uma migração, no padrão das atuais (RLS forçado `so_o_dono`, triggers, grant
 - Mostra a rodada: espécie, "4 de 5 dias", a frase do que falta e um segmento por dia da meta (3 na semana leve).
 - Use as imagens e a regra de fase que já existem. A árvore da rodada ao centro-direita; as adultas já ganhas, menores, ao fundo (até 3).
 - **Dia vencido:** a árvore muda de fase (escala e opacidade), o segmento acende, aviso "Dia vencido." e confete só nos casos já previstos no `CLAUDE.md`.
-- Tocar abre a Floresta. Na pré-temporada: "Sua primeira árvore começa em 10/01."
+- Tocar abre a Floresta. Na pré-temporada: "Sua primeira árvore começa em 03/01."
 - **Modo jogo desligado:** o cartão vira "Metas de 2027", com as 3 metas em foco e a % de cada uma. Nenhum número do jogo aparece no Novo Cerne.
 
 ### Agenda de hoje e barra do ano

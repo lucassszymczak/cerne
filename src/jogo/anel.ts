@@ -41,8 +41,8 @@ export function fraseDoAnel({ pct, faltam, total }: AnelDoDia): string {
 }
 
 /**
- * Opacidade das duas luzes da paisagem sobre a noite (que fica embaixo, sempre).
- * O dia já começa com luz: o amanhecer fica inteiro desde 0%, e a luz do dia vai de
+ * Opacidade da luz do dia sobre o amanhecer (que fica embaixo, sempre inteiro).
+ * O dia já começa com luz: a luz do dia vai de
  * 0,45 em 0% a 1 em 100%. A paisagem clareia conforme o dia avança.
  */
 export function luzesDaPaisagem(pct: number) {

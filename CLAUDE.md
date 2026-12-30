@@ -37,12 +37,13 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
     - os avisos fixos são abertura, fechamento, fim de rodada e Revisão do mês.
   - **24/12 (manhã): a T1 passou a ter 16 rodadas, de 10/01 a 01/05/2027** (decisão do Lucas, em Ajustes › Temporada e prêmios). As semanas leves, os marcos e as estações ficam proporcionais, como a tela mostra. **Os Treinos do Apex (J1d) saíram da Janela 1**, também por decisão do Lucas: o `apexrun` continua intocado.
   - **28 e 29/12: Novo Cerne** (`docs/novo-cerne.md`): painel em vidro com objetos que reagem, anel do dia, paisagem que clareia, Vida com notas e agenda nova, ao lado do app atual. Um botão alterna entre **Antigo Cerne** e **Novo Cerne**, e outro entre a agenda antiga e a nova, até o Lucas escolher. **A agenda no iPhone (.ics) sai de uso:** o Cerne não traz nem manda compromissos para o calendário do iPhone; quem avisa é o próprio Cerne.
+  - **29/12 (tarde e noite): estreia antecipada para terça, 05/01/2027, e a T1 passou a ter 17 rodadas, de 03/01 a 01/05/2027** (decisão do Lucas, em Ajustes › Temporada e prêmios). Entraram os 5 fundos do lote 2 e o tênis em imagem. Onde uma linha antiga deste arquivo ainda citar 10/01 como estreia, vale 05/01.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
 ## Fases e janelas de obra
 
-- **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a estreia passou para 10/01 (decisão de 21/12).
+- **MVP (28/12/2026 a 02/01/2027):** prompt em `docs/prompt-mvp.md`. Se uma etapa atrasar, o que não couber vai para a Janela 1; a estreia passou para 10/01 (decisão de 21/12) e depois para 05/01 (decisão de 29/12).
 - **Etapa 6 · Cerne vivo (depois da Etapa 5, antes de 10/01):** objetos realistas e movimento, em `docs/etapa6-cerne-vivo.md`. Se a parte 6b não estiver aprovada até 09/01, o app estreia com a 6a e a 6b entra logo depois.
 - **Etapa 7 · Ajustes (depois da Etapa 6, antes de 10/01):** em `docs/etapa7-ajustes.md`. As partes 7a (travas e passado protegido) e 7b (tela Ajustes) entram antes da estreia. Se a 7c (editar onde se vê) não estiver aprovada até 09/01, entra na Janela 1. Aprovada em 23/12.
 - **Etapa 8 · Planner completo (depois da Etapa 7, antes de 10/01):**
@@ -53,15 +54,15 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - Dinheiro e Revisão do mês.
 
   Telas aprovadas em 23/12 em `design/etapa8/`; prompt em `docs/etapa8-planner.md`. Veja a seção Planner e modo jogo.
-- **Temporada 1:** de domingo, 10/01, a sábado, 01/05/2027, com **16 rodadas** (decisão do Lucas, 24/12; antes 03/01 a 27/03 e depois 10/01 a 03/04). Durante a temporada, só correção de erro e arte nova (arquivos).
+- **Temporada 1:** de domingo, 03/01, a sábado, 01/05/2027, com **17 rodadas** (decisão do Lucas, 29/12; em 24/12 eram 16, a partir de 10/01). O app estreia na terça, 05/01. Durante a temporada, só correção de erro e arte nova (arquivos).
 - **Janela 1 (antecipada em 24/12: de 24/12 a 07/01, antes da estreia):** prompt em `docs/janela1.md`; telas novas em `design/janela1/` e as de 18/12 em `design/agenda-janela1/`.
   - **Avisos no celular** (push do próprio app): missões, bilhetes, contas e os avisos fixos;
   - **Mural e bilhetes** da Agenda (veja a seção Agenda);
   - **contas do mês** em Dinheiro, que viram missões com aviso;
   - **agenda no iPhone** (.ics assinado) com blocos de foco e missões com hora.
 
-  Os **treinos do Apex** saíram da Janela 1 por decisão do Lucas (24/12). Avisos, Mural, Contas e Agenda no iPhone foram entregues em 24/12. O que precisar de acerto depois de 07/01 entra na semana leve 5 (07/02 a 13/02).
-- **Janela 2 (semana leve 11 da T1, de 21/03 a 27/03; antes, semana leve 8 de uma temporada de 12):**
+  Os **treinos do Apex** saíram da Janela 1 por decisão do Lucas (24/12). Avisos, Mural, Contas e Agenda no iPhone foram entregues em 24/12. O que precisar de acerto depois de 07/01 entra na semana leve 6 (07/02 a 13/02).
+- **Janela 2 (semana leve 11 da T1, de 14/03 a 20/03; antes, semana leve 8 de uma temporada de 12):**
   - Duet (só leitura);
   - widgets na Tela de Início (Hoje e bloco de foco);
   - álbum de conquistas (as conquistas já são registradas desde o MVP);
@@ -112,16 +113,16 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - **Rotina mínima:** de 1 a 3 rotinas marcadas como "contam para o dia".
   - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
 - **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
-- **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves**, com 3. Numa temporada de 12, as semanas leves são a 4 e a 8; na T1, de 16, são a 5 e a 11.
+- **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves**, com 3. Numa temporada de 12, as semanas leves são a 4 e a 8; na T1, de 17, são a 6 e a 11.
 - **Temporada:** de 4 a 26 rodadas, com início e fim escolhidos em Ajustes (decisão do Lucas, 22/12).
   - As regras foram escritas para 12 rodadas. Em outro tamanho, as estações, os marcos, o prêmio e as semanas leves ficam proporcionais.
-  - **A T1 tem 16 rodadas: de 10/01 a 01/05/2027** (decisão do Lucas, 24/12). Proporcionais, como mostra Ajustes › Temporada e prêmios:
-    - estações: verão nas rodadas 1 a 4, outono 5 a 8, inverno 9 a 12 e primavera 13 a 16;
-    - semanas leves 5 (07/02 a 13/02) e 11 (21/03 a 27/03);
-    - marcos nas semanas 5 (sáb, 13/02) e 11 (sáb, 27/03), e o prêmio na semana 16 (sáb, 01/05);
-    - versão completa do prêmio com 12 rodadas vencidas ou mais.
-- **Pré-temporada:** antes de 10/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 10/01 o placar começa do zero; o histórico fica guardado.
-- **Passe:** numa temporada de 12, marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas (na T1, de 16, ficam proporcionais; veja acima). Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
+  - **A T1 tem 17 rodadas: de 03/01 a 01/05/2027** (decisão do Lucas, 29/12). Proporcionais, como mostra Ajustes › Temporada e prêmios:
+    - estações: verão nas rodadas 1 a 5, outono 6 a 9 (a partir de 07/02), inverno 10 a 13 e primavera 14 a 17;
+    - semanas leves 6 (07/02 a 13/02) e 11 (14/03 a 20/03);
+    - marcos nas semanas 6 (sáb, 13/02; 4 rodadas vencidas) e 11 (sáb, 20/03; 9 vencidas), e o prêmio na semana 17 (sáb, 01/05);
+    - versão completa do prêmio com 13 rodadas vencidas ou mais.
+- **Pré-temporada:** antes de 03/01 tudo funciona, mas XP, ouro e placar não contam para a T1. Em 03/01 o placar começa do zero; o histórico fica guardado.
+- **Passe:** numa temporada de 12, marcos nas semanas 4, 8 e 12, liberados com 3, 6 e 9 rodadas vencidas acumuladas (na T1, de 17, ficam proporcionais; veja acima). Marco liberado não volta a ser bloqueado. Recompensas da T1, definidas pelo Lucas em 18/12:
   - marco da semana 4: **+100 ouro e uma conquista**;
   - marco da semana 8: **+150 ouro e uma conquista**;
   - marco da semana 12, o prêmio da temporada: **viagem em família**, para lazer ou para uma prova de corrida de rua, **em duas versões** (decisão de 18/12):
@@ -229,7 +230,7 @@ O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um i
 
 ## Floresta (regras, decididas em 18/12)
 
-- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 10/01; na pré-temporada não se planta.
+- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 03/01; na pré-temporada não se planta.
 - **Fase da árvore** (calculada pelos dias vencidos da rodada; nunca guardada):
 
   | Dias vencidos | Fase | Semana leve (meta 3) |
@@ -249,7 +250,7 @@ O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um i
   - toda temporada recomeça no verão;
   - a estação muda o cenário e o aspecto de **todas** as árvores da floresta, conforme a tabela da seção Floresta (arte realista). Não tem relação com o calendário real.
 - **A floresta continua:** as árvores das temporadas anteriores ficam ao fundo, menores e com bruma. No MVP só existe a T1.
-- **Exemplo do fim da T1 (16 rodadas):** 12 rodadas vencidas e 4 perdidas dão 12 árvores e 4 mudas.
+- **Exemplo do fim da T1 (17 rodadas):** 13 rodadas vencidas e 4 perdidas dão 13 árvores e 4 mudas.
 
 ## Roda da vida
 
@@ -525,7 +526,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
 
 ### Componentes
 
-- **Grade de consistência:** uma coluna por semana da temporada (16 na T1) × 7 linhas (dias, de domingo a sábado), quadrados de raio 6.
+- **Grade de consistência:** uma coluna por semana da temporada (17 na T1) × 7 linhas (dias, de domingo a sábado), quadrados de raio 6.
   - Vencido: `--acc` cheio, com brilho.
   - Não vencido: rgba(255,255,255,.11).
   - Hoje: tracejado `--acc`.
@@ -796,7 +797,7 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 
 **Visual**
 - **Nada se acessa deslizando para o lado no celular.** No computador, o Hoje cabe numa tela.
-- **Fundo:** uma paisagem que já começa com luz e clareia até 100% conforme o anel (decisão do Lucas, 29/12: amanhecer inteiro desde 0%; luz do dia de 0,45 em 0% a 1 em 100%). São 10, e cada tema traz a sua: Brasa, campos de araucárias; Ametista, serra com bruma; Meia-noite, cidade; Grafite, janela com chuva; Petróleo, mata e cachoeira. Lago, mar, estrada, mesa e sala se escolhem em Aparência (`preferencias.fundo`). Só os campos mudam com a estação. Detalhes em `docs/novo-cerne-fundos.md`. **Luz clara (decisão do Lucas, 29/12):** a paisagem fica sem véu; a leitura vem do vidro e de uma sombra só atrás do cabeçalho. As telas antigas dentro da casca nova ficam com a paisagem desfocada e mais escura. Detalhes em `docs/novo-cerne-luz.md`.
+- **Fundo:** uma paisagem que já começa com luz e clareia até 100% conforme o anel (decisão do Lucas, 29/12: amanhecer inteiro desde 0%; luz do dia de 0,45 em 0% a 1 em 100%). São 10, e cada tema traz a sua: Brasa, campos de araucárias; Ametista, serra com bruma; Meia-noite, cidade; Grafite, janela com chuva; Petróleo, mata e cachoeira. Lago, mar, estrada, mesa e sala se escolhem em Aparência (`preferencias.fundo`). Só os campos mudam com a estação. São duas luzes, amanhecer e dia: a noite saiu em 29/12, porque nunca aparecia. Detalhes em `docs/novo-cerne-fundos.md`. **Luz clara (decisão do Lucas, 29/12):** a paisagem fica sem véu; a leitura vem do vidro e de uma sombra só atrás do cabeçalho. As telas antigas dentro da casca nova ficam com a paisagem desfocada e mais escura. Detalhes em `docs/novo-cerne-luz.md`.
 - **Vidro:** `linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04))` sobre rgba(18,13,26,.52); borda rgba(255,255,255,.2); reflexo `inset 0 1px 0 rgba(255,255,255,.34)`; `blur(18px) saturate(150%) brightness(.57)`; raio 26.
 - **Tipografia:** só Outfit. Título da tela 30 px (38 no computador), 600; número do anel 58 (72), 600; título de cartão 17, 600; corpo 15; mínimo de 13. A Doto e a Courier ficam no Antigo e na máquina de escrever.
 - **Espaços:** entre cartões, 12 a 14; dentro do cartão, 14 a 16. Botão: altura 44, raio 999. Botão principal: degradê `--acc` → `--acc2`, um por tela.

@@ -1,5 +1,5 @@
-// Paisagem do Novo Cerne: três luzes do mesmo fundo empilhadas. A noite fica embaixo;
-// amanhecer e dia aparecem conforme a % do dia. Só a opacidade muda.
+// Paisagem do Novo Cerne: duas luzes do mesmo fundo empilhadas. O amanhecer fica embaixo, sempre inteiro;
+// o dia aparece por cima conforme a %. Só a opacidade muda.
 // Os campos usam a arte da estação (public/floresta); os outros, public/fundos/<slug>.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { luzesDaPaisagem, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
@@ -28,7 +28,7 @@ function useFundoCerto(): Fundo | null {
   return arte.sabido(alvo) ? fundoEmUso(tema, escolhido, arte.temArte) : null;
 }
 
-function fontes(f: Fundo, estacao: Estacao, luz: "noite" | "amanhecer" | "dia", larga: boolean): string[] {
+function fontes(f: Fundo, estacao: Estacao, luz: "amanhecer" | "dia", larga: boolean): string[] {
   if (f === "campos") {
     const cena = (e: Estacao, fim = "") => `${base}floresta/${e}/cena-${luz === "dia" ? "por" : luz}${fim}.webp`;
     // sem a larga da estação, a larga do verão ainda é melhor que a vertical ampliada
@@ -46,16 +46,15 @@ function Img({ srcs, opacity, aoCarregar }: { srcs: string[]; opacity?: number; 
 }
 
 function Camadas({ f, estacao, pct, larga, direto, ultima, aoAparecer }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean; direto: boolean; ultima: boolean; aoAparecer: () => void }) {
-  // só aparece depois que a noite (a camada de baixo) carregou
+  // só aparece depois que o amanhecer (a camada de baixo) carregou
   const [pronta, setPronta] = useState(false);
   useEffect(() => { if (pronta && ultima) aoAparecer(); }, [pronta, ultima]); // eslint-disable-line react-hooks/exhaustive-deps
-  const l = luzesDaPaisagem(pct);
+  const { por } = luzesDaPaisagem(pct);
   const alt = useArte([f]).cena(f)?.alturaDoFundo;
   return (
     <div className={`n-luzes${pronta ? " pronta" : ""}${direto ? " direto" : ""}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
-      <Img srcs={fontes(f, estacao, "noite", larga)} aoCarregar={() => setPronta(true)} />
-      <Img srcs={fontes(f, estacao, "amanhecer", larga)} opacity={l.amanhecer} />
-      <Img srcs={fontes(f, estacao, "dia", larga)} opacity={l.por} />
+      <Img srcs={fontes(f, estacao, "amanhecer", larga)} aoCarregar={() => setPronta(true)} />
+      <Img srcs={fontes(f, estacao, "dia", larga)} opacity={por} />
     </div>
   );
 }

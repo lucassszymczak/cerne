@@ -2,11 +2,11 @@
 // Computador: tudo numa tela a partir de 1180 × 730.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconCheck, IconPlus } from "@tabler/icons-react";
+import { IconArrowUpRight, IconCheck, IconPlus } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao, gravarSono, marcarRotina, somarQuantidade } from "../app/acoes";
-import { dividirLargura,
+import { dividirLargura, faltamNoDia, FRASE_POUCOS_DADOS, quandoComeca, tituloDoAnel,
   anelDoAno, deitarPelasHoras, diasNoAno, emHora, leituraDoHoje, minutosDeFoco, notaDeVida, registroDoDia,
   faseDaArvore, INFO_FUNDO, passoDaCena, semanaDoCartao, textosDaCena, top3, travaDaMissao, unidadeDe, valorNoDia, type Cartao, type Dia,
 } from "../jogo";
@@ -20,13 +20,14 @@ import { NOME_AREA } from "../ui/textos";
 import type { Jogo, RotinaApp } from "../app/dados";
 import { corDaArea } from "./areas";
 import { ehDiaDificil, useAnel } from "./useAnel";
-import { CartaAgua, CartaSono, CartaTreino } from "./objetos/Objetos";
+import { CartaAgua, CartaSono, CartaTreino, Numero } from "./objetos/Objetos";
 import { useAvisoNovo } from "./Aviso";
 import { EditorCompromisso, type AbrirEditor } from "./agenda/Editor";
 import { CaixaFrase } from "./agenda/CaixaFrase";
 import { itensDoDia, type ItemAg } from "./agenda/itens";
+import { pilulasDoTopo } from "./pilulas";
 
-const R = 84, VOLTA = 2 * Math.PI * R;
+const R = 90, VOLTA = 2 * Math.PI * R;
 const HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false });
 const emHoras = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h + m / 60; };
 
@@ -36,22 +37,11 @@ export function Anel({ pct }: { pct: number }) {
   return (
     <div className="n-anel" role="img" aria-label={`${pct}% do dia concluído`}>
       <svg viewBox="0 0 200 200" aria-hidden="true">
-        <defs>
-          <linearGradient id="n-gA" x1="0" y1="0" x2="1" y2="1"><stop stopColor="var(--acc)" /><stop offset="1" stopColor="var(--acc2)" /></linearGradient>
-          <radialGradient id="n-gM"><stop offset=".55" stopColor="#1a1426" stopOpacity=".62" /><stop offset="1" stopColor="#1a1426" stopOpacity=".18" /></radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="76" fill="url(#n-gM)" />
-        <circle cx="100" cy="100" r={R} fill="none" stroke="#fff" strokeOpacity=".1" strokeWidth="18" />
-        <g transform="rotate(-90 100 100)" fill="none" strokeLinecap="round">
-          <circle className="n-arco" cx="100" cy="100" r={R} stroke="var(--acc)" strokeOpacity=".28" strokeWidth="24" strokeDasharray={VOLTA} strokeDashoffset={pct ? resto : VOLTA} />
-          <circle className="n-arco" cx="100" cy="100" r={R} stroke="url(#n-gA)" strokeWidth="13" strokeDasharray={VOLTA} strokeDashoffset={pct ? resto : VOLTA} />
-        </g>
-        <g fill="none" stroke="#fff" strokeLinecap="round">
-          <circle cx="100" cy="100" r="93" strokeOpacity=".5" strokeWidth="1.3" />
-          <circle cx="100" cy="100" r="75" strokeOpacity=".34" strokeWidth="1.2" />
-          <path d="M22 76A82 82 0 0 1 54 33" strokeOpacity=".8" strokeWidth="3.4" />
-          <path d="M178 124a82 82 0 0 1-22 37" strokeOpacity=".6" strokeWidth="3" />
-        </g>
+        <defs><linearGradient id="n-gA" x1="0" y1="0" x2="1" y2="1"><stop stopColor="var(--acc)" /><stop offset="1" stopColor="var(--acc2)" /></linearGradient></defs>
+        <circle cx="100" cy="100" r="80" fill="#1a1020" fillOpacity=".52" />
+        <circle cx="100" cy="100" r={R} fill="none" stroke="#fff" strokeOpacity=".26" strokeWidth="12" />
+        <circle className="n-arco" cx="100" cy="100" r={R} fill="none" stroke="url(#n-gA)" strokeWidth="12" strokeLinecap="round"
+          transform="rotate(-90 100 100)" strokeDasharray={VOLTA} strokeDashoffset={pct ? resto : VOLTA} />
       </svg>
       <NumeroQueCorre valor={pct} />
     </div>
@@ -88,6 +78,7 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
   const leitura = useMemo(() => leituraDoHoje(doHoje, todos, dados, jogo.hoje), [doHoje, todos, dados, jogo.hoje]);
   const vida = notaDeVida(jogo.avaliacoesVida, jogo.hoje);
   const { avisar, el: aviso } = useAvisoNovo();
+  const pilulas = pilulasDoTopo(jogo, useModoJogo());
   const [editor, setEditor] = useState<AbrirEditor | null>(null);
 
   // os três objetos e o resto, que vai para Hábitos
@@ -105,18 +96,19 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
 
   return (
     <main className={`n-hoje n-obj-${objetos.length}`} aria-label="Hoje">
-      <section className="n-v n-anelbox" aria-label="Seu dia">
+      <section className="n-anelbox" aria-label="Seu dia">
         <Anel pct={anel.pct} />
-        <div className="n-anel-lado">
-          <p className="n-ins">{leitura}</p>
-          <div className="n-pe">
-            <Link to="/vida" className="n-nota" aria-label={vida.nota != null ? `Nota de vida ${vida.nota}. Abrir a Vida` : `${vida.avaliadas} de ${vida.total} áreas avaliadas no mês. Abrir a Vida`}>
-              <b>{vida.nota ?? `${vida.avaliadas}/${vida.total}`}</b>nota de vida
-            </Link>
-            <button type="button" className={`n-b${dificil ? " n-on" : ""}`} aria-pressed={dificil} onClick={trocarDificil}>
-              {dificil ? "Versão mínima" : "Dia difícil?"}
-            </button>
-          </div>
+        <h1 aria-live="polite">{tituloDoAnel(anel)}</h1>
+        {anel.total > 0 && <p className="n-falta">{faltamNoDia(anel)}</p>}
+        {leitura !== FRASE_POUCOS_DADOS && <p className="n-ins">{leitura}</p>}
+        <div className="n-pilulas">
+          {pilulas.map((p) => <Link key={p.para} to={p.para} className="n-pilula">{p.nome}</Link>)}
+          <button type="button" className={`n-pilula${dificil ? " n-on" : ""}`} aria-pressed={dificil} onClick={trocarDificil}>
+            {dificil ? "Versão mínima" : "Dia difícil?"}
+          </button>
+          <Link to="/vida" className="n-pilula" aria-label={vida.nota != null ? `Nota de vida ${vida.nota}. Abrir a Vida` : `${vida.avaliadas} de ${vida.total} áreas avaliadas no mês. Abrir a Vida`}>
+            Vida {vida.nota ?? `${vida.avaliadas}/${vida.total}`}
+          </Link>
         </div>
       </section>
 
@@ -175,7 +167,7 @@ function ObjetoTreino({ jogo, c, dificil }: { jogo: Jogo; c: Cartao; dificil: bo
   const semana = semanaDoCartao(c, dados, jogo.hoje).filter((d) => d.feito).length;
   return (
     <CartaTreino para={`/cartoes/${rot.id}`} titulo={rot.nome} texto={dificil ? rot.versao_minima : rot.versao_completa}
-      semana={`${semana} na semana`} feito={!!v.feito}
+      semana={semana} feito={!!v.feito}
       mudar={(f) => sync && marcarRotina(sync, rot, jogo.hoje, f ? (dificil ? "minima" : "completa") : null)} />
   );
 }
@@ -190,7 +182,7 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
   const feitosHab = valores.filter((x) => x.v.feito).length;
   return (
     <section className="n-v n-lista" aria-labelledby="n-t-top3">
-      <div className="n-cab"><h2 id="n-t-top3">Top 3</h2><span>{feitosTop} de 3</span></div>
+      <div className="n-cab"><h2 id="n-t-top3">Top 3</h2><Numero valor={feitosTop} comp="de 3" /></div>
       <ul>
         {lugares.map((m, i) => (
           <li key={m?.id ?? `vazio-${i}`}>
@@ -199,8 +191,8 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
                 <button type="button" className="n-bola" aria-pressed={m.status === "feita"} disabled={travaDaMissao(m, jogo.hoje, jogo.baus).travada}
                   aria-label={`${m.status === "feita" ? "Desfazer" : "Concluir"} ${m.titulo}`}
                   onClick={() => sync && concluirMissao(sync, m.id, m.status !== "feita")}><IconCheck size={16} stroke={3} aria-hidden="true" /></button>
-                <Link to={`/missoes/${m.id}`} className={m.status === "feita" ? "n-feito" : undefined}>
-                  {m.titulo}{i === 0 && <small>principal</small>}
+                <Link to={`/missoes/${m.id}`} className={m.status === "feita" ? "n-feito" : undefined} title={m.titulo}>
+                  <span className="n-tit">{m.titulo}</span>{i === 0 && <small>principal</small>}
                 </Link>
               </div>
             ) : (
@@ -212,7 +204,7 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
       {valores.length > 0 && (
         <>
           <div className="n-hr" />
-          <div className="n-cab"><h2 id="n-t-hab">Hábitos</h2><span>{feitosHab} de {valores.length}</span></div>
+          <div className="n-cab"><h2 id="n-t-hab">Hábitos</h2><Numero valor={feitosHab} comp={`de ${valores.length}`} /></div>
           <ul aria-labelledby="n-t-hab">
             {valores.map(({ c, v }) => {
               const rot = c.rotina as RotinaApp | undefined;
@@ -230,7 +222,7 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
                         <IconCheck size={16} stroke={3} aria-hidden="true" />
                       </button>
                     )}
-                    <Link to={c.tipo === "foco" ? "/foco" : `/cartoes/${c.id}`}>{c.nome}{sub && <small>{sub}</small>}</Link>
+                    <Link to={c.tipo === "foco" ? "/foco" : `/cartoes/${c.id}`} title={c.nome}><span className="n-tit">{c.nome}</span>{sub && <small>{sub}</small>}</Link>
                   </div>
                 </li>
               );
@@ -323,6 +315,7 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   const h0 = Math.min(6, ...itens.map((e) => Math.floor(e.ini / 60))), h1 = Math.min(24, Math.max(22, ...itens.map((e) => Math.ceil(e.fim / 60))));
   const x = (min: number) => Math.max(0, Math.min(100, ((min / 60 - h0) / (h1 - h0)) * 100));
   const falta = itens.filter((e) => e.fim > agora);
+  const prox = falta.find((e) => !e.feito); // o próximo ainda não feito
   const faixas = dividirLargura(itens);
   const alturaDe = (e: { col: number; cols: number }) => [e.col / e.cols, (e.col + 1) / e.cols];
   const mesmaAltura = (a: { col: number; cols: number }, b: { col: number; cols: number }) => { const [a0, a1] = alturaDe(a), [b0, b1] = alturaDe(b); return a0 < b1 && b0 < a1; };
@@ -336,14 +329,17 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   };
   return (
     <section className="n-v n-dia" aria-labelledby="n-t-agenda">
-      <div className="n-cab"><h2 id="n-t-agenda">Agenda de hoje</h2>
+      <div className="n-cab"><h2 id="n-t-agenda">A seguir</h2>
         <span className="n-cab-acoes">
-          <button type="button" className="n-b n-q n-so-pc-flex" aria-label="Novo compromisso" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={18} stroke={1.8} aria-hidden="true" /></button>
-          <Link to="/agenda" className="n-link">Abrir a agenda</Link>
+          <button type="button" className="n-b n-q n-so-pc-flex" aria-label="Novo compromisso" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={20} stroke={1.8} aria-hidden="true" /></button>
+          <Link to="/agenda" className="n-b n-q n-so-pc-flex" aria-label="Abrir a agenda"><IconArrowUpRight size={20} stroke={1.8} aria-hidden="true" /></Link>
+          <Link to="/agenda" className="n-link n-so-cel-flex">Abrir a agenda</Link>
         </span>
       </div>
+      {prox ? <Numero valor={emHora(prox.ini)} comp={quandoComeca(prox.ini, prox.fim, agora)} /> : <p className="n-sub n-esq">Nada mais marcado para hoje.</p>}
       <div className="n-fita n-so-pc">
-        {[6, 8, 10, 12, 14, 16, 18, 20].filter((h) => h >= h0 && h < h1).map((h) => <span key={h} className="n-h" style={{ left: `${x(h * 60)}%` }} aria-hidden="true">{h}h</span>)}
+        {Array.from({ length: h1 - h0 }, (_, i) => h0 + i).filter((h) => h % 2 === 0 || h % 3 === 0).map((h) =>
+          <span key={h} className={`n-h${h % 2 === 0 ? " n-h2" : ""}${h % 3 === 0 ? " n-h3" : ""}`} style={{ left: `${x(h * 60)}%` }} aria-hidden="true">{h}h</span>)}
         <div className="n-fita-bg" aria-hidden="true" onClick={(ev) => {
           const r = ev.currentTarget.getBoundingClientRect();
           const min = Math.floor(((h0 + ((ev.clientX - r.left) / r.width) * (h1 - h0)) * 60) / 30) * 30;
@@ -362,15 +358,16 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
             <span title={e.titulo}>{e.titulo}</span>, (curto ? (livre >= 4 ? " curto" : " mudo") : "") + (e.cols > 1 ? " meia" : ""));
         })}
       </div>
-      <div className="n-prox n-so-cel">
-        {falta.length ? falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span>{e.titulo}</span></>)) : <p className="n-sub">Nada mais marcado para hoje.</p>}
-      </div>
+      {falta.length > 0 && <div className="n-prox n-so-cel">
+        {falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span>{e.titulo}</span></>))}
+      </div>}
       <button type="button" className="n-b n-so-cel n-mais-comp" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={20} stroke={1.8} aria-hidden="true" />Compromisso</button>
     </section>
   );
 }
 
 // ---------- Ano ----------
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function BarraDoAno({ jogo }: { jogo: Jogo }) {
   const { dados, doHoje } = useCartoes(jogo);
   const dificil = ehDiaDificil(jogo);
@@ -380,9 +377,12 @@ function BarraDoAno({ jogo }: { jogo: Jogo }) {
   const registrados = pcts.filter((p) => p > 0).length;
   return (
     <section className="n-v n-ano" aria-labelledby="n-t-ano">
-      <div><b id="n-t-ano">{ano}</b><small>faltam {faltam} {faltam === 1 ? "dia" : "dias"}</small></div>
+      <h2 id="n-t-ano" className="so-leitor">{ano}</h2>
+      <Numero valor={faltam} comp={`${faltam === 1 ? "dia" : "dias"} em ${ano}`} />
       <div className="n-g">
-        <div className="n-ms" aria-hidden="true">{["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"].map((m) => <span key={m}>{m}</span>)}</div>
+        <div className="n-ms">{MESES.map((m) => (
+          <span key={m}><span className="n-ms-ini" aria-hidden="true">{m[0].toUpperCase()}</span><span className="n-ms-ab" aria-hidden="true">{m.slice(0, 3)}</span><span className="so-leitor">{m}</span></span>
+        ))}</div>
         <svg role="img" aria-label={`${registrados} dias com registro de ${total}`} preserveAspectRatio="none" viewBox={`0 0 ${total * 3} 26`}>
           {Array.from({ length: total }, (_, i) => {
             const hoje = i === pcts.length - 1, passado = i < pcts.length - 1;

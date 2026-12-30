@@ -100,3 +100,12 @@ export function horaArrastada(iniMin: number, deltaMin: number, duracao: number)
   const t = Math.round((iniMin + deltaMin) / 15) * 15;
   return Math.max(0, Math.min(24 * 60 - duracao, t));
 }
+
+/** Quando começa o próximo compromisso, para o "A seguir" do Hoje: "agora", "em 20 min", "em 1 hora", "em 4 horas". */
+export function quandoComeca(ini: number, fim: number, agora: number): string {
+  if (ini <= agora && agora < fim) return "agora";
+  const d = Math.max(0, ini - agora);
+  if (d < 60) return d <= 1 ? "em 1 min" : `em ${Math.round(d)} min`;
+  const h = Math.round(d / 60);
+  return h === 1 ? "em 1 hora" : `em ${h} horas`;
+}

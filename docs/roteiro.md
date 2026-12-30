@@ -181,7 +181,6 @@ O Lucas trouxe um vídeo de um app de organização ("Life OS"). Gostou das fun�
   - notas fixadas;
   - calendário da semana;
   - sono, respiração e mural de visão;
-  - tela que muda com a hora;
   - linha do tempo do dia.
 
   Os widgets continuam na Janela 2.

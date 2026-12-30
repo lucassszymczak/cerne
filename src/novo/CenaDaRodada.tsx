@@ -22,7 +22,7 @@ export function CenaDaRodada({ fundo, cena, passo, estacao, arvores }: {
   }, [passo]);
   const alt = altDaCena(fundo, passo);
   return (
-    <span className={`n-cena n-cena-${cena.modo}`} role="img" aria-label={alt} data-passo={passo}>
+    <span className={`n-cena n-cena-${cena.modo} n-cena-f-${fundo}`} role="img" aria-label={alt} data-passo={passo}>
       {cena.modo === "arvore" || fundo === "campos" ? <Arvores estacao={estacao} arvores={arvores} />
         : cena.modo === "passos" ? <Passos fundo={fundo} cena={cena} passo={passo} />
         : cena.modo === "revela" ? <Revela fundo={fundo} cena={cena} passo={passo} novo={novo} />

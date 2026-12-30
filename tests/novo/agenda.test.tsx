@@ -218,7 +218,7 @@ describe("agenda nova", () => {
     expect(within(d).queryByRole("button", { name: "Excluir" })).toBeNull();
     cleanup();
     abrir("/");
-    const ag = await screen.findByRole("region", { name: "Agenda de hoje" });
+    const ag = await screen.findByRole("region", { name: "A seguir" });
     fireEvent.click(within(ag).getAllByRole("button", { name: /11:00 às 11:30, Pediatra/ })[0]);
     expect(await screen.findByRole("dialog", { name: "Editar compromisso" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));

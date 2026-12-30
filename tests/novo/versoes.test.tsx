@@ -132,7 +132,8 @@ describe("casca nova", () => {
     const anel = await r.findByRole("img", { name: /% do dia concluído/ });
     // Treino feito; Foco (cartão padrão) e a missão do Top 3 em aberto: 1 de 3
     expect(anel).toHaveAccessibleName("33% do dia concluído");
-    expect(r.getByRole("heading", { level: 1 })).toHaveTextContent("Em movimento. Faltam 2.");
+    expect(r.getByRole("heading", { level: 1 })).toHaveTextContent(/^Em movimento\.$/);
+    expect(r.getByText(/^Faltam 2 de \d+ no seu dia$/)).toBeInTheDocument();
     for (const nome of ["Hoje", "Agenda", "Vida", "2027"]) expect(r.getByRole("link", { name: nome })).toBeInTheDocument();
     expect(r.getByRole("link", { name: "Hoje" })).toHaveAttribute("aria-current", "page");
     expect(r.getByRole("link", { name: "1 para triar" })).toHaveAttribute("href", "/missoes?ver=entrada");

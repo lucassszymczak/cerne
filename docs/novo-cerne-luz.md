@@ -1,5 +1,7 @@
 # Novo Cerne · luz clara e fundos do computador (29/12/2026)
 
+> Em 30/12 a luz passou a seguir o relógio (`luzDoRelogio`), e não mais a % do anel; o cabeçalho perdeu a sombra. Valem as regras do CLAUDE.md (seção Novo Cerne). O resto deste texto fica como registro.
+
 O Lucas achou os fundos do computador aproximados demais e o conjunto sombrio. Este ajuste traz as imagens largas e tira o véu escuro. Referência: `design/novo-cerne/11-cinco-temas-claros.jpg`.
 
 ## O que fazer

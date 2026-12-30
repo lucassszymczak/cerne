@@ -11,11 +11,8 @@ import { SeletorVersoes } from "../app/SeletorVersoes";
 import { SeletorAparencia } from "./SeletorAparencia";
 import { IndicadorSync } from "../ui/IndicadorSync";
 import { dataLonga } from "../ui/textos";
-import { janelaDaRevisao, fraseDoAnel } from "../jogo";
-import { rituaisDaVez } from "../telas/Rituais";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
-import { useAnel } from "./useAnel";
 import { useMetasDoAno } from "./ano/Ano";
 import "./novo.css";
 
@@ -28,22 +25,6 @@ const ABAS = [
 
 const abaDe = (caminho: string) =>
   caminho === "/" ? "/" : caminho.startsWith("/agenda") ? "/agenda" : caminho === "/vida" ? "/vida" : caminho === "/ano" ? "/ano" : null;
-
-/** As pílulas ao lado da data: Caixa de entrada e o ritual da vez. */
-function pilulasDoTopo(jogo: Jogo, ligado: boolean) {
-  const lista: Array<{ para: string; nome: string }> = [];
-  const entrada = jogo.missoes.filter((m) => m.status === "entrada").length;
-  if (entrada > 0) lista.push({ para: "/missoes?ver=entrada", nome: `${entrada} para triar` });
-  for (const { tipo, feito } of rituaisDaVez(jogo)) {
-    if (feito) continue;
-    const nome = tipo === "abertura" ? "Abrir o dia" : tipo === "fechamento" ? "Fechar o dia" : ligado ? "Fim de rodada" : "Revisão da semana";
-    lista.push({ para: `/ritual/${tipo}`, nome });
-  }
-  const rev = janelaDaRevisao(jogo.hoje);
-  if (rev.aberta && !jogo.rituais.some((x) => x.tipo === "mes" && x.chave === rev.mes && (x.notas as { nota?: number } | null)?.nota))
-    lista.push({ para: "/revisao", nome: "Revisão do mês" });
-  return lista;
-}
 
 export default function CascaNova({ jogo, children }: { jogo: Jogo | null; children: ReactNode }) {
   const { pathname } = useLocation();
@@ -79,11 +60,8 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const { key } = useLocation();
-  const ligado = useModoJogo();
-  const anel = useAnel(jogo);
   const aba = abaDe(pathname);
   const ano = jogo.hoje.slice(0, 4);
-  const pilulas = aba === "/" ? pilulasDoTopo(jogo, ligado) : [];
 
   const nav = (
     <nav className="n-nav" aria-label="Telas">
@@ -104,16 +82,12 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
 
   return (
     <>
-      <Paisagem estacao={jogo.estacao} pct={anel.pct} />
+      <Paisagem estacao={jogo.estacao} />
       <div className={`n-app${aba ? "" : " n-velha"}`}>
         <header className="n-topo">
           {aba ? (
             <div className="n-titulo">
-              <p className="n-data">
-                <span>{dataLonga(jogo.hoje)}</span>
-                {pilulas.map((p) => <Link key={p.para} to={p.para} className="n-pilula">{p.nome}</Link>)}
-              </p>
-              {aba === "/" && <h1 aria-live="polite">{fraseDoAnel(anel)}</h1>}
+              <p className="n-data"><span>{dataLonga(jogo.hoje)}</span></p>
               {aba === "/vida" && <h1>Como está cada área?</h1>}
               {aba === "/ano" && <TituloDoAno jogo={jogo} />}
             </div>

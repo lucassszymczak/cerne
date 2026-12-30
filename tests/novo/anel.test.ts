@@ -1,6 +1,6 @@
 // Novo Cerne: anel do dia (docs/novo-cerne.md, seção 8 e teste 1).
 import { describe, expect, it } from "vitest";
-import { anelDoDia, cartaoDaRotina, fraseDoAnel, luzesDaPaisagem, type DadosCartao, type Missao, type Registros, type RotinaCartao } from "../../src/jogo";
+import { anelDoDia, cartaoDaRotina, fraseDoAnel, faltamNoDia, horaEmSaoPaulo, porDoSolDosCampos, quandoComeca, tituloDoAnel, luzDoRelogio, type DadosCartao, type Missao, type Registros, type RotinaCartao } from "../../src/jogo";
 
 const HOJE = "2027-01-20";
 const r = (x: Partial<RotinaCartao> & Pick<RotinaCartao, "id" | "nome">): RotinaCartao =>
@@ -56,11 +56,18 @@ describe("frase e paisagem", () => {
     expect(fraseDoAnel({ pct: 50, faltam: 5, total: 10 })).toBe("Metade do dia. Faltam 5.");
     expect(fraseDoAnel({ pct: 100, faltam: 0, total: 5 })).toBe("Dia completo.");
   });
-  it("amanhecer de 18 a 52%, pôr do sol de 58 a 98%", () => {
-    expect(luzesDaPaisagem(0)).toEqual({ amanhecer: 1, por: .45 });
-    expect(luzesDaPaisagem(50).por).toBeCloseTo(.725);
-    expect(luzesDaPaisagem(100)).toEqual({ amanhecer: 1, por: 1 });
-    expect(luzesDaPaisagem(130)).toEqual({ amanhecer: 1, por: 1 });
+  it("luz pelo relógio: reta entre os pontos da tabela, hora de São Paulo", () => {
+    expect(luzDoRelogio(0)).toEqual({ dia: 0, noite: .9, quente: 0 });
+    expect(luzDoRelogio(12)).toEqual({ dia: 1, noite: 0, quente: 0 });
+    expect(luzDoRelogio(18.75)).toEqual({ dia: .2, noite: .3, quente: 1 });
+    expect(luzDoRelogio(24)).toEqual({ dia: 0, noite: .9, quente: 0 });
+    // reta entre os pontos: 7h fica a 1/3 entre 6,5 e 8
+    const s7 = luzDoRelogio(7);
+    expect(s7.dia).toBeCloseTo(.2); expect(s7.noite).toBeCloseTo(.1333, 3); expect(s7.quente).toBeCloseTo(.1333, 3);
+    expect(luzDoRelogio(2.5).noite).toBeCloseTo(.76);
+    expect(luzDoRelogio(23.75)).toEqual(luzDoRelogio(-0.25));
+    expect(horaEmSaoPaulo(new Date("2027-01-20T13:30:00Z"))).toBe(10.5);
+    expect(horaEmSaoPaulo(new Date("2027-01-21T02:15:00Z"))).toBe(23.25);
   });
 });
 
@@ -92,5 +99,28 @@ describe("o anel não muda o jogo (teste 2)", () => {
     anelDoAno(CARTOES, dados(reg), () => [], HOJE, true);
     expect(reg).toEqual(copia);
     expect({ s: statusDoDia(reg, HOJE), x: xpDoDia(reg, HOJE) }).toEqual(antes);
+  });
+  it("topo do Hoje: título sem o Faltam, a linha de baixo e o A seguir", () => {
+    expect(tituloDoAnel({ pct: 30, faltam: 5, total: 9 })).toBe("Em movimento.");
+    expect(tituloDoAnel({ pct: 80, faltam: 1, total: 5 })).toBe("Passou da metade.");
+    expect(tituloDoAnel({ pct: 100, faltam: 0, total: 5 })).toBe("Dia completo.");
+    expect(tituloDoAnel({ pct: 0, faltam: 0, total: 0 })).toBe("Escolha seu Top 3.");
+    expect(faltamNoDia({ pct: 30, faltam: 5, total: 9 })).toBe("Faltam 5 de 9 no seu dia");
+    expect(faltamNoDia({ pct: 90, faltam: 1, total: 9 })).toBe("Falta 1 de 9 no seu dia");
+    expect(faltamNoDia({ pct: 100, faltam: 0, total: 9 })).toBe("Tudo feito por hoje");
+    expect(faltamNoDia({ pct: 0, faltam: 0, total: 0 })).toBe("");
+    expect(quandoComeca(600, 660, 620)).toBe("agora");
+    expect(quandoComeca(640, 700, 620)).toBe("em 20 min");
+    expect(quandoComeca(680, 700, 620)).toBe("em 1 hora");
+    expect(quandoComeca(860, 900, 620)).toBe("em 4 horas");
+  });
+  it("pôr do sol dos Campos: 0 até 16h, reta até 1 às 17h30, 1 dali em diante", () => {
+    expect(porDoSolDosCampos(12)).toBe(0);
+    expect(porDoSolDosCampos(16)).toBe(0);
+    expect(porDoSolDosCampos(16.75)).toBe(.5);
+    expect(porDoSolDosCampos(17.5)).toBe(1);
+    expect(porDoSolDosCampos(21.5)).toBe(1);
+    expect(porDoSolDosCampos(23.99)).toBe(1);
+    expect(porDoSolDosCampos(3)).toBe(0);
   });
 });

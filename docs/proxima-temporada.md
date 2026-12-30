@@ -7,7 +7,6 @@ Regra do `CLAUDE.md`: ideia nova não vira código fora das janelas de obra. Ela
 - Personalizar os cartões do Hoje.
 - Metas que contam sozinhas.
 - Sono, respiração e mural de visão.
-- Tela que muda com a hora.
 - Linha do tempo do dia com o sol.
 - Desafios de 5 a 30 dias, com coringa (do segundo vídeo de referência).
 - Foto de fundo e ajuste do desfoque em Aparência.

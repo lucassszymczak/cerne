@@ -1,8 +1,10 @@
-// Paisagem do Novo Cerne: duas luzes do mesmo fundo empilhadas. O amanhecer fica embaixo, sempre inteiro;
-// o dia aparece por cima conforme a %. Só a opacidade muda.
-// Os campos usam a arte da estação (public/floresta); os outros, public/fundos/<slug>.
+// Paisagem do Novo Cerne: duas luzes do mesmo fundo empilhadas, pela hora do relógio (30/12).
+// O amanhecer fica embaixo, sempre inteiro; o dia aparece por cima; por cima de tudo, o tom quente
+// do nascer e do pôr do sol (soft-light) e o azul da noite (multiply). Só a opacidade e a cor mudam.
+// Os campos usam a arte da estação (public/floresta), com a foto do pôr do sol sobre a do dia no fim
+// da tarde; os outros, public/fundos/<slug>.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { luzesDaPaisagem, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
+import { horaEmSaoPaulo, luzDoRelogio, porDoSolDosCampos, fundoEmUso, fundoDoTema, ehFundo, type Estacao, type Fundo } from "../jogo";
 import { useAparencia } from "../app/tema";
 import { useFundoEscolhido } from "../app/fundo";
 import { arquivoDoFundo, useArte } from "./fundos";
@@ -28,11 +30,13 @@ function useFundoCerto(): Fundo | null {
   return arte.sabido(alvo) ? fundoEmUso(tema, escolhido, arte.temArte) : null;
 }
 
-function fontes(f: Fundo, estacao: Estacao, luz: "amanhecer" | "dia", larga: boolean): string[] {
+function fontes(f: Fundo, estacao: Estacao, luz: "amanhecer" | "dia" | "por", larga: boolean): string[] {
   if (f === "campos") {
-    const cena = (e: Estacao, fim = "") => `${base}floresta/${e}/cena-${luz === "dia" ? "por" : luz}${fim}.webp`;
+    // o dia usa cena-dia; enquanto a arte não chega, a cena-por é o plano B
+    const nomes = luz === "dia" ? ["dia", "por"] : [luz];
+    const cena = (e: Estacao, n: string, fim = "") => `${base}floresta/${e}/cena-${n}${fim}.webp`;
     // sem a larga da estação, a larga do verão ainda é melhor que a vertical ampliada
-    return larga ? [...new Set([cena(estacao, "-larga"), cena("verao", "-larga")]), cena(estacao)] : [cena(estacao)];
+    return [...new Set(nomes.flatMap((n) => (larga ? [cena(estacao, n, "-larga"), cena("verao", n, "-larga"), cena(estacao, n)] : [cena(estacao, n)])))];
   }
   const v = arquivoDoFundo(f, `${luz}.webp`);
   return larga ? [arquivoDoFundo(f, `${luz}-larga.webp`), v] : [v];
@@ -45,22 +49,47 @@ function Img({ srcs, opacity, aoCarregar }: { srcs: string[]; opacity?: number; 
   return <img src={srcs[Math.min(i, srcs.length - 1)]} alt="" decoding="async" style={opacity == null ? undefined : { opacity }} onLoad={aoCarregar} onError={() => setI((n) => n + 1)} />;
 }
 
-function Camadas({ f, estacao, pct, larga, direto, ultima, aoAparecer }: { f: Fundo; estacao: Estacao; pct: number; larga: boolean; direto: boolean; ultima: boolean; aoAparecer: () => void }) {
+function Camadas({ f, estacao, dia, por, larga, direto, ultima, aoAparecer }: { f: Fundo; estacao: Estacao; dia: number; por: number; larga: boolean; direto: boolean; ultima: boolean; aoAparecer: () => void }) {
   // só aparece depois que o amanhecer (a camada de baixo) carregou
   const [pronta, setPronta] = useState(false);
   useEffect(() => { if (pronta && ultima) aoAparecer(); }, [pronta, ultima]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { por } = luzesDaPaisagem(pct);
   const alt = useArte([f]).cena(f)?.alturaDoFundo;
   return (
     <div className={`n-luzes${pronta ? " pronta" : ""}${direto ? " direto" : ""}`} data-fundo={f} style={alt == null ? undefined : ({ ["--alt" as string]: `${alt * 100}%` } as CSSProperties)}>
       <Img srcs={fontes(f, estacao, "amanhecer", larga)} aoCarregar={() => setPronta(true)} />
-      <Img srcs={fontes(f, estacao, "dia", larga)} opacity={por} />
+      {f === "campos" ? (
+        // nos Campos, a foto do pôr do sol fica por cima da do dia; a opacidade "dia" vale para as duas
+        <div className="n-grupo-dia" style={{ opacity: dia }}>
+          <Img srcs={fontes(f, estacao, "dia", larga)} />
+          <Img srcs={fontes(f, estacao, "por", larga)} opacity={por} />
+        </div>
+      ) : <Img srcs={fontes(f, estacao, "dia", larga)} opacity={dia} />}
     </div>
   );
 }
 
-export function Paisagem({ estacao, pct }: { estacao: Estacao; pct: number }) {
+/** A hora de São Paulo, atualizada a cada minuto e quando o app volta para a frente. */
+export function useHoraDoRelogio(): number {
+  const [hora, setHora] = useState(() => horaEmSaoPaulo(new Date()));
+  useEffect(() => {
+    const agora = () => setHora(horaEmSaoPaulo(new Date()));
+    const id = setInterval(agora, 60_000);
+    const vis = () => { if (document.visibilityState === "visible") agora(); };
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("focus", agora);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", agora); };
+  }, []);
+  return hora;
+}
+
+/** Branco até rgb(44,54,104), na proporção da noite: no multiply, branco não muda nada. */
+const corDaNoite = (n: number) => `rgb(${Math.round(255 - 211 * n)},${Math.round(255 - 201 * n)},${Math.round(255 - 151 * n)})`;
+
+export function Paisagem({ estacao }: { estacao: Estacao }) {
   const f = useFundoCerto();
+  const hora = useHoraDoRelogio();
+  const luz = luzDoRelogio(hora);
+  const por = porDoSolDosCampos(hora);
   const [larga, setLarga] = useState(() => !!window.matchMedia?.(LARGA).matches);
   useEffect(() => {
     const m = window.matchMedia?.(LARGA);
@@ -87,7 +116,9 @@ export function Paisagem({ estacao, pct }: { estacao: Estacao; pct: number }) {
   };
   return (
     <div className="n-ceu" aria-hidden="true">
-      {pilha.map((x, i) => <Camadas key={x} f={x} estacao={estacao} pct={pct} larga={larga} direto={!trocou && x === primeiro.current} ultima={i === pilha.length - 1} aoAparecer={() => apareceu(x)} />)}
+      {pilha.map((x, i) => <Camadas key={x} f={x} estacao={estacao} dia={luz.dia} por={por} larga={larga} direto={!trocou && x === primeiro.current} ultima={i === pilha.length - 1} aoAparecer={() => apareceu(x)} />)}
+      <div className="n-quente" style={{ backgroundColor: `rgba(255,140,50,${Math.round(luz.quente * .7 * 1000) / 1000})` }} />
+      <div className="n-noite" style={{ backgroundColor: corDaNoite(luz.noite) }} />
     </div>
   );
 }

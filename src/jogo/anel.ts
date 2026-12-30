@@ -40,14 +40,48 @@ export function fraseDoAnel({ pct, faltam, total }: AnelDoDia): string {
   return `Passou da metade. ${falta}`;
 }
 
+/** O título do topo do Hoje (30/12): só a frase, sem o "Faltam N.", que vai na linha de baixo. */
+export const tituloDoAnel = (a: AnelDoDia) => fraseDoAnel(a).replace(/\s*(Falta|Faltam) \d+\.$/, "");
+
+/** A linha embaixo do título: "Faltam 5 de 9 no seu dia"; com tudo feito, "Tudo feito por hoje". */
+export function faltamNoDia({ faltam, total }: AnelDoDia): string {
+  if (total === 0) return "";
+  if (faltam === 0) return "Tudo feito por hoje";
+  return `${faltam === 1 ? "Falta" : "Faltam"} ${faltam} de ${total} no seu dia`;
+}
+
 /**
- * Opacidade da luz do dia sobre o amanhecer (que fica embaixo, sempre inteiro).
- * O dia já começa com luz: a luz do dia vai de
- * 0,45 em 0% a 1 em 100%. A paisagem clareia conforme o dia avança.
+ * Luz da paisagem pela hora do relógio (decisão do Lucas, 30/12; substitui a luz pela % do dia).
+ * Reta entre os pontos da tabela: `dia` é a opacidade da imagem do dia sobre o amanhecer,
+ * `noite` puxa a cena para o azul-escuro e `quente` é o tom laranja do nascer e do pôr do sol.
  */
-export function luzesDaPaisagem(pct: number) {
-  const lim = (x: number) => Math.max(0, Math.min(1, x));
-  return { amanhecer: 1, por: lim(.45 + (pct / 100) * .55) };
+export const PONTOS_DA_LUZ: ReadonlyArray<readonly [hora: number, dia: number, noite: number, quente: number]> = [
+  [0, 0, .9, 0], [5, 0, .62, 0], [6.5, 0, .2, .2], [8, .6, 0, 0], [10, 1, 0, 0], [15, 1, 0, 0],
+  [17.5, .7, .06, .8], [18.75, .2, .3, 1], [20, 0, .66, .3], [21.5, 0, .86, 0], [24, 0, .9, 0],
+];
+export function luzDoRelogio(hora: number): { dia: number; noite: number; quente: number } {
+  const h = ((hora % 24) + 24) % 24;
+  let k = 0;
+  while (k < PONTOS_DA_LUZ.length - 2 && PONTOS_DA_LUZ[k + 1][0] <= h) k++;
+  const [h0, d0, n0, q0] = PONTOS_DA_LUZ[k], [h1, d1, n1, q1] = PONTOS_DA_LUZ[k + 1];
+  const t = (h - h0) / (h1 - h0);
+  const r = (a: number, b: number) => Math.round((a + (b - a) * t) * 1e4) / 1e4;
+  return { dia: r(d0, d1), noite: r(n0, n1), quente: r(q0, q1) };
+}
+
+/** A hora em São Paulo, com minutos em fração (8h30 = 8,5). */
+/** Só nos Campos (30/12): a foto do pôr do sol por cima da do dia, de 0 às 16h a 1 às 17h30, em reta; 1 dali em diante. */
+export function porDoSolDosCampos(hora: number): number {
+  const h = ((hora % 24) + 24) % 24;
+  if (h <= 16) return 0;
+  if (h >= 17.5) return 1;
+  return Math.round(((h - 16) / 1.5) * 10000) / 10000;
+}
+
+export function horaEmSaoPaulo(agora: Date): number {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(agora);
+  const n = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  return n("hour") + n("minute") / 60;
 }
 
 /** A frase ao lado do anel: a leitura do Sono; sem dados, a de outro cartão; senão, a padrão. */

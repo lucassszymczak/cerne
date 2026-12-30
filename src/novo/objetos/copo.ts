@@ -5,7 +5,7 @@ const lim = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function pintarCopo(c: HTMLCanvasElement, copo: EstadoCopo) {
   const W = c.offsetWidth, H = c.offsetHeight;
-  if (!W || !H) return;
+  if (W < 48 || H < 66) return; // sem espaço para o copo: não desenha (raio negativo quebraria a tela)
   const k = Math.min(3, (window.devicePixelRatio || 1) * 1.3);
   if (c.width !== Math.round(W * k) || c.height !== Math.round(H * k)) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
   const g = c.getContext("2d");

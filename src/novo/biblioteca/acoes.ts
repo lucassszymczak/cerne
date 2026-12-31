@@ -1,8 +1,8 @@
 // Gravações da Biblioteca. Mexem só nos livros e na meta de leitura: sem XP e sem ouro.
 import type { Sync } from "../../dados/sync";
 import { idDe } from "../../app/ids";
-import { novoId, registrarConquista } from "../../app/acoes";
-import type { Dia } from "../../jogo";
+import { novoId, registrarConquista, somarQuantidade } from "../../app/acoes";
+import type { Dia, RegistroRotina, Rotina } from "../../jogo";
 import {
   chaveConquistaLivro, comecarLivro, escolherModelo, paginaValida, somarPaginas, terminarLivro,
   type Livro, type ModeloLivro,
@@ -24,7 +24,22 @@ export async function comecar(sync: Sync, livros: readonly Livro[], id: string, 
 }
 
 export const irParaPagina = (sync: Sync, livro: Livro, pagina: number) => sync.gravar("livros", { id: livro.id, pagina_atual: paginaValida(livro, pagina) });
-export const mais = (sync: Sync, livro: Livro, n: number) => sync.gravar("livros", { id: livro.id, pagina_atual: somarPaginas(livro, n) });
+
+/**
+ * "+5 páginas" e "Estou na página…" (Etapa 4b): o que o livro avança conta como leitura de hoje, pela mesma
+ * ação do Hoje (somarQuantidade), que também move o livro. Página menor que a atual só corrige o livro.
+ * Sem hábito de Leitura ativo, só o livro anda.
+ */
+export async function lerAte(sync: Sync, livro: Livro, pagina: number, hoje: Dia, rotina: Rotina | null, registro: RegistroRotina | undefined) {
+  const nova = paginaValida(livro, pagina);
+  const anda = nova - livro.pagina_atual;
+  const chegou = anda > 0 && livro.paginas != null && nova === livro.paginas;
+  if (anda <= 0 || !rotina || livro.status !== "lendo") { await irParaPagina(sync, livro, nova); return { noHabito: 0, chegouAoFim: chegou }; }
+  await somarQuantidade(sync, rotina, hoje, registro, anda);
+  return { noHabito: anda, chegouAoFim: chegou };
+}
+export const mais = (sync: Sync, livro: Livro, n: number, hoje: Dia, rotina: Rotina | null, registro: RegistroRotina | undefined) =>
+  lerAte(sync, livro, somarPaginas(livro, n), hoje, rotina, registro);
 
 /** Terminar: vai para "Lidos" com a data de hoje; com o modo jogo, vira conquista (sem XP e sem ouro). */
 export async function terminar(sync: Sync, livro: Livro, hoje: Dia, modoJogo: boolean) {

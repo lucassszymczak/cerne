@@ -157,6 +157,9 @@ export const giroNaPilha = (titulo: string) => -27 + (hashTexto(titulo + "g") % 
 
 // ---------- leitura ----------
 
+/** Título do alto da Biblioteca: singular só com um livro. */
+export const tituloLidos = (n: number, ano: number) => `${n === 1 ? "livro lido" : "livros lidos"} em ${ano}`;
+
 export const lidosNoAno = (livros: readonly Livro[], ano: number) => livros.filter((l) => l.status === "lido" && l.terminado_em?.startsWith(`${ano}-`)).length;
 
 /** Começar um livro: o que estava em leitura volta para "Quero ler" guardando a página. */
@@ -185,3 +188,59 @@ export const faltam = (livro: Pick<Livro, "paginas" | "pagina_atual">) => (livro
 
 /** Chave da conquista "Terminou <título>": uma por livro. */
 export const chaveConquistaLivro = (id: string) => `livro-${id}`;
+
+// ---------- o hábito Leitura avança o livro (Etapa 4b) ----------
+
+/** Quanto cada livro andou no dia, guardado no próprio registro: rotinas_registro.detalhe.livros. */
+export type LeituraDoDia = Record<string, number>;
+
+export function lerLeituraDoDia(detalhe: unknown): LeituraDoDia {
+  const l = (detalhe as { livros?: unknown } | null | undefined)?.livros;
+  if (!l || typeof l !== "object") return {};
+  const saida: LeituraDoDia = {};
+  for (const [id, n] of Object.entries(l as Record<string, unknown>)) if (typeof n === "number" && n > 0) saida[id] = Math.round(n);
+  return saida;
+}
+
+export const totalLido = (l: LeituraDoDia) => Object.values(l).reduce((s, n) => s + n, 0);
+
+/**
+ * A quantidade do hábito vai de `antes` para `depois`. O livro em leitura recebe a diferença (até a última
+ * página); quando a quantidade cai, as páginas voltam aos livros que as receberam, do último para o primeiro,
+ * mesmo que já não estejam em leitura. Nunca conta duas vezes: o livro só guarda o que o registro diz.
+ */
+export function moverLeitura(antes: number, depois: number, leitura: LeituraDoDia, livros: readonly Livro[]) {
+  const nova: LeituraDoDia = { ...leitura };
+  const paginas = new Map<string, number>();
+  const pagina = (l: Livro) => paginas.get(l.id) ?? l.pagina_atual;
+  let chegouAoFim: Livro | null = null;
+  if (depois > antes) {
+    const lendo = livros.find((l) => l.status === "lendo");
+    if (lendo) {
+      const cabe = lendo.paginas == null ? Infinity : Math.max(0, lendo.paginas - pagina(lendo));
+      const anda = Math.min(depois - antes, cabe);
+      if (anda > 0) {
+        const ja = nova[lendo.id] ?? 0;
+        delete nova[lendo.id]; // vai para o fim: é o último a devolver
+        nova[lendo.id] = ja + anda;
+        paginas.set(lendo.id, pagina(lendo) + anda);
+        if (lendo.paginas != null && pagina(lendo) === lendo.paginas) chegouAoFim = lendo;
+      }
+    }
+  }
+  let sobra = totalLido(nova) - Math.max(0, depois);
+  for (const id of Object.keys(nova).reverse()) {
+    if (sobra <= 0) break;
+    const tira = Math.min(sobra, nova[id]);
+    nova[id] -= tira;
+    sobra -= tira;
+    if (!nova[id]) delete nova[id];
+    const l = livros.find((x) => x.id === id);
+    if (l) paginas.set(id, Math.max(0, pagina(l) - tira)); // livro tirado da biblioteca: as páginas só saem do registro
+  }
+  return { leitura: nova, mudancas: [...paginas].map(([id, pagina_atual]) => ({ id, pagina_atual })), chegouAoFim };
+}
+
+/** O hábito que anda com o livro: a rotina ativa contada em páginas. */
+export const rotinaDeLeitura = <R extends { ativa: boolean; unidade?: string | null }>(rotinas: readonly R[]) =>
+  rotinas.find((r) => r.ativa && r.unidade === "paginas") ?? null;

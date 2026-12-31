@@ -747,3 +747,7 @@
   .n-ag-ctrl .n-principal span { display: none; }
 }
 @media (max-width: 379px) { .n-ag-ctrl .n-seg > a { padding: 0 8px; } }
+
+/* Biblioteca (Etapa 4b): no Hoje, o hábito Leitura mostra o livro em leitura numa linha só */
+.n-hab-livro { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-hab-livro cite { font-style: normal; }

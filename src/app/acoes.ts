@@ -5,6 +5,7 @@ import { instanteDaCorrecao, minutosDeSono, mudouOQueConta, versaoDeHoje, podeLa
 import type { Linha } from "../dados/tabelas";
 import { idDe } from "./ids";
 import { contarPalavras } from "../ui/maquina";
+import { lerLeituraDoDia, moverLeitura, type Livro } from "../jogo/livros";
 export { contarPalavras };
 
 export const novoId = () => crypto.randomUUID();
@@ -172,21 +173,42 @@ export const vagasLivres = (projetos: Projeto[]) => Math.max(0, LIMITE_ATIVOS - 
 
 export const idRegistro = (sync: Sync, rotinaId: string, dia: Dia) => idDe(sync.userId, "registro", rotinaId, dia);
 
+/**
+ * Biblioteca (Etapa 4b): no hábito contado em páginas, o livro em leitura anda junto. O registro do dia guarda
+ * quanto cada livro andou (detalhe.livros); desfazer devolve essas páginas ao livro certo, antes de apagar o
+ * registro. As outras rotinas não mudam. Devolve o detalhe a gravar e o livro que chegou à última página.
+ */
+async function levarAoLivro(sync: Sync, registroId: string, depois: number) {
+  const reg = await sync.obter<Linha & { quantidade?: number | null; detalhe?: Record<string, unknown> | null }>("rotinas_registro", registroId);
+  const antes = reg?.quantidade ?? 0;
+  const livros = await sync.listar<Linha & Livro>("livros");
+  const r = moverLeitura(antes, depois, lerLeituraDoDia(reg?.detalhe), livros);
+  for (const m of r.mudancas) await sync.gravar("livros", m);
+  const resto = { ...(reg?.detalhe ?? {}) };
+  delete resto.livros;
+  const detalhe = Object.keys(r.leitura).length ? { ...resto, livros: r.leitura } : Object.keys(resto).length ? resto : null;
+  return { detalhe, chegouAoFim: r.chegouAoFim };
+}
+const contaPaginas = (rotina: Rotina) => rotina.unidade === "paginas";
+
 /** Marca a rotina no dia (completa ou mínima) ou desmarca (null). */
-export function marcarRotina(sync: Sync, rotina: Rotina, dia: Dia, versao: "completa" | "minima" | null) {
+export async function marcarRotina(sync: Sync, rotina: Rotina, dia: Dia, versao: "completa" | "minima" | null) {
   const id = idRegistro(sync, rotina.id, dia);
-  if (!versao) return sync.apagar("rotinas_registro", id);
   const quantidade = rotina.unidade ? (versao === "completa" ? rotina.quantidade_completa : rotina.quantidade_minima) ?? null : null;
-  return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade });
+  const leitura = contaPaginas(rotina) ? await levarAoLivro(sync, id, versao ? quantidade ?? 0 : 0) : null;
+  if (!versao) return sync.apagar("rotinas_registro", id);
+  return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade, ...(leitura ? { detalhe: leitura.detalhe } : {}) });
 }
 
 /** Soma (ou tira) quantidade numa rotina com meta: "+1 página", "+5 páginas", minutos do foco. */
-export function somarQuantidade(sync: Sync, rotina: Rotina, dia: Dia, atual: RegistroRotina | undefined, delta: number) {
+export async function somarQuantidade(sync: Sync, rotina: Rotina, dia: Dia, atual: RegistroRotina | undefined, delta: number) {
   const q = Math.max(0, (atual?.quantidade ?? 0) + delta);
   const id = idRegistro(sync, rotina.id, dia);
-  if (q === 0) return sync.apagar("rotinas_registro", id);
+  const leitura = contaPaginas(rotina) ? await levarAoLivro(sync, id, q) : null;
+  if (q === 0) { await sync.apagar("rotinas_registro", id); return leitura; }
   const versao = rotina.quantidade_completa != null && q >= rotina.quantidade_completa ? "completa" : "minima";
-  return sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade: q });
+  await sync.gravar("rotinas_registro", { id, rotina_id: rotina.id, data: dia, versao, quantidade: q, ...(leitura ? { detalhe: leitura.detalhe } : {}) });
+  return leitura;
 }
 
 /** Sono (Etapa 8b): a noite fica no dia em que você acorda; a quantidade é a diferença. */

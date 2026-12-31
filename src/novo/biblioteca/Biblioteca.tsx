@@ -10,17 +10,18 @@ import { useSessao } from "../../app/sessao";
 import { useModoJogo } from "../../app/modoJogo";
 import type { Jogo } from "../../app/dados";
 import type { Sync } from "../../dados/sync";
+import type { RegistroRotina, Rotina } from "../../jogo";
 import { useConfirmar } from "../../ui/Confirmar";
 import { dataCurta } from "../../ui/textos";
 import {
-  encherPrateleiras, faltam, lerDigitado, lerPaginas, lidosNoAno, mesmoLivro, montarPilhas, ordenarBiblioteca, TITULO_MAX,
+  encherPrateleiras, faltam, lerDigitado, lerPaginas, lidosNoAno, mesmoLivro, montarPilhas, ordenarBiblioteca, rotinaDeLeitura, tituloLidos, TITULO_MAX,
   type Livro,
 } from "../../jogo/livros";
 import { useAvisoNovo } from "../Aviso";
 import { Numero } from "../objetos/Objetos";
 import { Capa, Lombada, Pilhas } from "./Livros3D";
 import { criarBusca, ESPERA_DIGITAR_MS, MIN_LETRAS, type Sugestao } from "./busca";
-import { comecar, definirMeta, editar, irParaPagina, mais, porNaEstante, terminar, tirar } from "./acoes";
+import { comecar, definirMeta, editar, lerAte, mais, porNaEstante, terminar, tirar } from "./acoes";
 import { tocarSom } from "./sons";
 
 const buscarLivros = criarBusca();
@@ -53,6 +54,9 @@ export default function Biblioteca({ jogo }: { jogo: Jogo }) {
   const [entrou, setEntrou] = useState<string | null>(null);
   const estante = useRef<HTMLElement>(null);
   const livroAberto = aberto ? livros.find((l) => l.id === aberto.id) ?? null : null;
+  // o hábito Leitura (unidade "paginas") anda junto com o livro em leitura
+  const rotina = rotinaDeLeitura(jogo.rotinas);
+  const registro = rotina ? jogo.registros.registros.find((r) => r.rotina_id === rotina.id && r.data === jogo.hoje) : undefined;
 
   const pos = async (id: string, titulo: string) => {
     setEntrou(id);
@@ -66,11 +70,12 @@ export default function Biblioteca({ jogo }: { jogo: Jogo }) {
     <main className="n-clara n-bib" aria-label="Biblioteca">
       <section className="n-solto n-bib-topo">
         <b className="n-bib-g">{total}</b>
-        <h1>livros lidos em {ano}</h1>
+        <h1>{tituloLidos(total, ano)}</h1>
         <MetaDoAno sync={sync} ano={ano} meta={meta} total={total} />
       </section>
       <div className="n-bib-esq">
-        <LendoAgora livro={lendo} sync={sync} hoje={jogo.hoje} ligado={ligado} avisar={avisar} editar={(l) => setAberto({ id: l.id, editar: true })} />
+        <LendoAgora livro={lendo} sync={sync} hoje={jogo.hoje} ligado={ligado} avisar={avisar} editar={(l) => setAberto({ id: l.id, editar: true })}
+          rotina={rotina} registro={registro} />
         <PorNaEstante sync={sync} livros={livros} avisar={avisar} posto={pos} />
       </div>
       <div className="n-bib-dir">
@@ -112,8 +117,9 @@ function MetaDoAno({ sync, ano, meta, total }: { sync: Sync | null; ano: number;
 
 // ---------- Lendo agora ----------
 
-function LendoAgora({ livro, sync, hoje, ligado, avisar, editar: abrirEditar }: {
-  livro: Livro | null; sync: Sync | null; hoje: string; ligado: boolean; avisar: (t: string) => void; editar: (l: Livro) => void;
+function LendoAgora({ livro, sync, hoje, ligado, avisar, editar: abrirEditar, rotina, registro }: {
+  livro: Livro | null; sync: Sync | null; hoje: string; ligado: boolean; avisar: (t: string, acao?: { nome: string; fazer: () => void }) => void; editar: (l: Livro) => void;
+  rotina: (Rotina & { nome?: string }) | null; registro: RegistroRotina | undefined;
 }) {
   const [naPagina, setNaPagina] = useState(false);
   const [txt, setTxt] = useState("");
@@ -127,11 +133,15 @@ function LendoAgora({ livro, sync, hoje, ligado, avisar, editar: abrirEditar }: 
       </section>
     );
   const falta = faltam(livro);
-  const ir = (e: FormEvent) => {
+  const depois = (r: { noHabito: number; chegouAoFim: boolean }, aviso: boolean) => {
+    if (r.chegouAoFim) avisar("Última página. Terminou?", { nome: "Terminei", fazer: () => void fim() });
+    else if (aviso && r.noHabito) avisar(`+${fmt(r.noHabito)} páginas em ${rotina?.nome ?? "Leitura"}`);
+  };
+  const ir = async (e: FormEvent) => {
     e.preventDefault();
     const n = lerPaginas(txt);
-    if (sync && n != null) void irParaPagina(sync, livro, n);
     setNaPagina(false);
+    if (sync && n != null) depois(await lerAte(sync, livro, n, hoje, rotina, registro), true);
   };
   const fim = async () => {
     if (!sync) return;
@@ -164,7 +174,7 @@ function LendoAgora({ livro, sync, hoje, ligado, avisar, editar: abrirEditar }: 
         </form>
       ) : (
         <div className="n-bib-acoes">
-          <button type="button" className="n-b" onClick={() => sync && void mais(sync, livro, 5)}>+5 páginas</button>
+          <button type="button" className="n-b" disabled={falta === 0} onClick={async () => { if (sync) depois(await mais(sync, livro, 5, hoje, rotina, registro), false); }}>+5 páginas</button>
           <button type="button" className="n-b" onClick={() => { setTxt(String(livro.pagina_atual || "")); setNaPagina(true); }}>Estou na página…</button>
           <button type="button" className="n-b n-principal" onClick={() => void fim()}>Terminei</button>
         </div>

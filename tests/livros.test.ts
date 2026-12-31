@@ -1,7 +1,7 @@
 // Biblioteca (Novo Cerne, Etapa 4a): regras puras dos livros.
 import { describe, expect, it, vi } from "vitest";
 import {
-  cabeNaLombada, comecarLivro, encherPrateleiras, escolherModelo, faltam, giroNaPilha, lerDigitado, lerPaginas, lidosNoAno,
+  cabeNaLombada, comecarLivro, encherPrateleiras, escolherModelo, faltam, giroNaPilha, lerDigitado, lerPaginas, lidosNoAno, tituloLidos,
   lombadaLisa, medidaDaLombada, mesmoLivro, MODELOS, montarPilhas, NOMES_MODELOS, ordenarBiblioteca, paginaValida, somarPaginas,
   terminarLivro, textoDaLombada, type Livro, type ModeloLivro,
 } from "../src/jogo/livros";
@@ -209,5 +209,10 @@ describe("busca na Open Library", () => {
   it("busca: tira as marcas invisíveis do catálogo", () => {
     const [a] = lerResposta({ docs: [{ title: "\u0098A \u009cpeste", author_name: ["  Albert\u200b  Camus "] }] });
     expect(a).toEqual({ titulo: "A peste", autor: "Albert Camus", paginas: null });
+  });
+  it("título do alto: singular só com um livro", () => {
+    expect(tituloLidos(0, 2027)).toBe("livros lidos em 2027");
+    expect(tituloLidos(1, 2027)).toBe("livro lido em 2027");
+    expect(tituloLidos(2, 2027)).toBe("livros lidos em 2027");
   });
 });

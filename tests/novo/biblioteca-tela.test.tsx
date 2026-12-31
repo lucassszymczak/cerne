@@ -80,7 +80,7 @@ const livro = async (titulo: string) => (await sync.listar("livros")).find((x) =
 describe("Biblioteca", () => {
   it("abre com o total do ano, a meta, o livro em leitura e a estante", async () => {
     const r = abrir("/biblioteca");
-    await r.findByRole("heading", { name: "livros lidos em 2027" }, { timeout: 4000 });
+    await r.findByRole("heading", { name: "livro lido em 2027" }, { timeout: 4000 }); // um livro só: singular
     expect(r.getByRole("button", { name: "Meta do ano: 24. Faltam 23" })).toBeInTheDocument();
     expect(r.getByText("de 592 páginas")).toBeInTheDocument();
     expect(r.getByText("Faltam 380.")).toBeInTheDocument();
@@ -185,6 +185,7 @@ describe("Biblioteca", () => {
     expect(await sync.listar("baus")).toHaveLength(0); // ouro
     expect(await sync.listar("rotinas_registro")).toHaveLength(0); // XP
     await r.findByRole("button", { name: "Meta do ano: 24. Faltam 22" });
+    expect(r.getByRole("heading", { level: 1 }).textContent).toBe("livros lidos em 2027"); // dois: plural
   });
 
   it("ficha de um lido mostra a data; Editar troca as páginas e Tirar pede confirmação", async () => {
@@ -231,5 +232,21 @@ describe("Biblioteca", () => {
     const nomes = within(link.closest("ul, nav, div") as HTMLElement).getAllByRole("link").map((a) => a.textContent ?? "");
     const i = nomes.findIndex((t) => t.startsWith("Escrever"));
     expect(nomes[i + 1]).toMatch(/^Biblioteca/);
+  });
+  it("com o hábito Leitura: 'Estou na página' conta como leitura de hoje e avisa", async () => {
+    await sync.gravar("rotinas", { id: id(50), nome: "Leitura", area: "conhecimento", versao_completa: "20 páginas", versao_minima: "10 páginas", unidade: "paginas", quantidade_completa: 20, quantidade_minima: 10, conta_para_o_dia: true, ativa: true, criado_em: as("2027-01-01") });
+    const r = abrir("/biblioteca");
+    const peste = await r.findByRole("button", { name: /^A peste/ }, { timeout: 4000 });
+    act(() => peste.click());
+    act(() => r.getByRole("button", { name: "Começar a ler" }).click());
+    const ir = await r.findByRole("button", { name: "Estou na página…" }, { timeout: 3000 });
+    act(() => ir.click());
+    fireEvent.change(r.getByLabelText("Estou na página"), { target: { value: "30" } });
+    act(() => r.getByRole("button", { name: "Salvar" }).click());
+    await r.findByText("+30 páginas em Leitura", {}, { timeout: 3000 });
+    const reg = (await sync.listar("rotinas_registro")).find((x) => x.rotina_id === id(50)) as Record<string, any>;
+    expect(reg).toMatchObject({ data: HOJE, quantidade: 30, versao: "completa" });
+    expect((await livro("A peste"))?.pagina_atual).toBe(30);
+    expect(Object.values(reg.detalhe.livros)).toEqual([30]);
   });
 });

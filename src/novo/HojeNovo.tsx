@@ -210,6 +210,8 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
           <div className="n-cab"><h2 id="n-t-hab">Hábitos</h2><Numero valor={feitosHab} comp={`de ${valores.length}`} /></div>
           <ul aria-labelledby="n-t-hab">
             {valores.map(({ c, v }) => {
+              // Biblioteca (Etapa 4b): o hábito em páginas mostra o livro em leitura, numa linha só
+              const livroHoje = jogo.livros.find((l) => l.status === "lendo")?.titulo;
               const rot = c.rotina as RotinaApp | undefined;
               const sub = c.tipo === "foco" ? `${minutosDeFoco(jogo.registros.blocos, jogo.hoje)} de ${v.meta} min`
                 : c.tipo === "quantidade" ? `${v.valor} de ${dificil && v.minima ? v.minima : v.meta} ${unidadeDe(rot?.unidade, v.meta ?? 0)}`
@@ -225,7 +227,8 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
                         <IconCheck size={16} stroke={3} aria-hidden="true" />
                       </button>
                     )}
-                    <Link to={c.tipo === "foco" ? "/foco" : `/cartoes/${c.id}`} title={c.nome}><span className="n-tit">{c.nome}</span>{sub && <small>{sub}</small>}</Link>
+                    <Link to={c.tipo === "foco" ? "/foco" : `/cartoes/${c.id}`} title={c.nome}><span className="n-tit">{c.nome}</span>
+                      {sub && <small className={livroHoje && rot?.unidade === "paginas" ? "n-hab-livro" : undefined}>{sub}{livroHoje && rot?.unidade === "paginas" && <> · <cite>{livroHoje}</cite></>}</small>}</Link>
                   </div>
                 </li>
               );

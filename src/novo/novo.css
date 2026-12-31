@@ -44,7 +44,7 @@
 .n-topo .n-b { background: var(--n-flut-bg); border-color: var(--n-vidro-bd); box-shadow: none; }
 /* telas que ainda são as antigas têm texto solto: a paisagem fica desfocada e mais escura atrás delas.
    Tela nova com tudo em cartões de vidro leva a classe n-clara e fica com a paisagem aberta. */
-.n-app:not(:has(.n-hoje, .n-agenda, .n-clara))::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgba(15,9,20,.68);
+.n-app:not(:has(.n-hoje, .n-agenda, .n-clara, .t-aberta))::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: rgba(15,9,20,.68);
   -webkit-backdrop-filter: blur(16px) brightness(.62); backdrop-filter: blur(16px) brightness(.62); }
 .n-topo h1 { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); text-wrap: balance; margin-top: 0; }
 .n-dir { display: flex; gap: 8px; align-items: center; flex: none; }
@@ -57,7 +57,7 @@
   white-space: nowrap; cursor: pointer; text-shadow: none; transition: transform .35s var(--n-mola), background .2s; }
 .n-b:hover { background: rgba(255,255,255,.2); }
 .n-b:active { transform: scale(.94); }
-.n-q { width: 44px; padding: 0; }
+.n-q { width: 48px; padding: 0; }
 .novo :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* seletor de vidro e abas */
@@ -94,7 +94,7 @@
 .n-hoje { display: flex; flex-direction: column; gap: 16px; }
 .n-anelbox { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-bottom: 16px; text-shadow: var(--n-sombra-txt); }
 /* sombra só atrás do texto, a partir de 200 px do topo do bloco, de borda a borda */
-.n-anelbox::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: 200px; bottom: -24px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+.n-anelbox::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: 176px; bottom: -24px; left: calc(50% - 50vw); right: calc(50% - 50vw);
   background: linear-gradient(180deg, transparent, rgba(14,8,18,.7) 32%, rgba(14,8,18,.72) 76%, transparent); }
 .n-anel { position: relative; width: 240px; height: 240px; flex: none; margin-bottom: 8px; }
 .n-anel svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -158,15 +158,15 @@
 .n-item .n-feito { color: rgba(247,244,251,.8); text-decoration: line-through; }
 .n-vazio { color: var(--n-tx3); text-decoration: none; }
 .n-vazio .n-bola { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3); background: transparent; }
-.n-bola { width: 26px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; color: transparent; border: 0; padding: 0; cursor: pointer; position: relative;
+.n-bola { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; color: transparent; border: 0; padding: 0; cursor: pointer; position: relative;
   background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0 7%, rgba(255,255,255,.12) 26%, rgba(8,6,14,.5) 85%);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 -4px 8px rgba(255,255,255,.1); transition: background .25s; }
-.n-bola::after { content: ""; position: absolute; inset: -9px; } /* alvo de 44 px */
+.n-bola::after { content: ""; position: absolute; inset: -12px; } /* alvo de 44 px */
 .n-item > a.n-bola { color: transparent; }
 .n-item > a.n-bola[aria-pressed="true"], .n-bola[aria-pressed="true"] { color: var(--ink); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); animation: n-pula .5s var(--n-mola); }
 .n-bola:disabled { cursor: default; }
 @keyframes n-pula { 0% { transform: scale(.3); } }
-.n-hr { height: 0; background: rgba(255,255,255,.14); margin: 0 0 16px; }
+.n-hr { height: 0; border-top: 1px solid rgba(255,255,255,.16); margin: 0 0 16px; }
 
 /* cartão grande: no celular, a cena em cima (204 px, sumindo embaixo) e o texto abaixo */
 /* rodada: a imagem ocupa o cartão inteiro; o degradê escuro fica só atrás do texto (embaixo no celular, à esquerda no computador) */
@@ -198,13 +198,13 @@
 /* passos desenhados por cima da arte (brilho fixo, sem piscar) */
 .n-linha { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .n-linha polyline { stroke: #ffe3a3; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-.n-passo { position: absolute; translate: -50% -50%; width: 9px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.32); box-shadow: 0 0 0 1.5px rgba(255,255,255,.5); }
+.n-passo { position: absolute; translate: -50% -50%; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.32); box-shadow: 0 0 0 1.5px rgba(255,255,255,.5); }
 .n-passo.n-luz.on { background: #fff3cf; box-shadow: 0 0 0 3px rgba(255,214,140,.35), 0 0 16px 6px rgba(255,214,140,.45); }
 .n-passo.n-visto { width: 14px; height: 16px; border-radius: 3px; background: transparent; box-shadow: inset 0 0 0 1.5px #3a2a22; }
 .n-passo.n-visto.on::after { content: ""; position: absolute; left: 3px; top: -2px; width: 6px; height: 8px; border: solid #a3452a; border-width: 0 2.5px 2.5px 0; rotate: 40deg; }
 .n-passo.novo { animation: n-acende .7s ease both; }
 @keyframes n-acende { from { opacity: 0; scale: .3; } }
-.n-final { position: absolute; translate: -50% -50%; width: 14px; height: 16px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 4px rgba(255,214,140,.35), 0 0 26px 10px rgba(255,214,140,.5); }
+.n-final { position: absolute; translate: -50% -50%; width: 16px; height: 16px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 0 4px rgba(255,214,140,.35), 0 0 26px 10px rgba(255,214,140,.5); }
 .n-barco { position: absolute; width: 11%; translate: -50% -88%; transition: left 1.2s cubic-bezier(.3,.7,.3,1), top 1.2s cubic-bezier(.3,.7,.3,1); }
 .n-revela.novo { animation: n-troca .7s ease both; }
 .n-gotas { transition: opacity .7s ease; mix-blend-mode: screen; }
@@ -273,7 +273,7 @@
 .n-temas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .n-temas button { min-height: 72px; border-radius: 16px; border: 1px solid var(--n-bd); background: rgba(8,6,14,.42); color: var(--n-tx); font: inherit; font-size: var(--n-fs-13); line-height: var(--n-lh-13);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 0; cursor: pointer; }
-.n-temas i { width: 26px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); }
+.n-temas i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); }
 .n-temas [aria-checked="true"], .n-fundos [aria-checked="true"] { border: 2px solid var(--acc); }
 .n-fundos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .n-fundos button { border-radius: 16px; border: 1px solid var(--n-bd); background: rgba(8,6,14,.42); color: var(--n-tx); font: inherit; font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500;
@@ -292,6 +292,8 @@
 .n-links a:hover { background: rgba(255,255,255,.08); }
 .n-links b { display: block; font-weight: 500; }
 .n-links small { display: block; font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx3); }
+/* menu "…": a lista de telas vem logo depois do cabeçalho, e a linha divisória fica embaixo dela */
+.n-cab + .n-links { border-top: 0; padding-top: 0; border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: 8px; }
 .n-sync { font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
 
 @media (min-width: 1024px) {
@@ -404,8 +406,8 @@
 .n-horas-col span:first-child { translate: 0 0; }
 .n-colunas { position: relative; display: grid; height: 100%; }
 .n-col { position: relative; border-left: 1px solid rgba(255,255,255,.1); cursor: pointer; }
-.n-linha-h { position: absolute; left: 0; right: 0; height: 0; background: rgba(255,255,255,.1); pointer-events: none; }
-.n-agora-h { position: absolute; left: -3px; right: 0; height: 0; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.2); pointer-events: none; z-index: 3; }
+.n-linha-h { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid rgba(255,255,255,.12); pointer-events: none; }
+.n-agora-h { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #fff; box-shadow: 0 0 8px rgba(255,255,255,.5); pointer-events: none; z-index: 3; }
 .n-col .n-ev { position: absolute; border-radius: 8px; padding: 8px 8px; font: inherit; font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500; text-align: left; overflow: hidden;
   display: flex; flex-direction: column; gap: 0; cursor: pointer; z-index: 2; }
 .n-col .n-ev time { font-variant-numeric: tabular-nums; opacity: .9; font-size: var(--n-fs-13); line-height: var(--n-lh-13); }
@@ -419,6 +421,7 @@
 .n-sem-dia { padding: 8px 16px 16px; }
 .n-sem-dia.hoje { border-color: var(--acc); }
 .n-sem-dia small { font-weight: 400; color: var(--n-tx2); font-size: var(--n-fs-13); line-height: var(--n-lh-13); }
+.n-sem-dia h2 small { margin-left: 8px; }
 .n-prox .n-ev { font: inherit; font-weight: 500; text-align: left; cursor: pointer; width: 100%; }
 .n-prox .n-ev small { margin-left: auto; font-size: var(--n-fs-13); line-height: var(--n-lh-13); opacity: .85; font-weight: 400; }
 
@@ -429,10 +432,10 @@
 .n-mes-dia { position: relative; min-height: 56px; border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 8px; color: var(--n-tx); text-decoration: none; overflow: hidden;
   background: color-mix(in srgb, var(--acc) calc(var(--p, 0) * 42%), rgba(8,6,14,.5)); border: 1px solid rgba(255,255,255,.1); }
 .n-mes-dia b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.n-mes-dia.fora { opacity: .45; }
+.n-mes-dia.fora { opacity: .72; border-color: transparent; }
 .n-mes-dia.hoje { border: 2px solid #fff; }
 .n-mes-pts { display: flex; gap: 0; flex-wrap: wrap; margin-top: auto; }
-.n-mes-pts i { width: 7px; height: 8px; border-radius: 50%; }
+.n-mes-pts i { width: 8px; height: 8px; border-radius: 50%; }
 .n-mes-evs { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .n-mes-ev { font-size: var(--n-fs-13); line-height: var(--n-lh-13); border-radius: 6px; padding: 0 8px; background: color-mix(in srgb, var(--c) 40%, rgba(20,14,28,.88)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .n-mes-ev.ok { text-decoration: line-through; opacity: .8; }
@@ -459,7 +462,7 @@
 .n-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .n-chips button, .n-chip-fixo { min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--n-bd); background: rgba(8,6,14,.42); color: var(--n-tx); font: inherit; font-size: var(--n-fs-13); line-height: var(--n-lh-13); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; }
 .n-chips button::after { content: ""; position: absolute; inset: -2px; min-height: 48px; }
-.n-chips i { width: 10px; height: 8px; border-radius: 50%; }
+.n-chips i { width: 8px; height: 8px; border-radius: 50%; }
 .n-chips [aria-checked="true"] { background: #F2EFF7; color: #1b1622; border-color: transparent; }
 .n-acoes-sec { display: flex; flex-wrap: wrap; gap: 8px; }
 .n-salvar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; position: sticky; bottom: -20px; padding: 8px 0 0; background: rgba(24,17,32,.97); }
@@ -480,8 +483,8 @@
 
 /* bloco solto na paisagem (Vida e 2027): o número em 72, a legenda em 13 e o título em 28 */
 .n-solto { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0 16px; text-shadow: var(--n-sombra-txt); }
-.n-solto::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -24px; bottom: -16px; left: calc(50% - 50vw); right: calc(50% - 50vw);
-  background: linear-gradient(180deg, rgba(14,8,18,.3), rgba(14,8,18,.78) 20%, rgba(14,8,18,.76) 76%, transparent); }
+.n-solto::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -80px; bottom: -16px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: linear-gradient(180deg, transparent, rgba(14,8,18,.78) 80px, rgba(14,8,18,.76) 86%, transparent); }
 .n-solto-num { display: flex; flex-direction: column; align-items: center; gap: 0; }
 .n-vida-nota, .n-ano-dias { font-size: var(--n-fs-72); line-height: var(--n-lh-72); font-weight: 600; letter-spacing: var(--n-ls-72); }
 .n-solto-num span { font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500; }
@@ -690,3 +693,57 @@
   .n-bib { grid-template-columns: 400px minmax(0, 1fr); gap: 16px 24px; align-items: start; max-width: 1376px; }
   .bb-veu { place-items: center; }
 }
+/* ---------- Tudo numa tela no computador (31/12): Agenda, Vida e 2027 ---------- */
+@media (min-width: 1024px) {
+  .n-agenda { display: grid; height: calc(100dvh - var(--safe-top) - 16px - 64px - 24px); min-height: 480px; padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr) 296px; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "t t" "m f" "m s"; }
+  .n-agenda:not(:has(> .n-sem-horario)) { grid-template-areas: "t t" "f f" "m m"; }
+  .n-ag-topo { grid-area: t; flex-direction: row; align-items: center; justify-content: space-between; }
+  .n-ag-topo::before { top: -80px; bottom: -80px; background: linear-gradient(180deg, rgba(14,8,18,.3), rgba(14,8,18,.68) 64px, rgba(14,8,18,.66) calc(100% - 80px), transparent); }
+  .n-ag-topo h1 { white-space: nowrap; }
+  .n-ag-ctrl { flex-wrap: nowrap; }
+  .n-agenda > .n-frase { grid-area: f; }
+  .n-agenda > .n-grade, .n-agenda > .n-mes { grid-area: m; min-height: 0; display: flex; flex-direction: column; }
+  .n-agenda > .n-sem-horario { grid-area: s; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .n-agenda > .n-sem-horario .n-sh-item { flex-wrap: wrap; row-gap: 0; }
+  .n-grade { padding-bottom: 8px; }
+  .n-grade-janela { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+  .n-col .n-ev { padding: 0 8px; justify-content: center; }
+  .n-col .n-ev-c { align-items: center; justify-content: flex-start; }
+  .n-mes-grade { flex: 1; min-height: 0; grid-template-rows: repeat(var(--semanas, 6), minmax(0, 1fr)); }
+  .n-mes-dia { min-height: 0; gap: 0; }
+  .n-mes-evs { gap: 2px; }
+  .n-definir { width: 48px; padding: 0 !important; }
+  .n-definir span { display: none; }
+  /* na semana, o lugar do bloco já diz a hora: o título fica com o espaço */
+  .n-grade-sem .n-ev-c time { display: none; }
+
+  /* Vida e 2027 */
+  .n-solto::before { top: -32px; bottom: -32px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(180deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+  .n-clara:not(.n-livre, .n-bib) { height: calc(100dvh - var(--safe-top) - 16px - 64px - 24px); min-height: 480px; padding-bottom: 0; }
+  .n-clara:not(.n-livre, .n-bib) > .n-v { min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .n-vida { grid-template-rows: auto minmax(0, 1fr); }
+  .n-vida .n-roda-box { display: flex; flex-direction: column; }
+  .n-vida .n-roda { flex: 1; min-height: 0; position: relative; }
+  .n-vida .n-roda svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; }
+  .n-vida .n-notas { display: flex; flex-direction: column; }
+  .n-vida .n-notas ul { flex: 1; min-height: 0; margin: 0; display: grid; grid-template-rows: repeat(8, minmax(48px, 1fr)); }
+  .n-vida .n-notas li { padding: 0; }
+  .n-vida-fim { margin: 0; padding-top: 8px; font-size: var(--n-fs-13); line-height: var(--n-lh-13); }
+  .n-2027 { grid-template-rows: auto auto minmax(0, 1fr); }
+  .n-metas .n-meta { padding: 8px 0; }
+}
+.n-ev-m span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Agenda no celular: o título com as setas; embaixo, a visão, "Hoje" e o novo compromisso. O mês cabe acima da barra */
+@media (max-width: 1023px) {
+  .n-ag-topo { display: grid; grid-template-columns: auto minmax(0, 1fr) 48px 48px; grid-template-areas: "t t a p" "v h h c"; gap: 8px; align-items: center; }
+  .n-ag-ctrl, .n-ag-nav { display: contents; }
+  .n-ag-topo h1 { grid-area: t; }
+  .n-ag-nav > :first-child { grid-area: a; } .n-ag-nav > :nth-child(2) { grid-area: h; } .n-ag-nav > :last-child { grid-area: p; }
+  .n-ag-ctrl .n-seg { grid-area: v; }
+  .n-ag-ctrl .n-seg > a { min-height: 48px; }
+  .n-ag-ctrl .n-principal { grid-area: c; width: 48px; padding: 0; margin: 0; }
+  .n-ag-ctrl .n-principal span { display: none; }
+}
+@media (max-width: 379px) { .n-ag-ctrl .n-seg > a { padding: 0 8px; } }

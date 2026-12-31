@@ -145,7 +145,7 @@ describe("casca nova", () => {
     const r = abrir("/");
     const mais = await r.findByRole("button", { name: "Versões e mais" }, { timeout: 4000 });
     act(() => mais.click());
-    const folha = await r.findByRole("dialog", { name: "Versão e aparência" });
+    const folha = await r.findByRole("dialog", { name: "Mais" });
     for (const t of ["Novo Cerne", "Antigo Cerne", "Agenda nova", "Agenda antiga", "Missões", "Foco", "Escrever", "Mural", "Temporada", "Loja", "Ajustes", FRASE_VERSOES])
       expect(folha.textContent).toContain(t);
   });
@@ -169,7 +169,7 @@ describe("casca nova", () => {
     const r = abrir("/");
     const mais = await r.findByRole("button", { name: "Versões e mais" }, { timeout: 4000 });
     act(() => mais.click());
-    const folha = await r.findByRole("dialog", { name: "Versão e aparência" });
+    const folha = await r.findByRole("dialog", { name: "Mais" });
     expect(folha.textContent).not.toMatch(PROIBIDAS);
     expect(folha.textContent).not.toContain("Temporada");
   });

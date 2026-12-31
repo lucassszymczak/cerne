@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { IconArrowLeft, IconX } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
+import { useVersoes } from "../app/versao";
+import { useAnel } from "../novo/useAnel";
 import { ArvoreDaRodada, Bau, bausParaAbrir } from "./ArvoreEBau";
 import { NOME_ESTACAO } from "./Temporada";
 import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
@@ -97,9 +99,11 @@ export function CartaoRitual({ jogo }: { jogo: Jogo }) {
   );
 }
 
-function Cabeca({ titulo, sub, passo, total }: { titulo: string; sub: string; passo?: number; total?: number }) {
+function Cabeca({ titulo, sub, passo, total, num, leg }: { titulo: string; sub: string; passo?: number; total?: number; num?: string | number; leg?: string }) {
+  const novo = useVersoes().app === "novo"; // o número grande só existe no Novo Cerne
   return (
-    <>
+    <header className="t-cab">
+      {novo && num != null && <p className="t-num"><b>{num}</b><span>{leg}</span></p>}
       <div className="foco-cab">
         <Link to="/" className="botao" style={{ paddingLeft: 14 }}><IconX size={20} stroke={1.8} aria-hidden="true" /> Fechar</Link>
         <span className="legenda">{sub}</span>
@@ -108,7 +112,7 @@ function Cabeca({ titulo, sub, passo, total }: { titulo: string; sub: string; pa
       {total && <div className="passos" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden="true">
         {Array.from({ length: total }, (_, i) => <span key={i} className={i < (passo ?? 0) ? "feito" : undefined} />)}
       </div>}
-    </>
+    </header>
   );
 }
 
@@ -137,8 +141,9 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
     .sort((a, b) => Number(b.data_planejada === jogo.hoje) - Number(a.data_planejada === jogo.hoje) || (a.data_planejada ?? "9").localeCompare(b.data_planejada ?? "9"));
   const livre = posicaoLivre(jogo.missoes, jogo.hoje);
   return (
-    <main className="conteudo estreito" aria-label="Abertura">
-      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={noFoco ? Number(precisaArvore) : passo + Number(precisaArvore) + Number(precisaFoco)} total={2 + Number(precisaArvore) + Number(precisaFoco)} />
+    <main className={`conteudo estreito t-aberta t-ritual t-abertura t-p${noFoco ? "f" : passo}`} aria-label="Abertura">
+      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={noFoco ? Number(precisaArvore) : passo + Number(precisaArvore) + Number(precisaFoco)} total={2 + Number(precisaArvore) + Number(precisaFoco)}
+        {...(noFoco || passo === 0 ? {} : passo === 1 ? { num: entrada.length, leg: "para triar" } : { num: `${noTop.size}/3`, leg: "missões de hoje" })} />
       {noFoco ? (
         <FocoDaTemporada jogo={jogo} seguir={() => setFocoFeito(true)} />
       ) : passo === 0 ? (
@@ -283,6 +288,7 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
   const { sync } = useSessao();
   const navegar = useNavigate();
   const { hoje } = jogo;
+  const anel = useAnel(jogo);
   const check = jogo.checkins.find((c) => c.data === hoje);
   const [texto, setTexto] = useState(textoFechamentoInicial);
   const linhas = linhasDoFechamento(texto);
@@ -302,9 +308,10 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
     navegar("/");
   };
   return (
-    <main className="conteudo estreito" aria-label="Fechamento do dia">
-      <Cabeca titulo="Fechamento do dia" sub={`${dataCurta(hoje)} · 1 a 3 minutos`} passo={passo} total={4} />
-      <section className="cartao" aria-labelledby="t-humor">
+    <main className="conteudo estreito t-aberta t-ritual t-fechamento" aria-label="Fechamento do dia">
+      <Cabeca titulo="Fechamento do dia" sub={`${dataCurta(hoje)} · 1 a 3 minutos`} passo={passo} total={4} num={anel.pct} leg="do seu dia, de 100" />
+      <div className="t-pilha">
+      <section className="cartao t-humor" aria-labelledby="t-humor">
         <h2 id="t-humor">1 · Como foi o dia?</h2>
         <div className="humores" role="radiogroup" aria-labelledby="t-humor">
           {HUMORES.map((h, i) => (
@@ -315,7 +322,7 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
           ))}
         </div>
       </section>
-      <section className="cartao" aria-labelledby="t-energia">
+      <section className="cartao t-energia" aria-labelledby="t-energia">
         <div className="cartao-cab"><h2 id="t-energia">2 · Energia</h2><span className="apoio">{energia ? `${ENERGIAS[energia - 1]} · ${energia} de 5` : "toque para marcar"}</span></div>
         <div className="energia" role="radiogroup" aria-labelledby="t-energia">
           {ENERGIAS.map((nome, i) => (
@@ -324,7 +331,9 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
           ))}
         </div>
       </section>
-      <section className="cartao" aria-labelledby="t-linhas">
+      </div>
+      <div className="t-pilha">
+      <section className="cartao t-linhas" aria-labelledby="t-linhas">
         <h2 id="t-linhas">3 · Três linhas</h2>
         <Suspense fallback={<div className="mq-espera" />}>
           <MaquinaDeEscrever modo="fechamento" rotulo="Três linhas do fechamento" valor={texto} onChange={(t) => setTexto(t)}
@@ -332,7 +341,7 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
         </Suspense>
         <span className="legenda">Mesma máquina de escrever, com som e batida. As linhas entram na página de hoje.</span>
       </section>
-      <section className="cartao" aria-labelledby="t-sd">
+      <section className="cartao t-sd" aria-labelledby="t-sd">
         <h2 id="t-sd">4 · Seu dia</h2>
         <StatusDoDia jogo={jogo} dia={hoje} />
         {opcoes.filter((o) => o.pode).map((o) => (
@@ -342,7 +351,8 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
           </div>
         ))}
       </section>
-      <button type="button" className="botao botao-principal" disabled={enviando} onClick={concluir}>Concluir fechamento</button>
+      </div>
+      <button type="button" className="botao botao-principal t-concluir" disabled={enviando} onClick={concluir}>Concluir fechamento</button>
     </main>
   );
 }
@@ -397,8 +407,9 @@ export function FimDeRodada({ jogo }: { jogo: Jogo }) {
   };
   const ultimo = passo === total;
   return (
-    <main className="conteudo estreito" aria-label={ligado ? "Fim de rodada" : "Revisão da semana"}>
-      <Cabeca titulo={!ligado ? "Revisão da semana" : passo === passoArvore ? `Árvore da rodada ${proximaRodada}` : `Fim da rodada ${res.rodada}`} sub={`passo ${passo} de ${total} · ${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={total} />
+    <main className={`conteudo estreito t-aberta t-ritual t-rodada${passo === passoArvore ? " t-arvore" : ""}`} aria-label={ligado ? "Fim de rodada" : "Revisão da semana"}>
+      <Cabeca titulo={!ligado ? "Revisão da semana" : passo === passoArvore ? `Árvore da rodada ${proximaRodada}` : `Fim da rodada ${res.rodada}`} sub={`passo ${passo} de ${total} · ${dataCurta(res.domingo)} a ${dataCurta(res.sabado)}`} passo={passo} total={total}
+        {...(ligado ? { num: `${res.diasVencidos}/${res.meta}`, leg: "dias vencidos" } : {})} />
       {ligado && passo === 1 && (
         <section className="cartao" aria-labelledby="t-r1">
           <h2 id="t-r1">1 · Placar da semana</h2>

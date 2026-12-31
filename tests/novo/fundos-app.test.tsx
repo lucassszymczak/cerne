@@ -98,7 +98,7 @@ describe("fundos no Novo Cerne", () => {
     const r = abrir("/");
     const mais = await r.findByRole("button", { name: "Versões e mais" });
     act(() => mais.click());
-    const folha = await r.findByRole("dialog", { name: "Versão e aparência" }, { timeout: 5000 });
+    const folha = await r.findByRole("dialog", { name: "Mais" }, { timeout: 5000 });
     const mar = await within(folha).findByRole("radio", { name: /Mar calmo/ });
     await waitFor(() => expect(mar).toHaveAttribute("aria-disabled", "true"));
     expect(within(mar).getByText("arte em produção")).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("fundos no Novo Cerne", () => {
     const r = abrir("/");
     const mais = await r.findByRole("button", { name: "Versões e mais" });
     act(() => mais.click());
-    const folha = await r.findByRole("dialog", { name: "Versão e aparência" }, { timeout: 5000 });
+    const folha = await r.findByRole("dialog", { name: "Mais" }, { timeout: 5000 });
     const lago = within(folha).getByRole("radio", { name: /Lago na serra/ });
     await waitFor(() => expect(lago).not.toHaveAttribute("aria-disabled"));
     act(() => lago.click());

@@ -16,6 +16,7 @@ import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
 import { abaDe, BotaoMais, CtxMais, NavNova } from "./navegacao";
 import "./novo.css";
+import "./telas.css";
 
 export default function CascaNova({ jogo, children }: { jogo: Jogo | null; children: ReactNode }) {
   const { pathname } = useLocation();
@@ -112,6 +113,8 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
     { para: "/escrever", nome: "Escrever", sub: "a página do dia" },
     { para: "/biblioteca", nome: "Biblioteca", sub: jogo.livros.find((l) => l.status === "lendo")?.titulo ?? "sua estante" },
     { para: "/agenda/mural", nome: "Mural", sub: "bilhetes" },
+    { para: "/dinheiro", nome: "Dinheiro", sub: "guardar no ano e contas do mês" },
+    { para: "/revisao", nome: "Revisão do mês", sub: "3 perguntas e a nota" },
     ...(ligado ? [
       { para: "/temporada", nome: "Temporada", sub: "rodadas e floresta" },
       { para: "/loja", nome: "Loja", sub: "recompensas" },
@@ -122,11 +125,9 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
     <div className="n-veu" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <section className="n-folha" role="dialog" aria-modal="true" aria-labelledby="n-t-mais">
         <div className="n-cab">
-          <h2 id="n-t-mais" ref={titulo} tabIndex={-1}>Versão e aparência</h2>
+          <h2 id="n-t-mais" ref={titulo} tabIndex={-1}>Mais</h2>
           <button type="button" className="n-b n-q" aria-label="Fechar" onClick={fechar}><IconX size={20} stroke={1.8} aria-hidden="true" /></button>
         </div>
-        <SeletorVersoes estilo="novo" />
-        <SeletorAparencia estacao={jogo.estacao} />
         <nav className="n-links" aria-label="Outras telas">
           {links.map((l) => (
             <Link key={l.para} to={l.para} onClick={fechar}>
@@ -135,6 +136,8 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
             </Link>
           ))}
         </nav>
+        <SeletorVersoes estilo="novo" />
+        <SeletorAparencia estacao={jogo.estacao} />
         <div className="n-sync"><IndicadorSync estado={estado} /></div>
       </section>
     </div>

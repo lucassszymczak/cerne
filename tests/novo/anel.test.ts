@@ -113,6 +113,8 @@ describe("o anel não muda o jogo (teste 2)", () => {
     expect(quandoComeca(640, 700, 620)).toBe("em 20 min");
     expect(quandoComeca(680, 700, 620)).toBe("em 1 hora");
     expect(quandoComeca(860, 900, 620)).toBe("em 4 horas");
+    expect(quandoComeca(830, 900, 620)).toBe("em 3h30"); // de 1 hora em diante, com os minutos
+    expect(quandoComeca(685, 700, 620)).toBe("em 1h05");
   });
   it("pôr do sol dos Campos: 0 até 16h, reta até 1 às 17h30, 1 dali em diante", () => {
     expect(porDoSolDosCampos(12)).toBe(0);

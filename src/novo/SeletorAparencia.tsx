@@ -20,7 +20,7 @@ export function SeletorAparencia({ estacao, soFundo = false }: { estacao: Estaca
     <div className="n-aparencia">
       {!soFundo && <>
         <h3 id="n-t-tema">Tema</h3>
-        <p id="n-d-tema" className="n-sub n-esq">Muda a cor dos botões e do anel, e traz o fundo dela.</p>
+        <p id="n-d-tema" className="n-sub n-esq">Muda a cor dos botões e do anel, e traz o fundo dele.</p>
         <div className="n-temas" role="radiogroup" aria-labelledby="n-t-tema" aria-describedby="n-d-tema">
           {TEMAS.map((t) => (
             <button key={t.tema} type="button" role="radio" aria-checked={t.tema === tema} onClick={() => escolherTema(sync, t.tema)}>
@@ -30,7 +30,7 @@ export function SeletorAparencia({ estacao, soFundo = false }: { estacao: Estaca
         </div>
       </>}
       <h3 id="n-t-fundo">{soFundo ? "Fundo do Novo Cerne" : "Fundo"}</h3>
-      {!soFundo && <p id="n-d-fundo" className="n-sub n-esq">A paisagem clareia conforme o seu dia avança.</p>}
+      {!soFundo && <p id="n-d-fundo" className="n-sub n-esq">A luz da paisagem segue a hora do dia.</p>}
       <div className="n-fundos" role="radiogroup" aria-labelledby="n-t-fundo" aria-describedby={soFundo ? undefined : "n-d-fundo"}>
         {FUNDOS.map((f) => {
           const pronto = arte.temArte(f);
@@ -45,7 +45,7 @@ export function SeletorAparencia({ estacao, soFundo = false }: { estacao: Estaca
           );
         })}
       </div>
-      <p id="n-producao" className="n-sub n-esq">Os fundos marcados com "arte em produção" ainda não podem ser escolhidos. Ficam prontos sozinhos, quando a arte chegar.</p>
+      {FUNDOS.some((f) => !arte.temArte(f)) && <p id="n-producao" className="n-sub n-esq">Os fundos marcados com "arte em produção" ainda não podem ser escolhidos. Ficam prontos sozinhos, quando a arte chegar.</p>}
     </div>
   );
 }

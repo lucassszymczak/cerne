@@ -34,7 +34,7 @@ export function Revisao({ jogo }: { jogo: Jogo }) {
   const notaDe = (m: Dia) => (salvas.find((r) => r.chave === m)?.notas as NotasRevisao | undefined)?.nota;
   const abre = janela.aberta ? null : janela.abreEm;
   return (
-    <main className="conteudo estreito" aria-labelledby="t-revisao">
+    <main className="conteudo estreito t-duas t-revisao" aria-labelledby="t-revisao">
       <div className="agenda-topo">
         <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
           <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />

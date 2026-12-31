@@ -106,6 +106,9 @@ export function quandoComeca(ini: number, fim: number, agora: number): string {
   if (ini <= agora && agora < fim) return "agora";
   const d = Math.max(0, ini - agora);
   if (d < 60) return d <= 1 ? "em 1 min" : `em ${Math.round(d)} min`;
-  const h = Math.round(d / 60);
+  // de 1 hora em diante, os minutos aparecem quando houver: "em 3h30"; hora cheia fica "em 4 horas"
+  let h = Math.floor(d / 60), m = Math.round(d - h * 60);
+  if (m === 60) { h += 1; m = 0; }
+  if (m) return `em ${h}h${String(m).padStart(2, "0")}`;
   return h === 1 ? "em 1 hora" : `em ${h} horas`;
 }

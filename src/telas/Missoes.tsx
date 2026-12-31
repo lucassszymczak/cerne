@@ -45,7 +45,7 @@ export function Missoes({ jogo }: { jogo: Jogo }) {
     ["fila", `Fila de ideias · ${fila.length}`],
   ];
   return (
-    <main className="conteudo estreito" aria-labelledby="titulo-missoes">
+    <main className="conteudo estreito t-aberta t-missoes" aria-labelledby="titulo-missoes">
       <Topo />
       <div className="saudacao">
         <h1 id="titulo-missoes">Missões</h1>
@@ -56,13 +56,14 @@ export function Missoes({ jogo }: { jogo: Jogo }) {
         <label className="rotulo" htmlFor="buscar-missao" style={{ margin: 0 }}>Buscar missão</label>
         <input id="buscar-missao" type="search" className="campo" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pelo título" autoComplete="off" />
       </div>
-      {busca.trim() ? <Resultados jogo={jogo} busca={busca} /> : <>
+      {busca.trim() ? <div className="t-conteudo"><Resultados jogo={jogo} busca={busca} /></div> : <>
         <div className="chips" role="group" aria-label="Filtrar missões" ref={faixa}>
           {chips.map(([v, nome]) => (
             <button key={v} type="button" className={`pilula${ver === v ? " ativa" : ""}`} aria-pressed={ver === v} onClick={() => mudar(v)}
 >{nome}</button>
           ))}
         </div>
+        <div className="t-conteudo">
         {ver === "entrada" && <Triagem jogo={jogo} itens={entrada} />}
         {ver === "hoje" && <ListaHoje jogo={jogo} itens={deHoje} />}
         {ver === "abertas" && <ListaAbertas jogo={jogo} itens={abertas} />}
@@ -70,6 +71,7 @@ export function Missoes({ jogo }: { jogo: Jogo }) {
         {ver === "arquivadas" && <ListaArquivadas itens={arquivadas} />}
         {ver === "projetos" && <ListaProjetos jogo={jogo} />}
         {ver === "fila" && <FilaDeIdeias jogo={jogo} />}
+        </div>
       </>}
     </main>
   );
@@ -85,7 +87,7 @@ function CartaoAnotar() {
     setT("");
   };
   return (
-    <form className="cartao" onSubmit={enviar} style={{ gap: 10 }}>
+    <form className="cartao t-anotar" onSubmit={enviar} style={{ gap: 10 }}>
       <label className="rotulo" htmlFor="anotar-missoes" style={{ margin: 0 }}>Anotar rápido</label>
       <div style={{ display: "flex", gap: 8 }}>
         <input id="anotar-missoes" className="campo" value={t} onChange={(e) => setT(e.target.value)} placeholder="O que precisa ser feito?"
@@ -127,7 +129,7 @@ export function Triagem({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
   const resto = itens.filter((m) => m.id !== atual.id);
   return (
     <>
-      <section className="cartao" aria-labelledby="t-triagem">
+      <section className="cartao t-triagem" aria-labelledby="t-triagem">
         <div className="cartao-cab">
           <span className="legenda">{atual.origem === "atalho" ? "Pelo Atalho" : "Anotado aqui"}{atual.criado_em ? ` · ${hora(atual.criado_em)}` : ""}</span>
           <span className="pilula">{itens.indexOf(atual) + 1} de {itens.length}</span>
@@ -173,7 +175,7 @@ export function Triagem({ jogo, itens }: { jogo: Jogo; itens: M[] }) {
         </div>
       </section>
       {resto.length > 0 && (
-        <div className="cartao lista" style={{ gap: 0, paddingTop: 6, paddingBottom: 6 }}>
+        <div className="cartao lista t-resto" style={{ gap: 0, paddingTop: 6, paddingBottom: 6 }}>
           {resto.map((m) => (
             <div key={m.id} className="item-missao">
               <button type="button" className="abrir" onClick={() => { setEscolhido(m.id); setArea(null); setSub(null); }}>

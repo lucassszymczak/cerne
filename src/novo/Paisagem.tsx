@@ -85,8 +85,10 @@ export function useHoraDoRelogio(): number {
 /** Branco até rgb(44,54,104), na proporção da noite: no multiply, branco não muda nada. */
 const corDaNoite = (n: number) => `rgb(${Math.round(255 - 211 * n)},${Math.round(255 - 201 * n)},${Math.round(255 - 151 * n)})`;
 
-export function Paisagem({ estacao }: { estacao: Estacao }) {
-  const f = useFundoCerto();
+/** fundo: força uma paisagem (a tela Escrever usa sempre a Mesa), seja qual for a escolhida em Aparência. */
+export function Paisagem({ estacao, fundo }: { estacao: Estacao; fundo?: Fundo }) {
+  const escolhido = useFundoCerto();
+  const f = fundo ?? escolhido;
   const hora = useHoraDoRelogio();
   const luz = luzDoRelogio(hora);
   const por = porDoSolDosCampos(hora);

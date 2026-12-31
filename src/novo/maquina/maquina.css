@@ -1,0 +1,45 @@
+/* Máquina e folha da tela Escrever do Novo Cerne (do modelo design/novo-cerne/maquina/index.html).
+   A máquina e a folha ficam fora da escala de fonte e da grade de 8 (docs/novo-cerne-maquina.md).
+   O topo, as medidas e as Opções ficam em novo.css, dentro das regras. */
+.nm-palco { position: relative; flex: 1; overflow: hidden; min-height: 0; touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 24px); mask-image: linear-gradient(180deg, transparent, #000 24px);
+  --fs: 16px; --lh: 32px; --pl: 32px; --pr: 16px; }
+.nm-carro { position: absolute; inset: 0; z-index: 1; transition: transform .09s linear; will-change: transform; } /* camada própria: andar não repinta */
+.nm-carro.volta { transition: transform var(--vd, .34s) cubic-bezier(.45, .05, .75, .9) var(--vi, 0s); }
+.nm-papel { position: absolute; left: 50%; top: 0; margin-left: calc(var(--pw) / -2); width: var(--pw); padding: 80px var(--pr) 0 var(--pl);
+  transition: transform .16s cubic-bezier(.3, .7, .3, 1); z-index: 2; border-radius: 4px 4px 0 0; font-size: var(--fs); line-height: var(--lh);
+  color: var(--nm-tinta); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(0, 0, 0, .05); text-shadow: none; }
+.nm-palco[data-cena="folha"] .nm-papel { border-radius: 8px; min-height: calc(100% - 16px); padding-bottom: 40px; }
+.nm-dt { position: absolute; top: 16px; right: var(--pr); font-size: 13px; line-height: 16px; opacity: .8; }
+.nm-mg { position: absolute; left: calc(var(--pl) - 10px); top: 0; bottom: 0; width: 1px; background: var(--nm-mg, transparent); }
+.nm-txt { position: relative; white-space: pre-wrap; overflow-wrap: break-word; min-height: var(--lh); font-variant-ligatures: none; }
+.nm-txt i { font-style: normal; position: relative; }
+.nm-ent { position: absolute; left: var(--pl); right: var(--pr); top: 80px; width: calc(100% - var(--pl) - var(--pr)); height: calc(100% - 80px); padding: 0; border: 0; outline: 0;
+  resize: none; overflow: hidden; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent; font: inherit; line-height: var(--lh);
+  white-space: pre-wrap; overflow-wrap: break-word; -webkit-appearance: none; appearance: none; border-radius: 0; }
+.nm-app .nm-ent:focus-visible { outline: none; } /* o foco aparece no cursor do papel */
+.nm-ent::selection { background: rgba(194, 85, 43, .28); }
+.nm-cur { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: -.15em; }
+.nm-app.foco .nm-palco[data-cena="folha"] .nm-cur::after { content: ""; position: absolute; left: 1px; top: .02em; width: .56em; height: 1.02em; background: currentColor; opacity: .75; animation: nm-pisca 1s steps(1) infinite; }
+@keyframes nm-pisca { 50% { opacity: 0; } }
+/* a letra só aparece quando o gancho bate (--esp: o tempo da subida do gancho) */
+.nm-bate { display: inline-block; animation: nm-bate .12s ease-out var(--esp, 0ms) both; }
+@keyframes nm-bate { from { transform: translateY(-1px) rotate(var(--g)); opacity: 0; } 15% { opacity: 1; } }
+.nm-palco[data-pauta="sim"] .nm-txt { background: repeating-linear-gradient(180deg, transparent 0 calc(var(--lh) - 5px), var(--nm-pauta) calc(var(--lh) - 5px) calc(var(--lh) - 4px), transparent calc(var(--lh) - 4px) var(--lh));
+  margin: 0 calc(-1 * var(--pr)) 0 calc(-1 * var(--pl)); padding: 0 var(--pr) 0 var(--pl); }
+/* máquina: fotos em camadas, na medida da foto (1152 × 864) */
+.nm-maqT, .nm-maqF { position: absolute; pointer-events: none; }
+.nm-maqT img, .nm-maqF img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; display: block; }
+.nm-maqT { z-index: 0; } .nm-maqF { z-index: 2; }
+.nm-maqF canvas { position: absolute; max-width: none; }
+.nm-carro > img { position: absolute; left: 0; top: 0; max-width: none; display: block; pointer-events: none; }
+.nm-cCar { z-index: 1; } .nm-cBar { z-index: 3; }
+.nm-curva { position: absolute; z-index: 3; left: 50%; width: var(--pw); margin-left: calc(var(--pw) / -2); pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .05) 20%, rgba(255, 255, 255, .12) 46%, rgba(0, 0, 0, .1) 70%, rgba(0, 0, 0, .42)); }
+.nm-sob { position: absolute; left: 19%; right: 19%; bottom: 4%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .65), transparent); z-index: -1; }
+.nm-palco[data-cena="folha"] :is(.nm-maqT, .nm-maqF, .nm-cCar, .nm-cBar, .nm-curva) { display: none !important; }
+.nm-leitura .nm-palco { touch-action: auto; }
+@media (min-width: 1024px) { .nm-palco { --fs: 18px; --pl: 48px; --pr: 32px; } }
+@media (prefers-reduced-motion: reduce) { .nm-carro, .nm-carro.volta, .nm-papel { transition: none; } .nm-bate { animation: none; } .nm-cur::after { animation: none !important; } }
+:root[data-reduzir="sim"] .nm-carro, :root[data-reduzir="sim"] .nm-papel { transition: none; }
+:root[data-reduzir="sim"] .nm-bate { animation: none; }

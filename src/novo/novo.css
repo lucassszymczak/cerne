@@ -568,3 +568,68 @@
   .n-din-barras .n-pc { display: inline; }
   .n-din-barras .n-cel { display: none; }
 }
+
+/* ---------- Escrever (Etapa 3): o topo, as medidas e as Opções. A máquina e a folha ficam em maquina/maquina.css ---------- */
+.n-tela-escrever { animation: none; }
+.nm-app { position: fixed; left: 0; right: 0; top: 0; z-index: 1; height: var(--vh, 100dvh); display: flex; flex-direction: column; }
+.nm-cab { display: flex; gap: 8px; align-items: center; padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) 8px calc(var(--safe-left) + 16px); z-index: 6; }
+.nm-cab .n-b { background: var(--n-flut-bg); border-color: var(--n-vidro-bd); }
+.nm-data { margin-right: auto; display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500;
+  color: var(--n-tx); background: var(--n-flut-bg); border: 1px solid var(--n-vidro-bd); white-space: nowrap; }
+.nm-cab > a.n-b + .nm-data { margin-right: auto; }
+.nm-som[aria-pressed="false"] { opacity: .8; }
+.nm-nav { display: contents; }
+.nm-so-cel { display: inline; }
+.nm-med { margin: 8px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 104px) calc(var(--safe-left) + 16px); padding: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 6; }
+.nm-med-l { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nm-med-s { font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
+.nm-seg { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 4px; }
+.nm-seg i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.26); }
+.nm-seg i.on { background: var(--acc); }
+.nm-med .n-principal { margin-top: 8px; }
+.nm-app.foco .n-nav { display: none; }
+.nm-app.foco .nm-med { margin-bottom: calc(var(--safe-bottom) + 16px); }
+.nm-app.tecl .nm-med { display: none; }
+.nm-vazio { flex: 1; display: grid; place-items: center; color: var(--n-tx2); }
+/* Opções */
+.nm-folha { gap: 24px; }
+.nm-grupo { display: flex; flex-direction: column; gap: 8px; }
+.nm-grupo h3 { margin: 0; font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 600; }
+.nm-esc { display: flex; flex-wrap: wrap; gap: 8px; }
+.nm-esc .n-b { flex: 1 1 auto; padding: 0 16px; }
+.nm-esc .n-b[aria-checked="true"] { border: 2px solid var(--acc); background: rgba(255,255,255,.2); font-weight: 600; }
+.nm-esc u { width: 24px; height: 24px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.3); }
+.nm-vol { display: flex; align-items: center; gap: 16px; min-height: 48px; font-weight: 500; }
+.nm-vol input { flex: 1; accent-color: var(--acc); }
+.nm-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nm-meta h3 { white-space: nowrap; }
+.nm-meta input { width: 96px; min-height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--n-ctrl-bd); background: rgba(8,6,14,.42); color: var(--n-tx); font: inherit; text-align: right; }
+.nm-folha .n-links h3 { padding: 8px 8px 0; }
+.nm-folha .n-links small { display: block; font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
+.nm-fp b { font-weight: 600; }
+@media (max-width: 1023px) {
+  .nm-leitura .nm-med { margin-bottom: calc(var(--safe-bottom) + 104px); }
+}
+@media (min-width: 1024px) {
+  .nm-so-cel { display: none; }
+  .nm-cab { padding: calc(var(--safe-top) + 24px) 32px 8px; }
+  .nm-nav { display: block; }
+  .nm-palco { margin: 0 440px 0 0; }
+  .nm-med { position: absolute; right: 32px; top: 96px; width: 400px; margin: 0; }
+  .nm-app.foco .n-nav { display: block; }
+  .nm-app.foco .nm-med { margin: 0; }
+}
+
+/* cartão Escrever no Hoje: no celular, entre Hábitos e a rodada; no computador, ao lado da rodada */
+.n-escr { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* a tira mostra sempre o fim da frase: o que não cabe some à esquerda */
+.n-escr-tira { display: flex; justify-content: flex-end; padding: 8px 16px; border-radius: 4px; font-size: var(--n-fs-16); line-height: var(--n-lh-16); white-space: nowrap; overflow: hidden;
+  box-shadow: 0 8px 16px -8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.06); text-shadow: none; }
+.n-escr-tira span { flex: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
+.n-escr .n-b { margin-top: auto; text-decoration: none; }
+@media (min-width: 1024px) {
+  .n-flor, .n-metas-foco { grid-column: 2 / 4; }
+  .n-escr { grid-column: 4; grid-row: 2; min-height: 0; overflow: hidden; }
+  .n-obj-0 .n-escr { grid-row: 1 / 3; }
+}
+@media (min-width: 1024px) and (max-width: 1279px), (min-width: 1024px) and (max-height: 799px) { .n-escr-tira { display: none; } }

@@ -30,6 +30,8 @@ export const TABELAS = [
   "preferencias",
   "dinheiro_meses",
   "avaliacoes_vida", // Novo Cerne: nota de vida por área e mês
+  "livros", // Novo Cerne, Biblioteca
+  "metas_leitura",
   "push_inscricoes",
   "avisos_enviados",
   "tokens_agenda",

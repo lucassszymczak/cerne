@@ -9,6 +9,7 @@ import {
   type Area, type Bau, type Marco, type Rotina, type Missao, type Projeto, type Registros, type Resgate, type Temporada,
 } from "../jogo";
 import { MARCOS_PADRAO, T1_PADRAO } from "./padroes";
+import type { Livro } from "../jogo/livros";
 import { arvoresDaTemporada, estacaoDaCena } from "../floresta/cena";
 
 type Tabelas = Record<TabelaLocal, Linha[]>;
@@ -114,6 +115,9 @@ export function useJogo() {
       dinheiro: tabelas.dinheiro_meses as unknown as (Linha & { mes: string; guardado: number | string })[],
       // Novo Cerne
       avaliacoesVida: (tabelas.avaliacoes_vida ?? []) as unknown as (Linha & { mes: string; area: Area; nota: number })[],
+      // Biblioteca
+      livros: (tabelas.livros ?? []) as unknown as LivroApp[],
+      metasLeitura: (tabelas.metas_leitura ?? []) as unknown as (Linha & { ano: number; livros: number })[],
     };
   }, [tabelas, hoje, agora]);
 }
@@ -131,7 +135,8 @@ export type BlocoApp = Linha & {
   inicio: string; termino_previsto: string; duracao: 45 | 90; area: Area; concluido: boolean; minutos_validos?: number | null;
   missao_id?: string | null; projeto_id?: string | null; rotina_id?: string | null;
 };
-export type PaginaApp = Linha & { data: string; texto: string; palavras: number; minutos_escrevendo?: number; area_xp?: Area | null };
+export type PaginaApp = Linha & { data: string; texto: string; palavras: number; minutos_escrevendo?: number; area_xp?: Area | null; no_livro?: boolean };
+export type LivroApp = Linha & Livro;
 export interface Preferencias {
   som: boolean; tela_acesa_foco: boolean; som_fim_foco: boolean; duracao_foco: 45 | 90; meta_palavras: number; tema: string; reduzir_animacoes: boolean;
   escrever_efeitos: Record<string, boolean>;
@@ -142,6 +147,7 @@ export interface Preferencias {
   apex_ativo: boolean; apex_rotina_id: string | null; apex_desde: string | null; apex_ultima_busca: string | null;
   // Novo Cerne
   versao_app: "antigo" | "novo"; versao_agenda: "antiga" | "nova"; dia_dificil: string | null; fundo?: string | null;
+  livro_titulo?: string | null;
 }
 export type MarcoApp = Linha & Marco & { temporada_id: string; recompensa: string; recompensa_minima?: string | null };
 export type PlantioApp = Linha & { temporada_id: string; rodada: string; especie: string; variacao: number; escolhida_em?: string };

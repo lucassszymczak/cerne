@@ -35,8 +35,9 @@ export const TABELAS_LOCAIS = TABELAS.filter((t) => !SO_NO_SERVIDOR.has(t)) as T
 export function abrirLocal(userId: string): Promise<BancoLocal> {
   // versão 2 (Etapa 7): entra rotinas_versoes; versão 3 (Etapa 8): metas, metas_temporada
   // e dinheiro_meses; versão 4 (Janela 1): contas, notas, treinos_apex e push_inscricoes;
-  // versão 5 (Novo Cerne): avaliacoes_vida. As gavetas que já existem ficam como estão.
-  return openDB<CerneDB>(`cerne-${userId}`, 5, {
+  // versão 5 (Novo Cerne): avaliacoes_vida; versão 6 (Biblioteca): livros e metas_leitura.
+  // As gavetas que já existem ficam como estão.
+  return openDB<CerneDB>(`cerne-${userId}`, 6, {
     upgrade(db, versaoAntiga) {
       for (const t of TABELAS_LOCAIS) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: "id" });
       if (versaoAntiga < 1) {

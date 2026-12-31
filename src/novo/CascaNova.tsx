@@ -110,6 +110,7 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
     { para: "/missoes", nome: "Missões", sub: caixa ? `${caixa} na Caixa de entrada` : "projetos e fila" },
     { para: "/foco", nome: "Foco", sub: "bloco de 45 ou 90 min" },
     { para: "/escrever", nome: "Escrever", sub: "a página do dia" },
+    { para: "/biblioteca", nome: "Biblioteca", sub: jogo.livros.find((l) => l.status === "lendo")?.titulo ?? "sua estante" },
     { para: "/agenda/mural", nome: "Mural", sub: "bilhetes" },
     ...(ligado ? [
       { para: "/temporada", nome: "Temporada", sub: "rodadas e floresta" },

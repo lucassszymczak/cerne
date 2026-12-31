@@ -1,0 +1,88 @@
+/* Os livros e os móveis da Biblioteca (do modelo design/novo-cerne/biblioteca/index.html).
+   São objetos: títulos em EB Garamond e medidas das fotos, fora da escala de fonte e da grade de 8.
+   O resto da tela (cartões, campos, topo) fica em novo.css, dentro das regras. */
+
+/* capa: foto do modelo; sem ela, a cor lisa com o título */
+.bb-capa { position: relative; flex: none; width: 112px; height: 168px; border-radius: 3px 6px 6px 3px; background: var(--k) 0 0/100% 100%; color: var(--t);
+  box-shadow: 0 16px 24px -8px rgba(0,0,0,.7); display: flex; flex-direction: column; justify-content: space-between; padding: 24px 12px 16px 26px;
+  text-align: center; font-family: "EB Garamond", Georgia, serif; overflow: hidden; text-shadow: none; }
+.bb-capa::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,5,0,.22), transparent 14%, transparent 80%, rgba(12,5,0,.2)); }
+.bb-capa > * { position: relative; }
+.bb-capa b { font-size: 17px; line-height: 19px; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.bb-capa span { font-size: 12px; line-height: 14px; font-weight: 500; }
+.bb-capa.canto span { max-width: 76px; align-self: center; text-wrap: balance; }
+.bb-capa.rotu { justify-content: flex-start; }
+.bb-capa.rotu b, .bb-capa.rotu span { background: #23120f; padding: 8px 6px 4px; }
+.bb-capa.rotu b { box-shadow: inset 0 3px #23120f, inset 0 4px #C9A65A; }
+.bb-capa.rotu span { padding: 4px 6px 9px; box-shadow: inset 0 -3px #23120f, inset 0 -4px #C9A65A; }
+.bb-capa.grande { width: 184px; height: 276px; padding: 40px 18px 28px 44px; animation: bb-sai .45s cubic-bezier(.3,.8,.3,1); }
+.bb-capa.grande.canto span { max-width: 86px; }
+.bb-capa.grande.rotu { padding-top: 48px; }
+.bb-capa.grande.rotu b { padding: 14px 8px 4px; }
+.bb-capa.grande.rotu span { padding: 4px 8px 14px; }
+.bb-capa.grande b { font-size: 24px; line-height: 27px; }
+.bb-capa.grande span { font-size: 16px; line-height: 20px; }
+@keyframes bb-sai { from { transform: translateY(80px) rotateY(70deg); opacity: 0; } }
+
+/* estante: a foto da prateleira em 3 partes (laterais fixas, meio que estica no sentido do veio) */
+.bb-movel { border-radius: 8px; overflow: hidden; box-shadow: 0 32px 48px -24px rgba(0,0,0,.8); background: #3b2518; }
+.bb-tampo { height: 28px; border: solid transparent; border-width: 0 120px; border-image: url(/biblioteca/topo.webp) 0 300 fill / 0 120px stretch; }
+.bb-nicho { position: relative; isolation: isolate; height: 232px; display: flex; align-items: flex-end; padding: 0 38px 34px; gap: 1px; }
+.bb-nicho::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: 0 120px; border-image: url(/biblioteca/fileira.webp) 0 300 fill / 0 120px stretch; }
+.bb-plaq { position: absolute; left: 0; right: 0; bottom: 0; height: 27px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
+  font: 500 13px/16px Outfit, system-ui, sans-serif; color: #FFF3DE; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.bb-vazia { position: absolute; left: 38px; right: 38px; top: 50%; translate: 0 -50%; text-align: center; font: 500 16px/24px Outfit, system-ui, sans-serif; color: #FFF3DE; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+
+/* lombada */
+.bb-lom { position: relative; flex: none; border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer;
+  background-image: linear-gradient(180deg, rgba(12,5,0,.42), transparent 26%, transparent 88%, rgba(12,5,0,.35)), linear-gradient(90deg, rgba(12,5,0,.34), transparent 22%, transparent 74%, rgba(12,5,0,.42)), var(--i);
+  background-size: 100% 100%; color: var(--t); display: flex; align-items: center; justify-content: space-between; gap: 8px; writing-mode: vertical-rl;
+  font-family: "EB Garamond", Georgia, serif; overflow: hidden; box-shadow: 0 0 6px rgba(0,0,0,.6), 0 5px 5px -2px rgba(0,0,0,.75);
+  transition: transform .35s cubic-bezier(.3,.8,.3,1); text-shadow: none; padding-left: 0; padding-right: 0; }
+.bb-lom b { font-weight: 600; font-size: 15px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; }
+.bb-lom.c { justify-content: center; }
+.bb-lom.c b { text-align: center; }
+.bb-lom.d b { white-space: normal; font-size: 13px; line-height: 14px; max-width: 44px; text-wrap: balance; }
+.bb-lom span { font-size: 12px; line-height: 13px; font-weight: 500; white-space: nowrap; }
+.bb-lom:hover { transform: translateY(-6px); }
+.bb-lom:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; transform: translateY(-6px); }
+.bb-lom.entra { animation: bb-entra .8s cubic-bezier(.3,.8,.3,1); }
+@keyframes bb-entra { from { transform: translateY(-220px) rotate(-6deg); opacity: 0; } 70% { transform: translateY(4px); } }
+
+/* mesa: livros em 3 faces (lombada, miolo e capa de cima), em pilhas de até 6 */
+.bb-mesa { position: relative; height: 296px; border-radius: 8px; overflow: hidden; background: #3b2518 url(/biblioteca/mesa.webp) 92% 100% / auto 100%; perspective: 1100px; perspective-origin: 50% 8%; }
+.bb-pilha { position: absolute; bottom: 62px; left: var(--x); width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(var(--z, 0px)) rotateX(-7deg) scale3d(var(--e, 1), var(--e, 1), var(--e, 1)); }
+.bb-vol { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) * -1); width: var(--w); height: var(--h); transform-style: preserve-3d; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: translate3d(var(--dx), calc(var(--y) * -1px), var(--dz)) rotateY(var(--g)); transition: transform .35s cubic-bezier(.3,.8,.3,1); }
+.bb-vol:hover, .bb-vol:focus-visible { transform: translate3d(calc(var(--dx) - 8px), calc(var(--y) * -1px), calc(var(--dz) + 10px)) rotateY(var(--g)); }
+.bb-vol:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.bb-vol i { position: absolute; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-style: normal; }
+.bb-vol .s { width: var(--w); height: var(--h); left: 0; top: 0; transform: translateZ(calc(var(--p) / 2)); border-radius: 2px; color: var(--t); background: var(--c);
+  font: 600 14px/16px "EB Garamond", Georgia, serif; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 var(--b) 0 var(--a); overflow: hidden; text-shadow: none; }
+.bb-vol .s::before { content: ""; position: absolute; left: 0; top: 100%; width: var(--h); height: var(--w); transform-origin: 0 0; transform: rotate(-90deg); background: var(--i) 0 0 / 100% 100%; }
+.bb-vol .s::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,240,214,.16), transparent 24%, transparent 58%, rgba(12,5,0,.5)), linear-gradient(90deg, rgba(12,5,0,.3), transparent 30%, rgba(255,190,110,.12)); }
+.bb-vol .s b, .bb-vol .s span { position: relative; z-index: 1; }
+.bb-vol .s b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-vol .s b:only-child { margin: 0 auto; text-align: center; }
+.bb-vol.d .s b { white-space: normal; font-size: 13px; line-height: 14px; text-wrap: balance; }
+.bb-vol .s span { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.bb-vol .m { width: var(--p); height: var(--h); left: calc((var(--w) - var(--p)) / 2); top: 0; transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  background: linear-gradient(var(--c), var(--c)) 0 0 / 100% 3px no-repeat, linear-gradient(var(--c), var(--c)) 0 100% / 100% 3px no-repeat, linear-gradient(90deg, var(--c) 0 4px, transparent 4px); }
+.bb-vol .m::before { content: ""; position: absolute; inset: 3px 5px 3px 3px; border-radius: 5px 0 0 5px / 50% 0 0 50%;
+  background: linear-gradient(90deg, rgba(60,34,10,.75), rgba(255,220,160,.1) 16%, rgba(255,225,170,.3)), linear-gradient(180deg, rgba(60,34,10,.55), transparent 22%, transparent 80%, rgba(60,34,10,.3)), repeating-linear-gradient(180deg, rgba(120,86,46,.34) 0 .6px, transparent .6px 1.9px), #EFE3C8; }
+.bb-vol .t { width: var(--w); height: var(--p); left: 0; top: calc(var(--p) / -2); transform: rotateX(90deg); border-radius: 2px; overflow: hidden; background: var(--c); }
+.bb-vol .t::before { content: ""; position: absolute; left: 0; top: 100%; width: var(--p); height: var(--w); transform-origin: 0 0; transform: rotate(-90deg); background: linear-gradient(0deg, rgba(255,200,130,.16), rgba(12,5,0,.34)), var(--k) 0 0 / 100% 100%; }
+.bb-vol .t::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 80% at 46% 56%, rgba(0,0,0,var(--o, 0)), transparent); }
+.bb-chao { position: absolute; width: 228px; height: 176px; left: -116px; top: -84px; transform: rotateX(90deg) rotateZ(24deg); background: radial-gradient(50% 50%, rgba(0,0,0,.95) 46%, transparent); filter: blur(5px); }
+
+@media (min-width: 1024px) {
+  .bb-nicho { height: 240px; }
+  .bb-mesa { height: 336px; background-size: cover; background-position: 50% 100%; }
+  .bb-pilha { bottom: 82px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-lom, .bb-vol { transition: none; }
+  .bb-lom.entra, .bb-capa.grande { animation: none; }
+}
+:root[data-reduzir="sim"] .bb-lom, :root[data-reduzir="sim"] .bb-vol { transition: none; }
+:root[data-reduzir="sim"] .bb-lom.entra, :root[data-reduzir="sim"] .bb-capa.grande { animation: none; }

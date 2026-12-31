@@ -34,6 +34,8 @@ const AnoNovo = lazy(() => import("./novo/ano/Ano"));
 const AgendaNova = lazy(() => import("./novo/agenda/AgendaNova"));
 // Novo Cerne, Etapa 3: a máquina de escrever própria (imagens e som só baixam quando a tela abre)
 const EscreverNovo = lazy(() => import("./novo/maquina/EscreverNovo"));
+// Novo Cerne, Etapa 4: a Biblioteca (só no Novo; carregada quando abre)
+const BibliotecaNova = lazy(() => import("./novo/biblioteca/Biblioteca"));
 import { Foco } from "./telas/Foco";
 import { Abertura, Fechamento, FimDeRodada } from "./telas/Rituais";
 import { PrimeiroAcesso } from "./telas/PrimeiroAcesso";
@@ -79,6 +81,7 @@ export function Telas() {
           <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
           <Route path="/escrever" element={<Suspense fallback={<Carregando />}>{novo ? <EscreverNovo jogo={jogo} /> : <Escrever jogo={jogo} />}</Suspense>} />
           <Route path="/escrever/:dia" element={<Suspense fallback={<Carregando />}>{novo ? <EscreverNovo jogo={jogo} /> : <Escrever jogo={jogo} />}</Suspense>} />
+          <Route path="/biblioteca" element={novo ? <Suspense fallback={<Carregando />}><BibliotecaNova jogo={jogo} /></Suspense> : hoje(jogo)} />
           <Route path="/temporada" element={<SoComJogo><Temporada jogo={jogo} aba="temporada" /></SoComJogo>} />
           <Route path="/loja" element={<SoComJogo><Temporada jogo={jogo} aba="loja" /></SoComJogo>} />
           <Route path="/bau/:domingo" element={<SoComJogo><TelaBau jogo={jogo} /></SoComJogo>} />

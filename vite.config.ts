@@ -35,7 +35,7 @@ export default defineConfig({
         // A arte da floresta e os objetos do jogo (baú, moedas e cupom) não entram
         // no pacote inicial: são baixados quando usados e guardados para usar sem internet.
         globPatterns: ["**/*.{js,css,html,woff2,svg,png}"],
-        globIgnores: ["floresta/**", "objetos/**", "fundos/**", "maquina/**"],
+        globIgnores: ["floresta/**", "objetos/**", "fundos/**", "maquina/**", "biblioteca/**"],
         navigateFallback: "index.html",
         runtimeCaching: [
           {
@@ -49,6 +49,12 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes("/fundos/") && url.pathname.endsWith(".json"),
             handler: "NetworkFirst",
             options: { cacheName: "fundos-cena", networkTimeoutSeconds: 4 },
+          },
+          // Novo Cerne, Etapa 4: prateleira, mesa, lombadas e capas, guardadas quando a Biblioteca abre
+          {
+            urlPattern: ({ url }) => url.pathname.includes("/biblioteca/"),
+            handler: "CacheFirst",
+            options: { cacheName: "biblioteca", expiration: { maxEntries: 60 } },
           },
           // Novo Cerne, Etapa 3: as camadas e o som da máquina, baixados na primeira abertura de Escrever
           {

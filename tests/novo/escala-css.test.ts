@@ -29,6 +29,7 @@ const NUMERO_72: Record<string, string> = {
   ".n-anel b": "Hoje",
   ".n-vida-nota": "Vida",
   ".n-ano-dias": "2027",
+  ".n-bib-g": "Biblioteca",
 };
 
 /** Exceções da grade de 8: o vão de 2 px das barras do ano e da consistência, traços, pontos e ícones. */

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { SUPABASE_CHAVE_PUBLICA, SUPABASE_URL, supabase } from "../dados/supabase";
-import { limparCodigo } from "../../supabase/functions/_compartilhado/parear";
+import { limparCodigo, VALIDADE_MS } from "../../supabase/functions/_compartilhado/parear";
 import { Sync, type EstadoSync } from "../dados/sync";
 import { escutarRealtime, remotoSupabase } from "../dados/remoto-supabase";
 
@@ -118,8 +118,10 @@ export async function gerarCodigo(): Promise<{ codigo: string; expiraEm: Date }>
   if (typeof navigator !== "undefined" && navigator.onLine === false) throw new ErroParear("sem-internet");
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new ErroParear("sessao");
+  const pedido = Date.now();
   const r = (await chamarParear({ acao: "gerar" }, data.session.access_token)) as { codigo: string; expira_em: string };
-  return { codigo: r.codigo, expiraEm: new Date(r.expira_em) };
+  // os 5 minutos contam pelo relógio deste aparelho, a partir do pedido (um relógio adiantado não some com o código)
+  return { codigo: r.codigo, expiraEm: new Date(pedido + VALIDADE_MS) };
 }
 
 /** No aparelho novo: troca o código por uma sessão própria deste aparelho. */

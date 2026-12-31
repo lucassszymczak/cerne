@@ -2,7 +2,7 @@ import { TelaConta } from "./telas/Contas";
 import { lazy, Suspense } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { ProvedorSessao, useSessao } from "./app/sessao";
-import { Login } from "./app/Login";
+import { Login, TrazendoSuasCoisas } from "./app/Login";
 import { Casca } from "./app/Casca";
 import { useJogo } from "./app/dados";
 import { Hoje } from "./telas/Hoje";
@@ -47,6 +47,9 @@ export function Telas() {
   const estado = useEstadoSync(sync);
   // só depois de ouvir o servidor uma vez: num aparelho novo, a lista pode estar a caminho
   const versoes = useVersoes();
+  // aparelho recém-conectado, ainda vazio: espera a primeira sincronização trazer a conta
+  // (assim o Primeiro acesso não cria uma lista inicial por cima da que já existe)
+  if (jogo && !jogo.configurado && estado && !estado.ultimaSync) return <TrazendoSuasCoisas online={estado.online} />;
   if (jogo && !jogo.configurado && estado?.ultimaSync) return <PrimeiroAcesso />;
   const novo = versoes.app === "novo";
   const agendaNova = versoes.agenda === "nova";

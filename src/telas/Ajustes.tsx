@@ -1,12 +1,13 @@
 // Ajustes (Etapa 7b; grupos do planner e modo jogo na Etapa 8): uma lista de grupos; cada linha abre uma subtela. No computador,
 // a lista fica à esquerda e a subtela à direita.
 import { SeletorVersoes } from "../app/SeletorVersoes";
-import { useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
+import { Aparelhos, estadoDosAparelhos } from "./Aparelhos";
+import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   IconArrowDown, IconArrowUp, IconBell, IconBook, IconBuildingStore, IconCalendarEvent, IconCards, IconChecklist, IconChevronRight, IconCopy,
   IconDatabase, IconDeviceMobile, IconFolder, IconHistory, IconHourglass, IconLock, IconNotebook, IconPalette, IconPlus, IconRepeat,
-  IconTree, IconTypography, IconUserCircle, IconX, IconUser, IconLayoutGrid, IconNumbers, IconFlag, IconDeviceGamepad2, type IconProps,
+  IconTree, IconTypography, IconUserCircle, IconX, IconUser, IconLayoutGrid, IconNumbers, IconFlag, IconDeviceGamepad2, IconDevices, type IconProps,
 } from "@tabler/icons-react";
 import { CampoGravado } from "./Detalhes";
 import { AjustesArvore, AjustesCoringas, ComoOJogoConta, CorrigirDia } from "./Corrigir";
@@ -58,7 +59,8 @@ function useResumoCaptura() {
 
 /** Os grupos de Ajustes, com os resumos calculados (nunca fixos). */
 function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
-  const { sessao } = useSessao();
+  const { sessao, sync } = useSessao();
+  const estadoSync = useEstadoSync(sync);
   const { tema } = useAparencia();
   const captura = useResumoCaptura();
   const avisos = useResumoAvisos(jogo);
@@ -100,6 +102,8 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
     { para: "regras", titulo: "Como o jogo conta", icone: IconBook, resumo: "XP, ouro, rodadas e floresta" },
   );
   return [
+    { nome: "Aparelhos", linhas: [{ para: "aparelhos", titulo: "Aparelhos", icone: IconDevices,
+      resumo: estadoSync ? `${estadoDosAparelhos(estadoSync).titulo} · conectar outro aparelho` : "conectar outro aparelho" }] },
     { nome: "Planner", linhas: planner },
     { nome: "Jogo", linhas: jogoLinhas },
     {
@@ -137,12 +141,14 @@ function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
         <h1 id="t-ajustes">Ajustes</h1>
         <span className="apoio">Tudo o que você muda aqui chega ao outro aparelho.</span>
       </div>
-      <section className="ajustes-grupo" aria-labelledby="g-versao">
-        <h2 id="g-versao">Versão do Cerne</h2>
-        <div className="cartao versao-cartao"><SeletorVersoes estilo="antigo" /></div>
-      </section>
-      {grupos.map((g) => (
-        <section key={g.nome} className="ajustes-grupo" aria-labelledby={`g-${g.nome}`}>
+      {grupos.map((g, i) => (<Fragment key={g.nome}>
+        {i === 1 && (
+          <section className="ajustes-grupo" aria-labelledby="g-versao">
+            <h2 id="g-versao">Versão do Cerne</h2>
+            <div className="cartao versao-cartao"><SeletorVersoes estilo="antigo" /></div>
+          </section>
+        )}
+        <section className="ajustes-grupo" aria-labelledby={`g-${g.nome}`}>
           <h2 id={`g-${g.nome}`}>{g.nome}</h2>
           <nav className="cartao" aria-labelledby={`g-${g.nome}`}>
             {g.nome === "Jogo" && <LinhaModoJogo />}
@@ -160,7 +166,7 @@ function Lista({ jogo, largo }: { jogo: Jogo; largo: boolean }) {
             })}
           </nav>
         </section>
-      ))}
+      </Fragment>))}
     </div>
   );
 }
@@ -208,6 +214,7 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
     <Routes>
       <Route index element={ligado ? <SubTemporada jogo={jogo} focar={false} /> : <SeuNomeIndex jogo={jogo} />} />
       <Route path="nome" element={<SeuNome jogo={jogo} />} />
+      <Route path="aparelhos" element={<Subtela titulo="Aparelhos" apoio="Os aparelhos conectados mostram a mesma coisa."><Aparelhos /></Subtela>} />
       <Route path="cartoes" element={<Subtela titulo="Cartões do seu dia" apoio="O que aparece no Hoje, e em que ordem."><AjustesCartoes jogo={jogo} /></Subtela>} />
       <Route path="numeros" element={<Subtela titulo="Números do Hoje" apoio="Dois números ao lado de feitos hoje e dia do ano."><AjustesNumeros jogo={jogo} titulo={false} /></Subtela>} />
       <Route path="temporada" element={doJogo(<SubTemporada jogo={jogo} />)} />

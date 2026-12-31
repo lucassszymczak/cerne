@@ -1,0 +1,54 @@
+/* Entrada (Conectar este aparelho, e-mail reserva, Trazendo suas coisas): visual do Novo Cerne,
+   nas duas versões. Escala 28/16/13, grade de 8, vidro sobre a paisagem dos Campos. */
+.entrada {
+  position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px;
+  padding: calc(var(--safe-top, env(safe-area-inset-top)) + 24px) 16px calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 24px);
+  color: #F7F4FB; font-family: Outfit, system-ui, sans-serif; font-size: 16px; line-height: 24px;
+  background: linear-gradient(180deg, rgba(14,8,18,.5), rgba(14,8,18,.72) 48%, rgba(14,8,18,.9)), var(--entrada-fundo) center 30% / cover no-repeat, #150c13;
+}
+.entrada h1, .entrada h2, .entrada p { margin: 0; }
+.entrada-marca { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 440px; text-shadow: 0 1px 12px rgba(10,5,14,.7); }
+.entrada-marca h1 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; }
+.entrada-marca span { font-size: 13px; line-height: 16px; font-weight: 500; }
+.entrada-selo { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); }
+.entrada-cartao {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; padding: 24px;
+  border-radius: 24px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 56%), rgba(18,13,26,.72);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 24px 40px -24px rgba(0,0,0,.6);
+}
+.entrada-cartao h2 { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; }
+.entrada-rotulo { font-size: 13px; line-height: 16px; font-weight: 500; display: block; margin-bottom: 8px; }
+.entrada-nota { font-size: 13px; line-height: 16px; margin-top: 8px; }
+.entrada-erro { font-size: 16px; line-height: 24px; color: #FFD3C2; }
+
+/* 8 casas desenhadas; um campo de verdade por cima (para colar e para o leitor de tela) */
+.entrada-casas { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.entrada-casa { height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.24); }
+.entrada-casa.meio { margin-left: 8px; }
+.entrada-casa.atual { border-color: var(--acc, #F4A27E); box-shadow: 0 0 0 1px var(--acc, #F4A27E); }
+.entrada-campo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0;
+  font-size: 16px; color: transparent; caret-color: transparent; background: transparent; cursor: text; }
+.entrada-casas.foco { outline: 2px solid var(--acc, #F4A27E); outline-offset: 4px; border-radius: 16px; }
+
+.entrada-texto { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 16px; font: inherit; color: inherit;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.24); box-sizing: border-box; }
+.entrada-texto:focus-visible { outline: 2px solid var(--acc, #F4A27E); outline-offset: 2px; }
+.entrada-seis { font-size: 28px; letter-spacing: .3em; text-align: center; }
+.entrada-principal { min-height: 48px; border: 0; border-radius: 24px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--ink, #2A0F07); background: linear-gradient(90deg, var(--acc, #F4A27E), var(--acc2, #F6CD82)); }
+.entrada-principal:disabled { opacity: .5; cursor: default; }
+.entrada-link { min-height: 48px; border: 0; background: none; font: inherit; font-size: 13px; line-height: 16px; font-weight: 500;
+  color: #F7F4FB; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.entrada button:focus-visible { outline: 2px solid var(--acc, #F4A27E); outline-offset: 2px; }
+
+.entrada-trazendo { align-items: center; text-align: center; }
+.entrada-giro { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255,255,255,.24); border-top-color: var(--acc, #F4A27E);
+  animation: entrada-giro 1s linear infinite; }
+@keyframes entrada-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .entrada-giro { animation: none; } }
+@media (max-width: 359px) { .entrada-casas { gap: 4px; } .entrada-casa { height: 48px; } }

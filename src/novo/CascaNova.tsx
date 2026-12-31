@@ -10,6 +10,7 @@ import { useEstadoSync, useSessao } from "../app/sessao";
 import { SeletorVersoes } from "../app/SeletorVersoes";
 import { SeletorAparencia } from "./SeletorAparencia";
 import { IndicadorSync } from "../ui/IndicadorSync";
+import { estadoDosAparelhos } from "../telas/Aparelhos";
 import { dataLonga } from "../ui/textos";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
@@ -115,6 +116,7 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
   }, [fechar]);
   const caixa = jogo.missoes.filter((m) => m.status === "entrada").length;
   const links = [
+    { para: "/ajustes/aparelhos", nome: "Aparelhos", sub: estado ? `${estadoDosAparelhos(estado).titulo} · conectar outro aparelho` : "conectar outro aparelho" },
     { para: "/missoes", nome: "Missões", sub: caixa ? `${caixa} na Caixa de entrada` : "projetos e fila" },
     { para: "/foco", nome: "Foco", sub: "bloco de 45 ou 90 min" },
     { para: "/escrever", nome: "Escrever", sub: "a página do dia" },

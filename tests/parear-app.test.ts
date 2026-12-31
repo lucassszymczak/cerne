@@ -30,8 +30,12 @@ const motivo = async (p: Promise<unknown>) => { try { await p; return "ok"; } ca
 describe("gerarCodigo", () => {
   it("manda a sessão deste aparelho e devolve o código e a hora em que vence", async () => {
     fetchFalso.mockResolvedValue(resposta(200, { codigo: "48217396", expira_em: "2027-01-20T12:05:00.000Z" }));
+    const antes = Date.now();
     const r = await gerarCodigo();
-    expect(r).toEqual({ codigo: "48217396", expiraEm: new Date("2027-01-20T12:05:00.000Z") });
+    expect(r.codigo).toBe("48217396");
+    // conta 5 minutos pelo relógio do aparelho, mesmo que o do servidor esteja diferente
+    expect(r.expiraEm.getTime() - antes).toBeGreaterThanOrEqual(5 * 60_000 - 50);
+    expect(r.expiraEm.getTime() - antes).toBeLessThanOrEqual(5 * 60_000 + 50);
     const [url, init] = fetchFalso.mock.calls[0];
     expect(url).toBe("https://cerne.supabase.co/functions/v1/parear");
     expect(JSON.parse(init.body)).toEqual({ acao: "gerar" });

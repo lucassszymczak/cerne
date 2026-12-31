@@ -26,6 +26,7 @@ import { EditorCompromisso, type AbrirEditor } from "./agenda/Editor";
 import { CaixaFrase } from "./agenda/CaixaFrase";
 import { itensDoDia, type ItemAg } from "./agenda/itens";
 import { pilulasDoTopo } from "./pilulas";
+import { CartaoEscrever } from "./maquina/CartaoEscrever";
 
 const R = 90, VOLTA = 2 * Math.PI * R;
 const HORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -121,6 +122,7 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
       )}
 
       <Top3EHabitos jogo={jogo} habitos={habitos} dificil={dificil} frase={<CaixaFrase jogo={jogo} avisar={avisar} />} />
+      <CartaoEscrever jogo={jogo} />
       <CartaFloresta jogo={jogo} avisar={avisar} />
       <AgendaDeHoje jogo={jogo} abrir={setEditor} />
       <BarraDoAno jogo={jogo} />

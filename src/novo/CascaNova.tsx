@@ -3,7 +3,7 @@
 // abrem aqui dentro, sobre a paisagem, com um botão de voltar.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { IconArrowLeft, IconCalendar, IconChartDonut, IconChevronRight, IconDots, IconSun, IconTargetArrow, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconChevronRight, IconX } from "@tabler/icons-react";
 import { AnotarRapido, CtxAnotar } from "../app/Casca";
 import { useModoJogo } from "../app/modoJogo";
 import { useEstadoSync, useSessao } from "../app/sessao";
@@ -14,23 +14,15 @@ import { estadoDosAparelhos } from "../telas/Aparelhos";
 import { dataLonga } from "../ui/textos";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
+import { abaDe, BotaoMais, CtxMais, NavNova } from "./navegacao";
 import "./novo.css";
-
-const ABAS = [
-  { para: "/", nome: "Hoje", Icone: IconSun },
-  { para: "/agenda", nome: "Agenda", Icone: IconCalendar },
-  { para: "/vida", nome: "Vida", Icone: IconChartDonut },
-  { para: "/ano", nome: "", Icone: IconTargetArrow }, // o nome é o ano atual
-] as const;
-
-const abaDe = (caminho: string) =>
-  caminho === "/" ? "/" : caminho.startsWith("/agenda") ? "/agenda" : caminho === "/vida" ? "/vida" : caminho === "/ano" ? "/ano" : null;
 
 export default function CascaNova({ jogo, children }: { jogo: Jogo | null; children: ReactNode }) {
   const { pathname } = useLocation();
   const [anotar, setAnotar] = useState(false);
   const [mais, setMais] = useState(false);
   const abrirAnotar = useCallback(() => setAnotar(true), []);
+  const abrirMais = useCallback(() => setMais(true), []);
   useEffect(() => setMais(false), [pathname]);
 
   // ⌘K / Ctrl+K em qualquer lugar; N fora de campos de texto (como no Antigo)
@@ -48,7 +40,9 @@ export default function CascaNova({ jogo, children }: { jogo: Jogo | null; child
   return (
     <CtxAnotar.Provider value={abrirAnotar}>
       <div className="novo">
-        {jogo ? <CascaComDados jogo={jogo} abrirMais={() => setMais(true)}>{children}</CascaComDados> : <div className="n-ceu" aria-hidden="true" />}
+        <CtxMais.Provider value={abrirMais}>
+          {jogo ? <CascaComDados jogo={jogo}>{children}</CascaComDados> : <div className="n-ceu" aria-hidden="true" />}
+        </CtxMais.Provider>
         {mais && jogo && <FolhaMais jogo={jogo} fechar={() => setMais(false)} />}
         {anotar && <AnotarRapido fechar={() => setAnotar(false)} />}
       </div>
@@ -56,28 +50,24 @@ export default function CascaNova({ jogo, children }: { jogo: Jogo | null; child
   );
 }
 
-function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: () => void; children: ReactNode }) {
+/** A tela Escrever do dia monta o próprio topo, sobre a paisagem Mesa (docs/novo-cerne-maquina.md). */
+export const ehEscreverDeHoje = (caminho: string) => caminho === "/escrever" || caminho.startsWith("/escrever/");
+
+function CascaComDados({ jogo, children }: { jogo: Jogo; children: ReactNode }) {
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const { key } = useLocation();
   const aba = abaDe(pathname);
   const ano = jogo.hoje.slice(0, 4);
 
-  const nav = (
-    <nav className="n-nav" aria-label="Telas">
-      <div className="n-seg">
-        {ABAS.map(({ para, nome, Icone }) => (
-          <Link key={para} to={para} aria-current={aba === para ? "page" : undefined}>
-            <Icone size={20} stroke={1.8} aria-hidden="true" />{nome || ano}
-          </Link>
-        ))}
-      </div>
-    </nav>
-  );
-  const botaoMais = (
-    <button type="button" className="n-b n-q" aria-label="Versões e mais" aria-haspopup="dialog" onClick={abrirMais}>
-      <IconDots size={20} stroke={1.8} aria-hidden="true" />
-    </button>
+  const nav = <NavNova ano={ano} />;
+  const botaoMais = <BotaoMais />;
+
+  if (ehEscreverDeHoje(pathname)) return (
+    <>
+      <Paisagem estacao={jogo.estacao} fundo="mesa" />
+      <div key={pathname} className="n-tela n-tela-escrever">{children}</div>
+    </>
   );
 
   return (

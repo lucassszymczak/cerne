@@ -35,6 +35,7 @@ const NUMERO_72: Record<string, string> = {
 const EXCECOES_GRADE = new Set<string>([
   ".n-cons-dias", // vão de 2 px
   ".n-cons-dias i", ".n-segs i", ".n-tubo", ".n-meta-barra", // traços das barras
+  ".nm-seg", ".nm-seg i", // as 30 partes da meta de palavras (vão de 4 px, como no modelo)
   ".n-mes-pts", ".n-mes-pts i", ".n-mes-evs", // pontos e linhas do mês
   ".n-chips i", ".n-temas i", ".n-area-ico", // ícones
   ".n-agora", ".n-agora-h", ".n-linha-h", // linhas da hora

@@ -64,7 +64,7 @@ export function usePagina(jogo: Jogo, dia: string) {
 }
 
 /** XP que a página rende hoje, já dentro do teto do dia. */
-function xpDaPagina(jogo: Jogo, dia: string, palavras: number, area: Area | null | undefined) {
+export function xpDaPagina(jogo: Jogo, dia: string, palavras: number, area: Area | null | undefined) {
   const sem = { ...jogo.registros, paginas: jogo.registros.paginas.filter((p) => p.data !== dia) };
   if (!area) return { xp: 0, bruto: xpDaEscrita(palavras), teto: false };
   const pagina: Pagina = { data: dia, palavras, area_xp: area, atualizado_em: new Date().toISOString() };

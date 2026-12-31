@@ -7,6 +7,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { bancoDeTeste, como } from "./db";
 import { TABELAS } from "../src/dados/tabelas";
 
+/** Tabelas só do servidor, que nem entram no app (nem na sincronização): ninguém do app lê ou grava. */
+const FORA_DO_APP = ["codigos_aparelho"];
 const ANA = "00000000-0000-4000-8000-00000000000a";
 const BETO = "00000000-0000-4000-8000-00000000000b";
 
@@ -72,7 +74,7 @@ describe("RLS: só o dono lê e grava", () => {
     const r = await db.query<{ tablename: string }>(
       "select tablename from pg_tables where schemaname = 'public' order by 1",
     );
-    expect(r.rows.map((x) => x.tablename)).toEqual([...TABELAS].sort());
+    expect(r.rows.map((x) => x.tablename)).toEqual([...TABELAS, ...FORA_DO_APP].sort());
   });
 
   it("todas as tabelas têm RLS ligado e forçado", async () => {
@@ -80,7 +82,7 @@ describe("RLS: só o dono lê e grava", () => {
       `select relname, relrowsecurity, relforcerowsecurity from pg_class
        where relnamespace = 'public'::regnamespace and relkind = 'r'`,
     );
-    expect(r.rows.length).toBe(TABELAS.length);
+    expect(r.rows.length).toBe(TABELAS.length + FORA_DO_APP.length);
     for (const x of r.rows) expect([x.relname, x.relrowsecurity, x.relforcerowsecurity]).toEqual([x.relname, true, true]);
   });
 

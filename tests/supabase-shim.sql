@@ -10,3 +10,4 @@ create role authenticated nologin;
 grant usage on schema public, auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 create publication supabase_realtime;
+create role service_role nologin bypassrls;

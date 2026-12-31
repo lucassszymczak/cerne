@@ -2,7 +2,8 @@
 // A sessão fica guardada no aparelho, então o app abre mesmo sem internet.
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "../dados/supabase";
+import { SUPABASE_CHAVE_PUBLICA, SUPABASE_URL, supabase } from "../dados/supabase";
+import { limparCodigo } from "../../supabase/functions/_compartilhado/parear";
 import { Sync, type EstadoSync } from "../dados/sync";
 import { escutarRealtime, remotoSupabase } from "../dados/remoto-supabase";
 
@@ -85,4 +86,55 @@ export async function confirmarCodigo(email: string, codigo: string) {
 
 export async function sair() {
   await supabase?.auth.signOut();
+}
+
+// ---------- Conectar outro aparelho por código (função parear) ----------
+// Cada aparelho fica com a própria sessão: o código vira um token de entrada que o aparelho
+// novo troca por uma sessão sua (verifyOtp). Nunca se copia a sessão de um aparelho para outro.
+
+export type MotivoParear = "sem-internet" | "codigo" | "limite" | "sessao" | "servidor";
+export class ErroParear extends Error {
+  constructor(readonly motivo: MotivoParear) { super(motivo); }
+}
+
+async function chamarParear(corpo: Record<string, unknown>, sessao?: string) {
+  let r: Response;
+  try {
+    r = await fetch(`${SUPABASE_URL}/functions/v1/parear`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_CHAVE_PUBLICA, ...(sessao ? { Authorization: `Bearer ${sessao}` } : {}) },
+      body: JSON.stringify(corpo),
+    });
+  } catch {
+    throw new ErroParear("sem-internet");
+  }
+  if (r.ok) return r.json();
+  throw new ErroParear(r.status === 400 || r.status === 401 ? (corpo.acao === "gerar" ? "sessao" : "codigo") : r.status === 429 ? "limite" : "servidor");
+}
+
+/** No aparelho conectado: um código de 8 algarismos, que vale 5 minutos e serve uma vez. */
+export async function gerarCodigo(): Promise<{ codigo: string; expiraEm: Date }> {
+  if (!supabase) throw new ErroParear("servidor");
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw new ErroParear("sem-internet");
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw new ErroParear("sessao");
+  const r = (await chamarParear({ acao: "gerar" }, data.session.access_token)) as { codigo: string; expira_em: string };
+  return { codigo: r.codigo, expiraEm: new Date(r.expira_em) };
+}
+
+/** No aparelho novo: troca o código por uma sessão própria deste aparelho. */
+export async function usarCodigo(texto: string) {
+  if (!supabase) throw new ErroParear("servidor");
+  const codigo = limparCodigo(texto);
+  if (!codigo) throw new ErroParear("codigo");
+  const { token_hash } = (await chamarParear({ acao: "usar", codigo })) as { token_hash: string };
+  const { error } = await supabase.auth.verifyOtp({ token_hash, type: "email" });
+  if (error) throw new ErroParear("codigo");
+}
+
+/** Os outros aparelhos saem da conta; este continua. Eles podem levar até 1 hora para sair. */
+export async function desconectarOutros() {
+  if (!supabase) throw new ErroParear("servidor");
+  const { error } = await supabase.auth.signOut({ scope: "others" });
+  if (error) throw new ErroParear(navigator.onLine === false ? "sem-internet" : "servidor");
 }

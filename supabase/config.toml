@@ -27,3 +27,7 @@ verify_jwt = false
 [functions.avisos]
 # chamada pelo agendamento (cabeçalho x-cron-secret) e pelo app; a própria função confere
 verify_jwt = false
+
+[functions.parear]
+# o aparelho novo ainda não tem sessão; para gerar, a própria função confere a sessão
+verify_jwt = false

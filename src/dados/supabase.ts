@@ -10,6 +10,7 @@ const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || URL_PAD
 const chave = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || CHAVE_PUBLICA_PADRAO;
 
 export const SUPABASE_URL = url;
+export const SUPABASE_CHAVE_PUBLICA = chave;
 export const supabase: SupabaseClient | null = createClient(url, chave, {
   auth: { persistSession: true, autoRefreshToken: true },
 });

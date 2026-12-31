@@ -27,6 +27,8 @@ const todas = regras(css);
 /** Onde o 72 pode aparecer, e em que tela. Uma tela, um 72. */
 const NUMERO_72: Record<string, string> = {
   ".n-anel b": "Hoje",
+  ".n-vida-nota": "Vida",
+  ".n-ano-dias": "2027",
 };
 
 /** Exceções da grade de 8: o vão de 2 px das barras do ano e da consistência, traços, pontos e ícones. */
@@ -55,7 +57,7 @@ describe("escala de fonte do Novo Cerne", () => {
   });
 
   it("um único 72 por tela", () => {
-    const com72 = todas.filter((r) => r.val.includes("--n-fs-72")).flatMap((r) => r.sel.split(",").map((s) => s.trim()));
+    const com72 = todas.filter((r) => r.prop === "font-size" && r.val.includes("--n-fs-72")).flatMap((r) => r.sel.split(",").map((s) => s.trim()));
     for (const s of com72) expect(NUMERO_72, `72 fora da lista: ${s}`).toHaveProperty([s]);
     const telas = com72.map((s) => NUMERO_72[s]);
     expect(new Set(telas).size).toBe(telas.length);

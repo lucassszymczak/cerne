@@ -78,6 +78,13 @@ export default function Vida({ jogo }: { jogo: Jogo }) {
 
   return (
     <main className="n-clara n-vida" aria-label="Vida">
+      <header className="n-solto">
+        <p className="n-solto-num">
+          <b className="n-vida-nota">{nota ?? `${avaliadas}/${AREAS.length}`}</b>
+          <span>{nota != null ? `nota de vida · ${nomeDoMes(mes)}` : "áreas avaliadas"}</span>
+        </p>
+        <h1>Como está cada área?</h1>
+      </header>
       <section className="n-v n-roda-box" aria-labelledby="n-t-roda">
         <div className="n-cab">
           <h2 id="n-t-roda">{editavel ? "Minha vida" : `Minha vida em ${nomeDoMes(mes)}`}</h2>
@@ -111,8 +118,8 @@ export default function Vida({ jogo }: { jogo: Jogo }) {
               );
             })}
             <circle cx={C} cy={C} r={R0 - 4} className="n-roda-centro" />
-            <text x={C} y={C + 4} textAnchor="middle" className="n-roda-num">{nota != null ? nota : `${avaliadas}/${AREAS.length}`}</text>
-            <text x={C} y={C + 24} textAnchor="middle" className="n-roda-leg">{nota != null ? "nota de vida" : "avaliadas"}</text>
+            <text x={C} y={C + 4} textAnchor="middle" className="n-roda-num" aria-hidden="true">{nota != null ? nota : `${avaliadas}/${AREAS.length}`}</text>
+            <text x={C} y={C + 24} textAnchor="middle" className="n-roda-leg" aria-hidden="true">{nota != null ? "nota de vida" : "avaliadas"}</text>
           </svg>
         </div>
       </section>

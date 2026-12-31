@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { Jogo, MetaApp } from "../../app/dados";
 import {
-  consistenciaDoMes, dinheiroMesAMes, janelaDaRevisao, noRitmo, planoDinheiro, progressoDaMeta, riscoDoAno, tituloDoAno,
+  consistenciaDoMes, diasNoAno, dinheiroMesAMes, janelaDaRevisao, noRitmo, planoDinheiro, progressoDaMeta, riscoDoAno, tituloDoAno,
 } from "../../jogo";
 import { useCartoes } from "../../telas/Cartoes";
 import { linhaDeProgresso, pctTexto, useMetas } from "../../telas/Metas";
@@ -25,9 +25,21 @@ export function useMetasDoAno(jogo: Jogo) {
   }, [metas, pct, fontes, jogo.hoje]);
 }
 
+/** Quantos dias faltam no ano, sem contar hoje. */
+function diasQueFaltam(hoje: string) {
+  const dia = (Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 1, +hoje.slice(8, 10)) - Date.UTC(+hoje.slice(0, 4), 0, 1)) / 864e5 + 1;
+  return diasNoAno(hoje) - dia;
+}
+
 export default function Ano({ jogo }: { jogo: Jogo }) {
+  const faltam = diasQueFaltam(jogo.hoje), ano = jogo.hoje.slice(0, 4);
+  const { titulo } = useMetasDoAno(jogo);
   return (
     <main className="n-clara n-2027" aria-label="Meu ano">
+      <header className="n-solto">
+        <p className="n-solto-num"><b className="n-ano-dias">{faltam}</b><span>{faltam === 1 ? "dia" : "dias"} em {ano}</span></p>
+        <h1>{titulo}</h1>
+      </header>
       <MetasDoAno jogo={jogo} />
       <Consistencia jogo={jogo} />
       <DinheiroDoAno jogo={jogo} />

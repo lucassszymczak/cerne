@@ -92,7 +92,8 @@ describe("Vida", () => {
     expect(lista.textContent).toContain("subiu 1"); // trabalho 7 → 8
     expect(lista.textContent).toContain("igual à última"); // conhecimento
     expect(lista.textContent).toContain("última: 6"); // corpo, sem nota agora
-    expect(r.getByText("3/8")).toBeInTheDocument();
+    expect(r.getAllByText("3/8")).toHaveLength(2); // no alto (72) e no centro da roda
+    expect(r.getByText("áreas avaliadas")).toBeInTheDocument();
     expect(r.getByText("Faltam 5 para fechar a avaliação do mês.")).toBeInTheDocument();
     expect(r.getAllByRole("slider")).toHaveLength(8);
   });
@@ -184,7 +185,8 @@ describe("Vida", () => {
       await sync.gravar("avaliacoes_vida", { id: idDe(USER, "vida", JAN, a), mes: JAN, area: a, nota: n });
     const r = abrir("/vida");
     await r.findByText("nota de vida", {}, { timeout: 4000 });
-    expect(r.getByText("68")).toBeInTheDocument(); // 8+7+6+6+8+6+6+7 = 54 ÷ 8 × 10 = 67,5 → 68
+    expect(r.getAllByText("68")).toHaveLength(2);
+    expect(r.getByText("nota de vida · janeiro")).toBeInTheDocument(); // 8+7+6+6+8+6+6+7 = 54 ÷ 8 × 10 = 67,5 → 68
     expect(r.getByText(/caiu 2 desde a última avaliação/).textContent).toContain("Pai");
     act(() => r.getByRole("button", { name: "Criar missão" }).click());
     fireEvent.change(r.getByLabelText("Missão em Pai"), { target: { value: "Passeio no parque" } });

@@ -13,7 +13,6 @@ import { IndicadorSync } from "../ui/IndicadorSync";
 import { dataLonga } from "../ui/textos";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
-import { useMetasDoAno } from "./ano/Ano";
 import "./novo.css";
 
 const ABAS = [
@@ -88,8 +87,6 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
           {aba ? (
             <div className="n-titulo">
               <p className="n-data"><span>{dataLonga(jogo.hoje)}</span></p>
-              {aba === "/vida" && <h1>Como está cada área?</h1>}
-              {aba === "/ano" && <TituloDoAno jogo={jogo} />}
             </div>
           ) : (
             <button type="button" className="n-b n-voltar" onClick={() => (key === "default" ? navegar("/") : navegar(-1))}>
@@ -102,10 +99,6 @@ function CascaComDados({ jogo, abrirMais, children }: { jogo: Jogo; abrirMais: (
       </div>
     </>
   );
-}
-
-function TituloDoAno({ jogo }: { jogo: Jogo }) {
-  return <h1>{useMetasDoAno(jogo).titulo}</h1>;
 }
 
 /** Folha do "…": versões, as outras telas, Ajustes e a sincronização. */

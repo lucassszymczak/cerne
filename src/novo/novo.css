@@ -5,9 +5,9 @@
 .novo { --n-fs-72: 72px; --n-lh-72: 72px; --n-ls-72: -.03em; --n-fs-28: 28px; --n-lh-28: 32px; --n-ls-28: -.01em;
   --n-fs-16: 16px; --n-lh-16: 24px; --n-fs-13: 13px; --n-lh-13: 16px;
   /* vidro em 3 camadas: cartão, controle dentro do cartão (sem desfoque) e barra flutuante */
-  --n-vidro-bg: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 56%), rgba(18,13,26,.4);
+  --n-vidro-bg: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 56%), rgba(18,13,26,.5);
   --n-vidro-bd: rgba(255,255,255,.22);
-  --n-ctrl-bg: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  --n-ctrl-bg: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)), rgba(18,13,26,.3);
   --n-ctrl-bd: rgba(255,255,255,.16);
   --n-ctrl-sombra: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 16px -8px rgba(0,0,0,.4);
   --n-flut-bg: rgba(18,12,26,.6);
@@ -33,7 +33,7 @@
 /* estrutura */
 .n-app { position: relative; z-index: 1; min-height: 100dvh; max-width: 560px; margin: 0 auto;
   padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 128px) calc(var(--safe-left) + 16px); }
-.n-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; text-shadow: var(--n-sombra-txt); }
+.n-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; text-shadow: var(--n-sombra-txt); }
 .n-titulo { min-width: 0; }
 .n-data { display: flex; }
 .n-data > span { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500;
@@ -86,7 +86,7 @@
 .n-cab h2 { font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 600; color: var(--n-tx); }
 .n-cab h2 a { color: inherit; text-decoration: none; display: inline-flex; min-height: 48px; align-items: center; }
 .n-link { color: var(--n-tx); font-weight: 500; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; }
-.n-sub { text-align: center; color: var(--n-tx2); font-size: var(--n-fs-13); line-height: var(--n-lh-13); margin-top: 0; }
+.n-sub { text-align: center; color: var(--n-tx); font-size: var(--n-fs-13); line-height: var(--n-lh-13); margin-top: 0; }
 .n-on { background: linear-gradient(135deg, var(--acc), var(--acc2)) !important; color: var(--ink) !important; border-color: transparent !important; font-weight: 600; }
 .n-b:disabled { opacity: .45; cursor: default; }
 
@@ -95,7 +95,7 @@
 .n-anelbox { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-bottom: 16px; text-shadow: var(--n-sombra-txt); }
 /* sombra só atrás do texto, a partir de 200 px do topo do bloco, de borda a borda */
 .n-anelbox::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: 200px; bottom: -24px; left: calc(50% - 50vw); right: calc(50% - 50vw);
-  background: linear-gradient(180deg, transparent, rgba(14,8,18,.62) 40%, rgba(14,8,18,.66) 76%, transparent); }
+  background: linear-gradient(180deg, transparent, rgba(14,8,18,.7) 32%, rgba(14,8,18,.72) 76%, transparent); }
 .n-anel { position: relative; width: 240px; height: 240px; flex: none; margin-bottom: 8px; }
 .n-anel svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .n-anel b { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--n-fs-72); line-height: var(--n-lh-72); font-weight: 600; letter-spacing: var(--n-ls-72); }
@@ -307,7 +307,7 @@
   .n-hoje { display: grid; grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 296px; grid-template-rows: minmax(232px, 1.4fr) minmax(160px, 1fr) auto auto;
     gap: 16px; height: calc(100dvh - var(--safe-top) - 16px - 64px - 24px); min-height: 624px; }
   .n-anelbox { grid-column: 1; grid-row: 1 / 4; justify-content: flex-start; padding-bottom: 0; }
-  .n-anelbox::before { top: 200px; bottom: -16px; left: -32px; right: -48px;
+  .n-anelbox::before { top: 136px; bottom: -16px; left: -32px; right: -48px;
     -webkit-mask-image: linear-gradient(90deg, #000 64%, transparent); mask-image: linear-gradient(90deg, #000 64%, transparent); }
   .n-anel { width: 224px; height: 224px; }
   .n-pilulas { max-width: 240px; }
@@ -473,10 +473,25 @@
 
 /* ---------- Etapa 3: Vida e 2027 (n-clara: paisagem aberta, todo texto em vidro) ---------- */
 .n-clara { display: grid; gap: 16px; padding-bottom: 24px; }
-.n-clara > .n-v { padding: 16px; min-width: 0; }
+.n-clara > .n-v { padding: 16px; min-width: 0; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 56%), rgba(18,13,26,.62); }
 .n-clara .n-cab > span { font-size: var(--n-fs-13); line-height: var(--n-lh-13); text-align: right; }
 .n-area-ico { width: 40px; height: 40px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
 .n-ano-vazio { margin: 16px 0 0; color: var(--n-tx2); font-size: var(--n-fs-16); line-height: var(--n-lh-16); }
+
+/* bloco solto na paisagem (Vida e 2027): o número em 72, a legenda em 13 e o título em 28 */
+.n-solto { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0 16px; text-shadow: var(--n-sombra-txt); }
+.n-solto::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -24px; bottom: -16px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background: linear-gradient(180deg, rgba(14,8,18,.3), rgba(14,8,18,.78) 20%, rgba(14,8,18,.76) 76%, transparent); }
+.n-solto-num { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.n-vida-nota, .n-ano-dias { font-size: var(--n-fs-72); line-height: var(--n-lh-72); font-weight: 600; letter-spacing: var(--n-ls-72); }
+.n-solto-num span { font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500; }
+.n-solto h1 { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); text-wrap: balance; }
+@media (min-width: 1024px) {
+  .n-clara > .n-solto { grid-column: 1 / -1; flex-direction: row; align-items: center; text-align: left; gap: 24px; padding: 0; }
+  .n-solto::before { left: -32px; right: -32px; width: auto; top: -16px; bottom: -16px;
+    background: linear-gradient(90deg, rgba(14,8,18,.76), rgba(14,8,18,.72) 64%, rgba(14,8,18,.3)); }
+  .n-solto-num { align-items: flex-start; }
+}
 
 /* Vida */
 .n-vida-meses { display: inline-flex; align-items: center; gap: 8px; color: var(--n-tx); }
@@ -543,9 +558,10 @@
 .n-rev .n-b { margin-top: 16px; text-decoration: none; display: inline-flex; align-items: center; }
 @media (min-width: 1024px) {
   .n-vida { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
-  .n-2027 { grid-template-columns: minmax(0, .9fr) minmax(0, .75fr) minmax(0, .5fr); grid-template-rows: auto 1fr; }
-  .n-metas { grid-row: 1 / 3; }
-  .n-cons { grid-column: 2 / 4; }
+  .n-2027 { grid-template-columns: minmax(0, .9fr) minmax(0, .75fr) minmax(0, .5fr); grid-template-rows: auto auto 1fr; }
+  .n-2027 > .n-solto { grid-row: 1; }
+  .n-metas { grid-row: 2 / 4; }
+  .n-cons { grid-column: 2 / 4; grid-row: 2; }
   .n-cons li { grid-template-columns: 76px minmax(0, 1fr) 44px; grid-template-areas: "nome dias pct"; gap: 8px; }
   .n-cons-dias { gap: 0; }
   .n-cons-dias i { height: 24px; border-radius: 6px; }

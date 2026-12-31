@@ -93,7 +93,7 @@ describe("troca de versão", () => {
     await waitFor(() => expect(casca()).toBe("novo"));
     // a mesma tela continua aberta, agora dentro da casca nova, com o botão de voltar
     expect(await r.findByText("Versão do Cerne")).toBeInTheDocument();
-    expect(r.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    expect(await r.findByRole("button", { name: "Voltar" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("cerne.versao")!)).toEqual({ app: "novo", agenda: "antiga" });
     await waitFor(async () => expect((await prefs()).versao_app).toBe("novo"));
     act(() => r.getByRole("radio", { name: "Antigo Cerne" }).click());

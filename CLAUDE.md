@@ -85,9 +85,17 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
 - **Vite + React 18 + TypeScript**, a mesma do Apex Performance. `HashRouter`, para o GitHub Pages não dar 404 ao recarregar. Repositório próprio `cerne`, deploy pelo GitHub Actions, `base: '/cerne/'`.
 - **Supabase**, projeto próprio `cerne`, região `sa-east-1`, plano gratuito.
   - Em 17/12 a conta tinha só o projeto `apexrun`; o `cerne` é o segundo e último projeto gratuito ativo.
-  - Auth por e-mail com código de 6 dígitos. No iPhone, o app instalado abre links no Safari, que guarda outra sessão; o código evita isso.
+  - **Auth por código gerado no app** (decisão do Lucas, 31/12): o aparelho conectado gera, em Ajustes › Aparelhos, um Código do aparelho de 8 algarismos, que vale por 5 minutos e serve uma vez só. O aparelho novo digita o código na entrada ("Conectar este aparelho") e ganha uma sessão própria; nenhuma sessão é copiada entre aparelhos e nenhum e-mail sai nesse caminho.
+  - **E-mail com código de 6 dígitos só como reserva**, no link "Não tenho outro aparelho conectado". Sem link mágico: no iPhone, o app instalado abre links no Safari, que guarda outra sessão. Pelo mesmo motivo, o código do aparelho é digitado no app instalado (a entrada avisa no Safari do iPhone).
+  - Depois de conectar, a tela "Trazendo suas coisas…" fica até a primeira sincronização terminar; o Primeiro acesso nunca aparece antes dela.
+  - "Desconectar os outros" (`signOut` com `scope: "others"`) tira da conta todos os aparelhos menos o atual; o outro pode levar até 1 hora para sair.
   - Postgres com RLS em todas as tabelas.
   - Edge Function `captura` (MVP). As demais entram nas janelas.
+  - **Edge Function `parear`** (`verify_jwt = false`; lógica em `supabase/functions/_compartilhado/parear.ts`, testada em `tests/parear.test.ts`):
+    - `gerar`: exige a sessão do aparelho conectado e devolve o código e a validade. Limite de 10 códigos por hora, um código vivo por pessoa;
+    - `usar`: recebe o código, confere pelo hash e devolve um `token_hash` de entrada (gerado no servidor), que o app troca por sessão com `verifyOtp`. Código errado, vencido ou usado responde "Esse código não vale mais.". Com 5 erros, o código morre;
+    - CORS só para `https://lucassszymczak.github.io` e o endereço local; respostas com `Cache-Control: no-store`;
+    - nunca registra em log o código, o hash, o token ou o e-mail.
   - O plano gratuito pausa o projeto após 7 dias sem uso. O uso diário evita a pausa; se pausar, retomar pelo painel.
 - **Chaves:** o app leva só a URL e a chave pública (anon). Toda proteção está no RLS. Nenhuma chave secreta no front, no repositório ou no chat.
 - **Offline primeiro:**
@@ -340,6 +348,7 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 - `treinos_apex`: criada na Janela 1 e sem uso, porque os treinos do Apex saíram (24/12).
 - `push_inscricoes`: endpoint e chaves do navegador (p256dh e auth), aparelho, falhas. As chaves VAPID ficam só como segredo do Supabase.
 - `avisos_enviados` (só o servidor grava) e `tokens_agenda` (só o hash do token), fora do aparelho.
+- `codigos_aparelho` (31/12, migração `20261231120000_codigos_aparelho.sql`, SQL aprovado pelo Lucas): só o hash do código, o dono, a validade (5 min) e os erros. RLS ligado e sem política: só a função `parear` (service role) lê e grava, pelas funções `guardar_codigo_aparelho` e `usar_codigo_aparelho`. Fica fora da sincronização (`FORA_DO_APP` em `tests/rls.test.ts`).
 
 **Tabelas da Janela 2:**
 - `livros`: título, autor, páginas, status (`lendo`, `lido`, `quero`), página atual, terminado em, ano;
@@ -753,7 +762,7 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 
 - "Você", frases curtas, sem cobrança. A única exclamação permitida é a do deslizar ("Missão feita. Boa!").
 - **Formatos:** "qua, 20 jan"; 09:00; 1.250; 62%.
-- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete, Ajustes, Prazo de correção, Corrigir ontem, Planner, Modo jogo, Cartão do seu dia, Dias sem, Leitura dos seus dados, Levar ao Claude, Meta do ano, Foco da temporada, Consistência do mês, Dinheiro, Revisão do mês, Revisão da semana, Feitos hoje.
+- **Termos padronizados:** Missão, Missão principal, Top 3 de hoje, Caixa de entrada, Rotina, Rotina mínima, Versão completa, Versão mínima, Combo, Dia vencido, Seu dia, Rodada, Temporada, Pré-temporada, Semana leve, Passe, Marco, Prêmio da temporada, Coringa, Projeto, Fase, Ritual de largada, Fila de ideias, Bloco de foco, Escrever, Página, XP, Nível, Ouro, Loja, Roda da vida, Floresta, Árvore da rodada, Semente, Broto, Muda, Árvore, Espécie, Estação, Luz da cena, Aparência, Tema, Agenda, Folha do dia, Bilhete, Mural, Lembrete, Ajustes, Prazo de correção, Corrigir ontem, Planner, Modo jogo, Cartão do seu dia, Dias sem, Leitura dos seus dados, Levar ao Claude, Meta do ano, Foco da temporada, Consistência do mês, Dinheiro, Revisão do mês, Revisão da semana, Feitos hoje, Aparelhos, Conectar outro aparelho, Código do aparelho.
 - Na primeira vez que um termo aparece, o app explica em uma linha. Exemplo: "Rodada: a semana. Você vence com 5 dias vencidos."
 
 ## Integrações das janelas (não implementar no MVP)

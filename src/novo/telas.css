@@ -1,0 +1,225 @@
+/* Novo Cerne (31/12): as telas que vieram do Antigo, com a pele do Novo. Só CSS, só dentro de .n-velha:
+   as regras, os botões e os textos são os mesmos. Escala 72/28/16/13, grade de 8, vidro em camadas. */
+
+/* ---------- Pele: vale para todas as telas antigas dentro da casca nova ---------- */
+.n-velha { font-size: var(--n-fs-16); line-height: var(--n-lh-16); --tx2: var(--n-tx2); --tx3: var(--n-tx3); }
+.n-velha .conteudo { gap: 16px; }
+.n-velha h1, .n-velha .conteudo h1 { font-size: var(--n-fs-28) !important; line-height: var(--n-lh-28) !important; font-weight: 600; letter-spacing: var(--n-ls-28); text-wrap: balance; }
+.n-velha h2, .n-velha .top-titulo { font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 600; }
+.n-velha .saudacao { gap: 8px; padding: 0; }
+.n-velha .apoio, .n-velha .legenda, .n-velha .rotulo, .n-velha .saudacao .linha, .n-velha .saudacao .data, .n-velha .item-missao .abrir .sub, .n-velha .status-linha .lado, .n-velha .linha-item .lado,
+.n-velha .erro, .n-velha .explica, .n-velha .humor, .n-velha .semana > div, .n-velha .trava-frase { font-size: var(--n-fs-13); line-height: var(--n-lh-13); }
+.n-velha .rotulo { margin-bottom: 8px; color: var(--n-tx2); }
+.n-velha .item-missao .abrir, .n-velha .linha-item, .n-velha .status-linha, .n-velha .linha-link, .n-velha .linha-interruptor { font-weight: 500; }
+.n-velha .item-missao .abrir .sub, .n-velha .legenda, .n-velha .apoio, .n-velha .lado { font-weight: 400; }
+
+.n-velha .cartao { border-radius: 24px; padding: 16px; gap: 16px; border-color: var(--n-vidro-bd); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02) 56%), rgba(18,13,26,.62);
+  -webkit-backdrop-filter: blur(24px) saturate(170%) brightness(.52); backdrop-filter: blur(24px) saturate(170%) brightness(.52);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 24px 40px -24px rgba(0,0,0,.6); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .n-velha .cartao { background: rgba(24,17,32,.94); } }
+.n-velha .interno, .n-velha .mini { border-radius: 16px; padding: 16px; gap: 8px; background: rgba(8,6,14,.34); border-color: var(--n-ctrl-bd); }
+
+.n-velha .botao { min-height: 48px; padding: 0 16px; border-radius: 24px; font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 500; }
+.n-velha .botao:not(.botao-principal) { background: var(--n-ctrl-bg); border-color: var(--n-ctrl-bd); box-shadow: var(--n-ctrl-sombra); }
+.n-velha .botao-principal { font-weight: 600; box-shadow: 0 8px 24px -8px var(--acc); }
+.n-velha .pilula { min-height: 32px; padding: 0 16px; border-radius: 24px; font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500; background: rgba(8,6,14,.42); border-color: var(--n-bd); color: var(--n-tx); }
+.n-velha button.pilula, .n-velha a.pilula { min-height: 48px; padding: 0 16px; }
+.n-velha button.pilula[aria-checked="true"], .n-velha button.pilula[aria-pressed="true"], .n-velha .pilula.ativa { background: #F2EFF7; color: #1b1622; border-color: transparent; }
+.n-velha .campo { min-height: 48px; padding: 8px 16px; border-radius: 16px; font-size: var(--n-fs-16); line-height: var(--n-lh-16); background: rgba(8,6,14,.5); border-color: rgba(255,255,255,.3); color-scheme: dark; }
+.n-velha .campo-area { min-height: 96px; }
+.n-velha .link { color: var(--n-tx); min-height: 48px; font-weight: 500; }
+.n-velha .marcar { width: 48px; height: 48px; margin: 0 0 0 -8px; }
+.n-velha .marcar > span, .n-velha .bolinha { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0 7%, rgba(255,255,255,.12) 26%, rgba(8,6,14,.5) 85%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 -4px 8px rgba(255,255,255,.1); }
+.n-velha .marcar[aria-pressed="true"] > span, .n-velha .bolinha.ok { background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--acc2) 30%, var(--acc) 100%); box-shadow: none; }
+.n-velha .item-missao { min-height: 56px; padding: 0; gap: 8px; }
+.n-velha .item-missao .abrir { padding: 8px 0; gap: 0; min-height: 48px; }
+.n-velha .lista > * + * { border-top-color: rgba(255,255,255,.12); }
+.n-velha .num-circulo { width: 32px; height: 32px; border-radius: 50%; }
+.n-velha .t-cab .passos { display: grid; gap: 8px; margin: 0; } /* o nome .passos é usado também pelo contador − +, que apagava a barra */
+.n-velha .t-cab .passos span { height: 8px; border-radius: 40px; background: rgba(255,255,255,.24); }
+.n-velha .t-cab .passos span.feito { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.n-velha .barra-xp, .n-velha .barra-xp > div { height: 8px; border-radius: 40px; box-shadow: none; }
+.n-velha .barra-xp { background: rgba(8,6,14,.5); }
+/* os números em pontos de luz são do Antigo: aqui, Outfit */
+.n-velha .dot { font-family: Outfit, sans-serif; font-weight: 600; letter-spacing: var(--n-ls-28); text-shadow: none; color: var(--n-tx); font-variant-numeric: normal; font-size: var(--n-fs-28); line-height: var(--n-lh-28); }
+.n-velha .ouro-num { color: var(--gold); }
+.n-velha .numero-painel { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); font-variant-numeric: normal; }
+.n-velha .numero-painel sup { font-size: var(--n-fs-16); top: 0; vertical-align: baseline; }
+.n-velha .numeros { gap: 16px; padding: 0; }
+.n-velha .mini b { font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 600; color: var(--n-tx); }
+.n-velha .humor > span:first-child { width: 56px; height: 56px; border-radius: 50%; background: rgba(8,6,14,.42); border-color: var(--n-bd); color: var(--n-tx); }
+.n-velha .humor { gap: 8px; color: var(--n-tx); font-weight: 500; }
+.n-velha .humor[aria-checked="true"] { color: var(--n-tx); }
+.n-velha .humor[aria-checked="true"] > span:first-child { background: linear-gradient(135deg, var(--acc), var(--acc2)); border-color: transparent; color: var(--ink); box-shadow: none; }
+.n-velha .energia { gap: 8px; }
+.n-velha .energia button { height: 48px; border-radius: 24px; background: rgba(8,6,14,.42); box-shadow: inset 0 0 0 1px var(--n-bd); }
+.n-velha .energia button.aceso { background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: none; }
+
+/* ---------- Telas abertas: a paisagem aparece, e o título fica solto nela ---------- */
+.n-velha .t-aberta { text-shadow: none; }
+.n-velha .t-cab, .n-velha .t-missoes > .saudacao, .n-velha .t-foco-escolha > .saudacao { display: flex; flex-direction: column; gap: 8px; text-shadow: var(--n-sombra-txt); position: relative; padding: 0 0 8px; }
+.n-velha .t-cab .foco-cab > .botao { display: none; } /* o "Voltar" do alto já fecha */
+.n-velha .t-cab .foco-cab .legenda { color: var(--n-tx); font-weight: 500; }
+.n-velha .t-num { display: flex; flex-direction: column; margin: 0; }
+.n-velha .t-num b { font-size: var(--n-fs-72); line-height: var(--n-lh-72); font-weight: 600; letter-spacing: var(--n-ls-72); }
+.n-velha .t-num span { font-size: var(--n-fs-13); line-height: var(--n-lh-13); font-weight: 500; }
+/* véu macio só atrás do título */
+.n-velha:has(.t-aberta)::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 0; right: 0; top: 0; height: 344px;
+  background: linear-gradient(180deg, rgba(14,8,18,.5), rgba(14,8,18,.68) 40%, rgba(14,8,18,.66) 88%, transparent); }
+.n-velha .t-ritual > h2 { text-shadow: var(--n-sombra-txt); }
+.n-velha .t-ritual > .apoio, .n-velha .t-ritual > .legenda, .n-velha .t-foco-corre > .legenda { color: var(--n-tx); text-shadow: var(--n-sombra-txt); }
+
+/* Missões */
+.n-velha .t-missoes > .busca-missao, .n-velha .t-missoes > .chips { padding: 8px; border-radius: 24px; background: var(--n-flut-bg); border: 1px solid var(--n-vidro-bd);
+  -webkit-backdrop-filter: blur(24px) brightness(.52); backdrop-filter: blur(24px) brightness(.52); }
+.n-velha .t-missoes > .busca-missao { padding: 8px 16px 16px; }
+.n-velha .t-missoes > .busca-missao .rotulo { display: block; padding-bottom: 8px; }
+.n-velha .t-conteudo { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* Foco: o tempo é o número da tela */
+.n-velha .t-foco-corre .foco-cab .link { display: none; } /* igual ao "Voltar" do alto */
+.n-velha .t-foco-corre .foco-cab .pilula, .n-velha .t-foco-corre .mini, .n-velha .t-foco-corre .botao:not(.botao-principal) { background: rgba(18,12,26,.72); border-color: var(--n-vidro-bd); }
+.n-velha .t-foco-corre .foco-tempo { gap: 8px; text-shadow: var(--n-sombra-txt); }
+.n-velha .t-foco-corre .foco-tempo .dot { font-size: var(--n-fs-72); line-height: var(--n-lh-72); letter-spacing: var(--n-ls-72); font-variant-numeric: tabular-nums; }
+.n-velha .t-foco-corre .foco-tempo .apoio, .n-velha .t-foco-tit { text-shadow: var(--n-sombra-txt); }
+
+/* ---------- Computador: cada tela cabe numa página a partir de 1180 × 730 ---------- */
+@media (min-width: 1024px) {
+  .n-velha .n-tela .conteudo.t-aberta { max-width: none; margin: 0; }
+  .n-velha .t-aberta { display: grid; gap: 16px; height: calc(100dvh - var(--safe-top) - 16px - 64px - 24px); min-height: 480px; padding-bottom: 0; }
+  .n-velha .t-aberta > * { min-width: 0; min-height: 0; }
+  .n-velha .t-aberta > .botao, .n-velha .t-aberta > .botoes { min-height: 48px; }
+  .n-velha .t-aberta .cartao { scrollbar-width: thin; }
+  .n-velha .t-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) 296px; grid-template-areas: "num tit sub" "num tit passos"; column-gap: 24px; row-gap: 8px; align-items: center; padding: 0; }
+  .n-velha .t-cab .t-num { grid-area: num; }
+  .n-velha .t-cab h1 { grid-area: tit; }
+  .n-velha .t-cab:not(:has(.t-num)) h1 { grid-column: 1 / 3; }
+  .n-velha .t-cab .foco-cab { grid-area: sub; justify-content: flex-end; align-self: end; }
+  .n-velha .t-cab .passos { grid-area: passos; align-self: start; }
+
+  /* Abertura */
+  .n-velha .t-abertura { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .n-velha .t-abertura > .t-cab, .n-velha .t-abertura > h2, .n-velha .t-abertura > .apoio { grid-column: 1 / -1; }
+  .n-velha .t-abertura > .botao, .n-velha .t-abertura > .botoes { justify-self: start; min-width: 296px; }
+  .n-velha .t-p1 { grid-template-columns: minmax(0, 1fr) 376px; grid-template-rows: auto auto minmax(0, max-content) auto; align-content: start; }
+  .n-velha .t-p1 > .cartao { overflow: auto; align-self: start; max-height: 100%; }
+  .n-velha .t-p1 > .t-triagem:not(:has(+ .t-resto)), .n-velha .t-p1 > .vazio { grid-column: 1 / -1; }
+  .n-velha .t-p2 { grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .n-velha .t-p2 > .cartao { overflow: auto; }
+  .n-velha .t-p2 > .cartao + .cartao { grid-column: 2; grid-row: 3 / 5; }
+  .n-velha .t-p2 > .botoes { grid-column: 1; grid-row: 4; align-self: start; }
+  .n-velha .t-p0, .n-velha .t-arvore { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+  .n-velha .t-p0 > .cartao, .n-velha .t-arvore > .cartao { overflow: auto; }
+  .n-velha .t-pf { grid-template-columns: minmax(0, 760px); justify-content: center; align-content: start; }
+
+  /* Fechamento */
+  .n-velha .t-fechamento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "cab cab" "hum lin" "ene dia" "fim dia"; align-content: start; }
+  .n-velha .t-fechamento > .t-cab { grid-area: cab; }
+  .n-velha .t-sd { overflow: auto; }
+  .n-velha .t-concluir { justify-self: start; min-width: 296px; }
+  /* duas pilhas: humor, energia e o botão; três linhas e o dia */
+  .n-velha .t-fechamento { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "cab cab" "esq dir"; }
+  .n-velha .t-pilha { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; scrollbar-width: none; margin: 0 -8px -8px; padding: 0 8px 8px; }
+  .n-velha .t-pilha > * { flex: none; }
+
+  /* Fim de rodada */
+  .n-velha .t-rodada:not(.t-arvore) { grid-template-columns: minmax(0, 760px); justify-content: center; grid-template-rows: auto auto auto; align-content: start; }
+  .n-velha .t-rodada:not(.t-arvore) > .cartao { overflow: auto; max-height: calc(100dvh - 336px); }
+  .n-velha .t-rodada:not(.t-arvore) .t-cab { grid-template-columns: auto minmax(0, 1fr) 232px; }
+  .n-velha .t-arvore > .t-cab, .n-velha .t-arvore > .apoio, .n-velha .t-arvore > .legenda, .n-velha .t-arvore > .botoes { grid-column: 1 / -1; }
+  .n-velha .t-arvore { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+  .n-velha .t-arvore > .cartao:has(.ar-previa) { display: grid; grid-template-columns: 192px minmax(0, 1fr); align-content: start; gap: 8px 24px; }
+  .n-velha .t-arvore .ar-previa { grid-row: 1 / 5; height: 192px; }
+  .n-velha .t-arvore .ar-previa ~ :is(.ar-fases-cab, .ar-fases, .legenda) { grid-column: 1 / -1; }
+  .n-velha .t-arvore .ar-mini { height: 72px; }
+  .n-velha .t-rodada:not(.t-arvore) > .cartao:has(.barra-xp) { gap: 8px; }
+
+  /* Missões */
+  .n-velha .t-missoes { grid-template-columns: 296px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 24px; }
+  .n-velha .t-missoes > * { grid-column: 1; }
+  .n-velha .t-missoes > .t-conteudo { grid-column: 2; grid-row: 1 / 5; overflow: auto; scrollbar-width: thin; border-radius: 24px; }
+  .n-velha .t-missoes .t-anotar > div { flex-wrap: nowrap; }
+  /* os filtros viram um menu num cartão só, legível sobre qualquer paisagem */
+  .n-velha .t-missoes > .chips { flex-direction: column; flex-wrap: nowrap; gap: 0; overflow: auto; align-self: start; max-height: 100%; }
+  .n-velha .t-missoes .t-anotar .legenda { display: none; } /* a linha de ajuda sai para o menu caber inteiro */
+  .n-velha .t-missoes > .chips .pilula { justify-content: flex-start; flex: none; min-height: 40px; border-radius: 16px; font-size: var(--n-fs-16); line-height: var(--n-lh-16); }
+  .n-velha .t-missoes > .chips .pilula:not([aria-pressed="true"]) { background: none; border-color: transparent; }
+
+  /* Foco: escolher */
+  .n-velha .t-foco-escolha { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: 16px; }
+  .n-velha .t-foco-escolha > .saudacao { grid-column: 1 / -1; }
+  .n-velha .t-foco-escolha > .t-timer { grid-column: 1; grid-row: 2 / 6; justify-content: center; overflow: hidden; }
+  .n-velha .t-foco-escolha > .t-timer .timer { width: min(100%, 45vh); }
+  .n-velha .t-foco-escolha > :not(.saudacao):not(.t-timer) { grid-column: 2; }
+  .n-velha .t-sessoes { overflow: auto; align-self: start; max-height: 100%; }
+  /* Foco: correndo */
+  .n-velha .t-foco-corre { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto minmax(0, 1fr); column-gap: 48px; }
+  .n-velha .t-foco-corre > .foco-cab { grid-column: 1 / -1; }
+  .n-velha .t-foco-corre > .timer { grid-column: 1; grid-row: 2 / 9; align-self: center; width: min(100%, 60vh); height: auto; }
+  .n-velha .t-foco-corre > .t-foco-tit { grid-column: 2; grid-row: 3; text-align: left !important; }
+  .n-velha .t-foco-corre > .foco-tempo { grid-column: 2; grid-row: 4; align-items: flex-start; }
+  .n-velha .t-foco-corre > .dois { grid-column: 2; grid-row: 5; } .n-velha .t-foco-corre > .botoes { grid-column: 2; grid-row: 6; } .n-velha .t-foco-corre > .t-pref { grid-column: 2; grid-row: 7; }
+  .n-velha .t-foco-corre > .t-sessoes, .n-velha .t-foco-corre > .legenda { display: none; }
+  .n-velha .t-foco-fim { grid-template-columns: minmax(0, 560px); justify-content: center; align-content: center; }
+}
+/* durante o foco, a barra some */
+body[data-foco="sim"] .n-velha .n-nav { display: none; }
+
+/* ---------- Hoje: Escrever e Biblioteca lado a lado ---------- */
+.n-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.n-dupla > :only-child { grid-column: 1 / -1; }
+.n-bib { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n-bib .n-b { margin-top: auto; text-decoration: none; padding: 0 8px; }
+.n-bib-livro { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.n-bib-capa { width: 48px; height: 72px; flex: none; border-radius: 2px 4px 4px 2px; background: var(--k) 0 0 / 100% 100%; box-shadow: 0 8px 16px -8px #000; }
+.n-bib-livro span { min-width: 0; }
+.n-bib-livro b { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.n-bib-livro small { display: block; font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1023px) {
+  .n-dupla .n-escr, .n-bib { min-height: 208px; }
+  .n-dupla .n-num { flex-wrap: wrap; row-gap: 0; }
+  .n-dupla:has(> :nth-child(2)) .n-escr .n-b { padding: 0 8px; }
+}
+@media (min-width: 1024px) {
+  .n-dupla { grid-column: 3 / 5; grid-row: 2; min-height: 0; }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor, .n-dupla:has(> :nth-child(2)) ~ .n-metas-foco { grid-column: 2 / 3; }
+  .n-dupla:not(:has(> :nth-child(2))) { grid-column: 4; }
+  /* a rodada em uma coluna: só a linha, o título e os dias; o texto vai para o pé da cena */
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-flor-txt { max-width: none; justify-content: flex-end; }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-flor-s { display: none; }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-segs { margin-top: 0; }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-flor-t { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-cena::after { background: linear-gradient(180deg, rgba(20,10,14,.1), rgba(20,10,14,.56) 48%, rgba(20,10,14,.88)); }
+  .n-dupla:has(> :nth-child(2)) ~ .n-flor .n-quadro { width: 100%; }
+  .n-dupla > .n-escr { grid-column: auto; grid-row: auto; }
+  .n-bib { min-height: 0; overflow: hidden; }
+}
+/* botões dos dois cartões: o texto curto quando a coluna é estreita */
+.n-curto { display: none; }
+.n-dupla .n-b > span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1279px) { .n-dupla:has(> :nth-child(2)) .n-longo { display: none; } .n-dupla:has(> :nth-child(2)) .n-curto { display: inline; } }
+/* computador baixo: o título do livro vai para o botão, no lugar da capa */
+@media (min-width: 1024px) and (max-height: 799px) { .n-bib-livro { display: none; } .n-dupla .n-bib .n-longo { display: none; } .n-dupla .n-bib .n-curto { display: inline; } }
+@media (min-width: 1024px) {
+  /* o botão de concluir encosta na pilha da esquerda (no código, ele vem por último, como no celular) */
+  .n-velha .t-fechamento { grid-template-rows: auto minmax(0, max-content) 48px; grid-template-areas: "cab cab" "esq dir" "fim dir"; }
+  .n-velha .t-fechamento > .t-pilha:nth-child(2) { grid-area: esq; }
+  .n-velha .t-fechamento > .t-pilha:nth-child(3) { grid-area: dir; }
+  .n-velha .t-fechamento > .t-concluir { grid-area: fim; }
+}
+/* Dinheiro (três colunas) e Revisão do mês (grade) numa tela só no computador */
+.n-velha .din-campo span { font-size: var(--n-fs-16); }
+.n-velha .din-campo input.campo, .n-velha .din-campo input { padding-left: 48px; font-size: var(--n-fs-16); line-height: var(--n-lh-16); min-height: 48px; }
+.n-velha .nd-valor, .n-velha .din-grande { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); }
+.n-velha .t-duas > .agenda-topo { display: none; } /* o "Voltar" do alto já faz isso */
+@media (min-width: 1024px) {
+  .n-velha .n-tela .conteudo.t-duas { max-width: none; padding-bottom: 0; }
+  .n-velha .n-tela .conteudo.dinheiro { display: block; columns: 3; column-gap: 16px; }
+  .n-velha .dinheiro > * { break-inside: avoid; margin-bottom: 16px; }
+  .n-velha .dinheiro > :not(.cartao):not(section) { column-span: all; }
+  .n-velha .t-revisao > .chips-quebra { margin: -64px 0 0 320px; justify-content: flex-end; min-height: 48px; }
+  .n-velha .t-revisao .rev-numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .n-velha .t-revisao > section:has(.rev-campo) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+  .n-velha .t-revisao > section > .legenda, .n-velha .t-revisao > section > .apoio { grid-column: 1 / -1; }
+}

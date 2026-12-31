@@ -16,6 +16,7 @@ import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
 import { abaDe, BotaoMais, CtxMais, NavNova } from "./navegacao";
 import "./novo.css";
+import "./telas.css";
 
 export default function CascaNova({ jogo, children }: { jogo: Jogo | null; children: ReactNode }) {
   const { pathname } = useLocation();
@@ -111,6 +112,8 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
     { para: "/foco", nome: "Foco", sub: "bloco de 45 ou 90 min" },
     { para: "/escrever", nome: "Escrever", sub: "a página do dia" },
     { para: "/agenda/mural", nome: "Mural", sub: "bilhetes" },
+    { para: "/dinheiro", nome: "Dinheiro", sub: "guardar no ano e contas do mês" },
+    { para: "/revisao", nome: "Revisão do mês", sub: "3 perguntas e a nota" },
     ...(ligado ? [
       { para: "/temporada", nome: "Temporada", sub: "rodadas e floresta" },
       { para: "/loja", nome: "Loja", sub: "recompensas" },

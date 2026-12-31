@@ -1,8 +1,8 @@
 // Agenda nova (docs/novo-cerne.md, seção 9): Dia, Semana e Mês, Sem horário e a caixa de frase.
 // Nada se alcança deslizando para o lado: no celular, a Semana vira uma lista por dia.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE, type RefObject } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { IconChevronLeft, IconChevronRight, IconPlus } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconClockPlus, IconPlus } from "@tabler/icons-react";
 import { useSessao } from "../../app/sessao";
 import {
   anelDoDia, diasDaSemana, domingoDe, dividirLargura, emHora, horaArrastada, horasDaGrade, proximoHorarioLivre, somarDias, top3,
@@ -21,7 +21,7 @@ import "../novo.css";
 
 export type Visao = "dia" | "semana" | "mes";
 const CHAVE = "cerne.agenda.visao";
-const PX_HORA = 56;
+const PX_HORA = 56, PX_HORA_MIN = 24;
 const lerVisao = (): Visao => { try { const v = localStorage.getItem(CHAVE); return v === "dia" || v === "semana" || v === "mes" ? v : "semana"; } catch { return "semana"; } };
 const HORA_AGORA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false });
 const agoraMin = (d: Date) => { const [h, m] = HORA_AGORA.format(d).split(":").map(Number); return h * 60 + m; };
@@ -31,6 +31,8 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const dSem = (d: Dia) => new Date(`${d}T12:00:00Z`).getUTCDay();
 const nDia = (d: Dia) => +d.slice(8, 10);
 const nMes = (d: Dia) => +d.slice(5, 7) - 1;
+/** Hora curta para os quadradinhos do mês: 8h, 10h30. */
+const horaCurta = (min: number) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, "0") : ""}`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const rotuloItem = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
 
@@ -47,11 +49,31 @@ function useComputador() {
   return sim;
 }
 
-/** Mês em grade: 6 semanas a partir do domingo antes do dia 1. */
-function diasDoMes(dia: Dia): Dia[] {
-  const primeiro = `${dia.slice(0, 8)}01` as Dia;
-  const ini = domingoDe(primeiro);
-  return Array.from({ length: 42 }, (_, i) => somarDias(ini, i));
+/** Altura livre de um elemento, para o calendário caber na tela do computador (0 enquanto não mediu). */
+function useAltura(alvo: RefObject<HTMLElement>, ligado: boolean) {
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    const el = alvo.current;
+    if (!ligado || !el || typeof ResizeObserver === "undefined") { setH(0); return; }
+    const medir = () => setH(el.clientHeight);
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [ligado, alvo]);
+  return h;
+}
+
+/** Mês em grade: só as semanas que têm dias do mês (de 4 a 6), a partir do domingo antes do dia 1. */
+export function diasDoMes(dia: Dia): Dia[] {
+  const mes = dia.slice(0, 7);
+  const ini = domingoDe(`${mes}-01` as Dia);
+  const dias: Dia[] = [];
+  for (let s = 0; s < 6; s++) {
+    const semana = Array.from({ length: 7 }, (_, i) => somarDias(ini, s * 7 + i));
+    if (semana.some((d) => d.slice(0, 7) === mes)) dias.push(...semana);
+  }
+  return dias;
 }
 const somarMes = (dia: Dia, n: number): Dia => {
   let a = +dia.slice(0, 4), m = +dia.slice(5, 7) + n;
@@ -91,8 +113,8 @@ export default function AgendaNova({ jogo, visao: visaoRota }: { jogo: Jogo; vis
             <Link to={`/agenda/${visao}/${jogo.hoje}`} className="n-b">Hoje</Link>
             <button type="button" className="n-b n-q" aria-label={visao === "dia" ? "Próximo dia" : visao === "semana" ? "Próxima semana" : "Próximo mês"} onClick={() => passo(1)}><IconChevronRight size={20} stroke={1.8} aria-hidden="true" /></button>
           </div>
-          <button type="button" className="n-b n-principal" onClick={() => setEditor({ dia: visao === "mes" ? jogo.hoje : dia < jogo.hoje && visao === "semana" ? dias[0] : dia })}>
-            <IconPlus size={20} stroke={2} aria-hidden="true" />Compromisso
+          <button type="button" className="n-b n-principal" aria-label="Compromisso" onClick={() => setEditor({ dia: visao === "mes" ? jogo.hoje : dia < jogo.hoje && visao === "semana" ? dias[0] : dia })}>
+            <IconPlus size={20} stroke={2} aria-hidden="true" /><span>Compromisso</span>
           </button>
         </div>
       </div>
@@ -100,7 +122,7 @@ export default function AgendaNova({ jogo, visao: visaoRota }: { jogo: Jogo; vis
 
       {visao === "mes" ? <Mes jogo={jogo} dias={dias} mes={dia} pc={pc} />
         : visao === "semana" && !pc ? <SemanaLista jogo={jogo} dias={dias} abrir={setEditor} />
-        : <Grade jogo={jogo} dias={dias} abrir={setEditor} avisar={avisar} />}
+        : <Grade jogo={jogo} dias={dias} abrir={setEditor} avisar={avisar} pc={pc} />}
 
       <SemHorario jogo={jogo} periodo={periodo} diaBase={visao === "dia" ? dia : jogo.hoje} abrir={setEditor} />
       {editor && <EditorCompromisso jogo={jogo} abrir={editor} fechar={() => setEditor(null)} avisar={avisar} />}
@@ -110,28 +132,33 @@ export default function AgendaNova({ jogo, visao: visaoRota }: { jogo: Jogo; vis
 }
 
 // ---------- Item (compromisso, bloco ou bilhete) ----------
-function Item({ e, abrir, estilo, compacto, ...arrastar }: {
-  e: ItemAg; abrir: (a: AbrirEditor) => void; estilo?: CSSProperties; compacto?: boolean;
+function Item({ e, abrir, estilo, compacto, medio, ...arrastar }: {
+  e: ItemAg; abrir: (a: AbrirEditor) => void; estilo?: CSSProperties; compacto?: boolean; medio?: boolean;
   onPointerDown?: (ev: PE<HTMLElement>) => void; onPointerMove?: (ev: PE<HTMLElement>) => void; onPointerUp?: (ev: PE<HTMLElement>) => void;
 }) {
-  const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${compacto ? " n-ev-c" : ""}`;
+  const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${compacto ? " n-ev-c" : medio ? " n-ev-m" : ""}`;
   const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as CSSProperties;
   const area = e.area ? NOME_AREA[e.area] : "Sem área";
   const corpo = compacto
     ? <><time>{emHora(e.ini)}</time><span>{e.titulo}<small> · {area}</small></span></>
-    : <><time>{emHora(e.ini)}</time><span>{e.titulo}</span><small>{area}</small></>;
+    : <><time>{emHora(e.ini)}</time><span>{e.titulo}</span>{!medio && <small>{area}</small>}</>;
   if (e.tipo !== "missao") return <Link to={e.para!} className={classe} style={st} aria-label={rotuloItem(e)}>{corpo}</Link>;
   return <button type="button" className={classe} style={st} aria-label={rotuloItem(e)} onClick={() => abrir({ missao: e.missao })} {...arrastar}>{corpo}</button>;
 }
 
 // ---------- Grade de horas (Dia e Semana no computador) ----------
-function Grade({ jogo, dias, abrir, avisar }: { jogo: Jogo; dias: Dia[]; abrir: (a: AbrirEditor) => void; avisar: ReturnType<typeof useAvisoNovo>["avisar"] }) {
+function Grade({ jogo, dias, abrir, avisar, pc }: { jogo: Jogo; dias: Dia[]; abrir: (a: AbrirEditor) => void; avisar: ReturnType<typeof useAvisoNovo>["avisar"]; pc: boolean }) {
   const { sync } = useSessao();
   const porDia = useMemo(() => itensDosDias(jogo, dias), [jogo, dias.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const todos = [...porDia.values()].flat();
   const [h0, h1] = horasDaGrade(todos);
-  const altura = (h1 - h0) * PX_HORA;
-  const y = (min: number) => ((min - h0 * 60) / 60) * PX_HORA;
+  // no computador, a hora encolhe até todas caberem na tela (nunca menos que 24 px)
+  const janela = useRef<HTMLDivElement>(null);
+  const livre = useAltura(janela, pc);
+  const pxHora = livre ? Math.max(PX_HORA_MIN, (livre - 8) / (h1 - h0)) : PX_HORA;
+  const altura = (h1 - h0) * pxHora;
+  const y = (min: number) => ((min - h0 * 60) / 60) * pxHora;
+  const alturaDe = (e: ItemAg) => Math.max(20, y(e.fim) - y(e.ini) - 2);
   const agora = agoraMin(jogo.agora);
   const colunas = useRef<HTMLDivElement>(null);
   // arrastar com o mouse: de 15 em 15 min e de dia, mantendo a duração (no toque não há arraste)
@@ -139,7 +166,7 @@ function Grade({ jogo, dias, abrir, avisar }: { jogo: Jogo; dias: Dia[]; abrir: 
   const [fantasma, setFantasma] = useState<{ id: string; dMin: number; dCol: number; w: number } | null>(null);
   const deslocamento = (ev: PE<HTMLElement>) => {
     const a = arr.current!, w = (colunas.current?.getBoundingClientRect().width || 700) / dias.length;
-    return { dMin: ((ev.clientY - a.y) / PX_HORA) * 60, dCol: Math.round((ev.clientX - a.x) / w), w };
+    return { dMin: ((ev.clientY - a.y) / pxHora) * 60, dCol: Math.round((ev.clientX - a.x) / w), w };
   };
   const props = (e: ItemAg, col: number) => {
     if (!e.missao || travaDaMissao(e.missao, jogo.hoje, jogo.baus).travada) return {};
@@ -174,7 +201,7 @@ function Grade({ jogo, dias, abrir, avisar }: { jogo: Jogo; dias: Dia[]; abrir: 
   const tocarVazio = (d: Dia, ev: React.MouseEvent<HTMLDivElement>) => {
     if (ev.target !== ev.currentTarget) return;
     const r = ev.currentTarget.getBoundingClientRect();
-    const min = h0 * 60 + Math.floor(((ev.clientY - r.top) / PX_HORA) * 2) * 30;
+    const min = h0 * 60 + Math.floor(((ev.clientY - r.top) / pxHora) * 2) * 30;
     abrir({ dia: d, hora: emHora(min) });
   };
   return (
@@ -184,22 +211,23 @@ function Grade({ jogo, dias, abrir, avisar }: { jogo: Jogo; dias: Dia[]; abrir: 
           <span />{dias.map((d) => <span key={d} className={d === jogo.hoje ? "hoje" : undefined}>{SEM_C[dSem(d)]} <b>{nDia(d)}</b></span>)}
         </div>
       )}
+      <div className="n-grade-janela" ref={janela}>
       <div className="n-grade-corpo" style={{ height: altura }}>
         <div className="n-horas-col" aria-hidden="true">
-          {Array.from({ length: h1 - h0 }, (_, i) => <span key={i} style={{ top: i * PX_HORA }}>{h0 + i}h</span>)}
+          {Array.from({ length: h1 - h0 }, (_, i) => <span key={i} style={{ top: i * pxHora }}>{h0 + i}h</span>)}
         </div>
         <div className="n-colunas" ref={colunas} style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }}>
           {dias.map((d, col) => {
             const itens = dividirLargura(porDia.get(d) ?? []);
             return (
               <div key={d} className="n-col" onClick={(ev) => tocarVazio(d, ev)} role="group" aria-label={`${cap(SEM[dSem(d)])}, ${nDia(d)} de ${MESES[nMes(d)]}. Toque num horário vazio para marcar.`}>
-                {Array.from({ length: h1 - h0 }, (_, i) => <i key={i} className="n-linha-h" style={{ top: i * PX_HORA }} aria-hidden="true" />)}
+                {Array.from({ length: h1 - h0 }, (_, i) => <i key={i} className="n-linha-h" style={{ top: i * pxHora }} aria-hidden="true" />)}
                 {itens.map((e) => {
                   const f = fantasma?.id === e.id ? fantasma : null;
                   return (
-                    <Item key={e.id} e={e} abrir={abrir} compacto={e.fim - e.ini < 45} {...props(e, col)}
-                      estilo={{ top: y(e.ini) + 1, height: Math.max(22, y(e.fim) - y(e.ini) - 2), left: `calc(${(e.col / e.cols) * 100}% + 2px)`, width: `calc(${100 / e.cols}% - 4px)`,
-                        ...(f ? { transform: `translate(${f.dCol * f.w}px, ${(Math.round(f.dMin / 15) * 15 / 60) * PX_HORA}px)`, zIndex: 5, opacity: .85 } : {}) }} />
+                    <Item key={e.id} e={e} abrir={abrir} compacto={alturaDe(e) < 40} medio={alturaDe(e) < 64} {...props(e, col)}
+                      estilo={{ top: y(e.ini) + 1, height: alturaDe(e), left: `calc(${(e.col / e.cols) * 100}% + 2px)`, width: `calc(${100 / e.cols}% - 4px)`,
+                        ...(f ? { transform: `translate(${f.dCol * f.w}px, ${(Math.round(f.dMin / 15) * 15 / 60) * pxHora}px)`, zIndex: 5, opacity: .85 } : {}) }} />
                   );
                 })}
                 {d === jogo.hoje && agora >= h0 * 60 && agora <= h1 * 60 && <i className="n-agora-h" style={{ top: y(agora) }} aria-hidden="true" />}
@@ -207,6 +235,7 @@ function Grade({ jogo, dias, abrir, avisar }: { jogo: Jogo; dias: Dia[]; abrir: 
             );
           })}
         </div>
+      </div>
       </div>
     </section>
   );
@@ -240,10 +269,15 @@ function Mes({ jogo, dias, mes, pc }: { jogo: Jogo; dias: Dia[]; mes: Dia; pc: b
   const porDia = useMemo(() => itensDosDias(jogo, dias), [jogo, dias.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const pct = useMemo(() => new Map(dias.filter((d) => d <= jogo.hoje).map((d) => [d, anelDoDia(doHoje, dados, top3(jogo.missoes, d), d, dificil && d === jogo.hoje).pct])),
     [doHoje, dados, jogo.missoes, jogo.hoje, dificil, dias.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  // no computador, as semanas dividem a altura da tela; cada dia mostra os compromissos que cabem
+  const grade = useRef<HTMLDivElement>(null);
+  const livre = useAltura(grade, pc);
+  const semanas = dias.length / 7;
+  const cabem = livre ? Math.max(1, Math.floor(((livre - (semanas - 1) * 8) / semanas - 16 - 24 - 2 + 2) / 18)) : 2;
   return (
     <section className="n-v n-mes" aria-label="Mês">
       <div className="n-mes-cab" aria-hidden="true">{SEM_C.map((s) => <span key={s}>{s}</span>)}</div>
-      <div className="n-mes-grade">
+      <div className="n-mes-grade" ref={grade} style={{ ["--semanas" as string]: semanas }}>
         {dias.map((d) => {
           const fora = d.slice(0, 7) !== mes.slice(0, 7);
           const p = pct.get(d) ?? 0;
@@ -255,8 +289,8 @@ function Mes({ jogo, dias, mes, pc }: { jogo: Jogo; dias: Dia[]; mes: Dia; pc: b
               <b>{nDia(d)}</b>
               {pc ? (
                 <span className="n-mes-evs">
-                  {itens.slice(0, 2).map((e) => <span key={e.id} className={`n-mes-ev${e.feito ? " ok" : ""}`} style={{ ["--c" as string]: corDaArea(e.area) }}>{emHora(e.ini)} {e.titulo}</span>)}
-                  {itens.length > 2 && <small>+{itens.length - 2}</small>}
+                  {itens.slice(0, itens.length > cabem ? cabem - 1 : cabem).map((e) => <span key={e.id} className={`n-mes-ev${e.feito ? " ok" : ""}`} style={{ ["--c" as string]: corDaArea(e.area) }}>{horaCurta(e.ini)} {e.titulo}</span>)}
+                  {itens.length > cabem && <small>{cabem > 1 ? `+${itens.length - cabem + 1}` : `${itens.length} compromissos`}</small>}
                 </span>
               ) : (
                 <span className="n-mes-pts" aria-hidden="true">{itens.slice(0, 4).map((e) => <i key={e.id} style={{ background: corDaArea(e.area) }} />)}</span>
@@ -285,7 +319,7 @@ function SemHorario({ jogo, periodo, diaBase, abrir }: { jogo: Jogo; periodo: Di
     <li key={m.id} className="n-sh-item">
       <span className="n-sh-cor" style={{ background: corDaArea(m.area) }} aria-hidden="true" />
       <Link to={`/missoes/${m.id}`}><b>{m.titulo}</b><small>{[m.area ? NOME_AREA[m.area] : "Sem área", sub].filter(Boolean).join(" · ")}</small></Link>
-      <button type="button" className="n-b" onClick={() => definir(m)}>Definir horário</button>
+      <button type="button" className="n-b n-definir" aria-label={`Definir horário de ${m.titulo}`} title="Definir horário" onClick={() => definir(m)}><IconClockPlus size={20} stroke={1.8} aria-hidden="true" /><span>Definir horário</span></button>
     </li>
   );
   if (!doPeriodo.length && !semDia.length) return null;

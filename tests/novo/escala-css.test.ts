@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const RAIZ = join(__dirname, "../../src/novo");
 const arquivos = (d: string): string[] => readdirSync(d).flatMap((n) => { const c = join(d, n); return statSync(c).isDirectory() ? arquivos(c) : [c]; });
-const css = readFileSync(join(RAIZ, "novo.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = (readFileSync(join(RAIZ, "novo.css"), "utf8") + readFileSync(join(RAIZ, "telas.css"), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Cada regra: seletor e declarações (as de dentro de @media também). */
 function regras(texto: string) {
@@ -29,6 +29,8 @@ const NUMERO_72: Record<string, string> = {
   ".n-anel b": "Hoje",
   ".n-vida-nota": "Vida",
   ".n-ano-dias": "2027",
+  ".n-velha .t-num b": "Abertura, Fechamento e Fim de rodada",
+  ".n-velha .t-foco-corre .foco-tempo .dot": "Foco correndo",
 };
 
 /** Exceções da grade de 8: o vão de 2 px das barras do ano e da consistência, traços, pontos e ícones. */
@@ -46,7 +48,7 @@ const EXCECOES_GRADE = new Set<string>([
 
 describe("escala de fonte do Novo Cerne", () => {
   it("só 72, 28, 16 e 13 em src/novo (CSS e estilos no código)", () => {
-    const fora = todas.filter((r) => r.prop === "font-size" && !/^var\(--n-fs-(72|28|16|13)\)$/.test(r.val) && !(r.sel === ".novo" && false));
+    const fora = todas.filter((r) => r.prop === "font-size" && !/^var\(--n-fs-(72|28|16|13)\)( !important)?$/.test(r.val) && !(r.sel === ".novo" && false));
     expect(fora.map((r) => `${r.sel} { font-size: ${r.val} }`)).toEqual([]);
     const defs = [...css.matchAll(/--n-fs-(\d+):\s*(\d+)px/g)].map((m) => [m[1], m[2]]);
     expect(defs).toEqual([["72", "72"], ["28", "28"], ["16", "16"], ["13", "13"]]);
@@ -66,7 +68,7 @@ describe("escala de fonte do Novo Cerne", () => {
 
   it("72 e 28 sem tabular-nums", () => {
     const grandes = todas.filter((r) => /--n-fs-(72|28)/.test(r.val)).map((r) => r.sel);
-    const tab = todas.filter((r) => r.prop === "font-variant-numeric" && grandes.includes(r.sel));
+    const tab = todas.filter((r) => r.prop === "font-variant-numeric" && r.val !== "normal" && r.sel !== ".n-velha .t-foco-corre .foco-tempo .dot" /* o relógio não pode tremer */ && grandes.includes(r.sel));
     expect(tab.map((r) => r.sel)).toEqual([]);
   });
 });

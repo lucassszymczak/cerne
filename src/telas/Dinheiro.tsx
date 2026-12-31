@@ -30,7 +30,7 @@ export function Dinheiro({ jogo }: { jogo: Jogo }) {
   const ano = Number(jogo.hoje.slice(0, 4));
   const meta = jogo.metas.filter((m) => !m.arquivada && Number(m.ano) === ano && m.contagem === "dinheiro").sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))[0];
   return (
-    <main className="conteudo estreito dinheiro" aria-labelledby="t-dinheiro">
+    <main className="conteudo estreito dinheiro t-duas" aria-labelledby="t-dinheiro">
       <div className="agenda-topo">
         <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
           <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />

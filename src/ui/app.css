@@ -36,6 +36,9 @@
 .saudacao .linha { font-size: 14px; line-height: 19px; color: var(--tx2); }
 .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* ganchos do Novo Cerne: no Antigo, a caixa não existe para o desenho */
+.t-cab, .t-conteudo, .t-pilha { display: contents; }
+
 /* ---------- Cartão ---------- */
 .cartao { display: flex; flex-direction: column; gap: 14px; }
 .cartao-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

@@ -84,7 +84,7 @@ export function Foco({ jogo }: { jogo: Jogo }) {
 
   const prefsGravar = (dados: Record<string, unknown>) => sync && sync.gravar("preferencias", { id: sync.userId, ...dados });
   const interruptores = (
-    <section className="cartao" style={{ gap: 0 }} aria-label="Preferências do foco">
+    <section className="cartao t-pref" style={{ gap: 0 }} aria-label="Preferências do foco">
       {"wakeLock" in navigator
         ? <Interruptor rotulo="Manter a tela acesa" ligado={telaAcesa} mudar={(v) => prefsGravar({ tela_acesa_foco: v })} />
         : <span className="legenda" style={{ padding: "8px 0" }}>Manter a tela acesa: este navegador não deixa. No iPhone, funciona a partir do iOS 16.4 com o app instalado.</span>}
@@ -121,12 +121,12 @@ export function Foco({ jogo }: { jogo: Jogo }) {
     const termino = pausaDoBloco != null ? null : aberto.termino_previsto;
     const minutosRest = Math.ceil(restante / 60_000);
     return (
-      <main className="conteudo estreito" aria-labelledby="t-foco">
+      <main className="conteudo estreito t-aberta t-foco-corre" aria-labelledby="t-foco">
         <div className="foco-cab">
           <span className="pilula">Bloco de foco · {aberto.duracao} min</span>
           <Link to="/" className="link">Sair do foco</Link>
         </div>
-        <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 4 }}>
+        <div className="t-foco-tit" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 4 }}>
           <h1 id="t-foco" style={{ fontSize: 22, lineHeight: "28px" }}>{d.titulo}</h1>
           <span className="apoio">{d.sub}</span>
         </div>
@@ -189,9 +189,9 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
   };
   const tipos: Array<[Ligacao["tipo"], string]> = [["missao", "Missão"], ["rotina", "Rotina"], ["projeto", "Projeto"], ["livre", "Foco livre"]];
   return (
-    <main className="conteudo estreito" aria-labelledby="t-foco">
+    <main className="conteudo estreito t-aberta t-foco-escolha" aria-labelledby="t-foco">
       <div className="saudacao"><h1 id="t-foco">Foco</h1><span className="linha">{ligado ? `Um bloco de ${duracao} min vale +${xpDoFoco(duracao)} XP.` : `Um bloco de ${duracao} min, sem interrupção.`}</span></div>
-      <section className="cartao">
+      <section className="cartao t-timer">
         <TimerCozinha minutos={duracao} escolher={setDuracao} rotulo={`Duração escolhida: ${duracao} minutos`} />
         <div className="botoes" style={{ justifyContent: "center" }} role="radiogroup" aria-label="Duração do bloco">
           {([45, 90] as const).map((d) => (
@@ -200,7 +200,7 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
         </div>
         <span className="legenda" style={{ textAlign: "center" }}>Gire o botão até encaixar em 45 ou 90. Ele volta girando até o zero.</span>
       </section>
-      <section className="cartao" aria-labelledby="t-ligado">
+      <section className="cartao t-ligado" aria-labelledby="t-ligado">
         <h2 id="t-ligado">Ligado a</h2>
         <div className="chips-quebra" role="radiogroup" aria-labelledby="t-ligado">
           {tipos.map(([t, nome]) => (
@@ -239,7 +239,7 @@ function Escolha({ jogo, interruptores }: { jogo: Jogo; interruptores: React.Rea
         )}
         {areaSugerida && <span className="legenda">{ligado ? `O XP vai para ${NOME_AREA[areaSugerida]}.` : `Área: ${NOME_AREA[areaSugerida]}.`}</span>}
       </section>
-      <button type="button" className="botao botao-principal" disabled={!pronto} onClick={iniciar}>Iniciar bloco · {duracao} min</button>
+      <button type="button" className="botao botao-principal t-iniciar" disabled={!pronto} onClick={iniciar}>Iniciar bloco · {duracao} min</button>
       {interruptores}
       <Sessoes jogo={jogo} />
     </main>
@@ -256,7 +256,7 @@ function Sessoes({ jogo }: { jogo: Jogo }) {
     .filter((x) => x.dia >= domingo && x.dia <= sabado)
     .sort((a, b) => b.b.inicio.localeCompare(a.b.inicio));
   return (
-    <section className="cartao" aria-labelledby="t-sessoes">
+    <section className="cartao t-sessoes" aria-labelledby="t-sessoes">
       <h2 id="t-sessoes">Sessões da semana</h2>
       {da.length === 0 ? <span className="apoio">Nenhum bloco nesta semana ainda.</span> : (
         <div className="lista">
@@ -288,7 +288,7 @@ function Resultado({ jogo, r, fechar }: { jogo: Jogo; r: { blocoId: string; minu
   }, [mostrado, xp]);
   const missao = d?.missao;
   return (
-    <main className="conteudo estreito" aria-labelledby="t-res">
+    <main className="conteudo estreito t-aberta t-foco-fim" aria-labelledby="t-res">
       <section className="cartao" style={{ alignItems: "center", textAlign: "center" }}>
         <span className="pilula">{r.concluido ? (r.tarde ? `Bloco concluído às ${horaDe(r.quando)}` : "Bloco concluído") : `Bloco encerrado · ${r.minutos} min`}</span>
         <h1 id="t-res" style={{ fontSize: 22, lineHeight: "28px" }}>{d?.titulo ?? "Foco"}</h1>

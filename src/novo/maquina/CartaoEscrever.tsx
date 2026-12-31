@@ -34,7 +34,9 @@ export function CartaoEscrever({ jogo }: { jogo: Jogo }) {
           <span>{fim}</span>
         </p>
       )}
-      <Link to="/escrever" className="n-b">{palavras ? "Continuar a página" : "Escrever a página"}</Link>
+      <Link to="/escrever" className="n-b" aria-label={palavras ? "Continuar a página" : "Escrever a página"}>
+        <span className="n-longo">{palavras ? "Continuar a página" : "Escrever a página"}</span><span className="n-curto">{palavras ? "Continuar" : "Escrever"}</span>
+      </Link>
     </section>
   );
 }

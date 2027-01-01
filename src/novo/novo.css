@@ -751,3 +751,25 @@
 /* Biblioteca (Etapa 4b): no Hoje, o hábito Leitura mostra o livro em leitura numa linha só */
 .n-hab-livro { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .n-hab-livro cite { font-style: normal; }
+
+/* Biblioteca · Escritos por mim (as capas e o livro aberto ficam em biblioteca/biblioteca.css) */
+.n-bib-escritos { display: grid; gap: 16px; }
+.n-bib-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* no computador, os dois livros ficam no alto, à direita do título */
+.n-bib-meus { margin-left: auto; display: flex; gap: 8px; }
+.n-bib-meus button { display: flex; align-items: center; gap: 16px; max-width: 320px; min-height: 72px; padding: 0 16px 0 8px; border: 1px solid var(--n-vidro-bd); border-radius: 24px;
+  background: var(--n-flut-bg); color: var(--n-tx); font: inherit; text-align: left; text-shadow: none; cursor: pointer; }
+.n-bib-meus button:hover { border-color: var(--n-bd); }
+.n-bib-meu-t { display: flex; flex-direction: column; min-width: 0; }
+.n-bib-meu-t b { font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-bib-meu-t small { font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
+.n-bib-meu { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.n-bib-meu > p { display: flex; flex-direction: column; min-width: 0; }
+.n-bib-meu > p b { font-weight: 500; overflow-wrap: anywhere; }
+.n-bib-meu > p small { font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
+.n-bib-meu .n-b { text-decoration: none; display: inline-flex; align-items: center; }
+.n-bib-meu .n-bib-link { text-align: center; }
+.n-bib-nome { display: grid; gap: 8px; width: 100%; text-align: left; }
+.n-bib-nome label { font-weight: 500; }
+.nm-livro[aria-pressed="true"] { border-color: var(--acc2); }
+.nm-cab a.n-b { text-decoration: none; }

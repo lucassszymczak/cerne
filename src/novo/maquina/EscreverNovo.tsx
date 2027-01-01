@@ -13,6 +13,7 @@ import { usePagina, xpDaPagina } from "../../telas/Escrever";
 import { contarPalavras, META_PADRAO, somarTempo } from "../../ui/maquina";
 import { NOME_AREA, dataCurta, dataLonga, plural } from "../../ui/textos";
 import { BotaoMais, NavNova } from "../navegacao";
+import { porNoLivro } from "../biblioteca/acoes";
 import { MotorDaMaquina, type Elementos } from "./motor";
 import { SomDaMaquina } from "./som";
 import { carregarLetra, vestirPapel } from "./papel";
@@ -203,6 +204,7 @@ function PaginaDeHojeNova({ jogo, dia }: { jogo: Jogo; dia: string }) {
           <span className="nm-med-s">{min < 1 ? "menos de 1 min" : `${min} min`}{ligado && <> · +{area ? xp.xp : xp.bruto} XP</>}</span>
         </div>
         <div className="nm-seg" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} className={i < acesos ? "on" : undefined} />)}</div>
+        <PorNoLivro jogo={jogo} dia={dia} />
         <button type="button" className="n-b n-principal" onClick={() => { void p.salvar(); setFechando(true); }}>Fechar a página</button>
         {area && <span className="nm-med-s">Fechada em {NOME_AREA[area]}. Continua editável hoje.</span>}
       </section>
@@ -210,6 +212,19 @@ function PaginaDeHojeNova({ jogo, dia }: { jogo: Jogo; dia: string }) {
         meta={meta} gravar={gravar} fechar={() => setOpcoes(false)} />}
       {fechando && <FecharPaginaNova jogo={jogo} dia={dia} palavras={palavras} area={area} escolher={(a) => void p.salvar({ area_xp: a })} fechar={() => setFechando(false)} />}
     </div>
+  );
+}
+
+/** "Pôr no livro" / "Vai para o livro ✓": marca a página do dia para "Escritos por mim" (paginas.no_livro). */
+function PorNoLivro({ jogo, dia }: { jogo: Jogo; dia: string }) {
+  const { sync } = useSessao();
+  const linha = jogo.paginas.find((x) => x.data === dia);
+  if (!sync || !linha || !linha.texto.trim()) return null;
+  const posta = !!linha.no_livro;
+  return (
+    <button type="button" className="n-b nm-livro" aria-pressed={posta} onClick={() => void porNoLivro(sync, linha.id, !posta)}>
+      {posta ? "Vai para o livro ✓" : "Pôr no livro"}
+    </button>
   );
 }
 
@@ -328,6 +343,7 @@ function PaginaAntigaNova({ jogo, dia }: { jogo: Jogo; dia: string }) {
         <div className="nm-med-l"><p className="n-num"><b>{linha?.palavras ?? 0}</b><span>palavras</span></p>
           <span className="nm-med-s">{[min ? `${min} min` : null, linha?.area_xp ? NOME_AREA[linha.area_xp] : "sem área"].filter(Boolean).join(" · ")}</span></div>
         <span className="nm-med-s">Só leitura. Cada dia tem a sua página.</span>
+        <PorNoLivro jogo={jogo} dia={dia} />
       </section>
     </div>
   );

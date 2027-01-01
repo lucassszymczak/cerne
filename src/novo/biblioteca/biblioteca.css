@@ -86,3 +86,86 @@
 }
 :root[data-reduzir="sim"] .bb-lom, :root[data-reduzir="sim"] .bb-vol { transition: none; }
 :root[data-reduzir="sim"] .bb-lom.entra, :root[data-reduzir="sim"] .bb-capa.grande { animation: none; }
+
+/* ---------- Escritos por mim: as duas capas (fotos; sem elas, a cor lisa) ---------- */
+.bb-meu-capa { position: relative; width: 124px; height: 178px; padding: 24px 13px 20px 19px; border: 0; border-radius: 3px 5px 5px 3px; color: #F2DDA0; cursor: pointer;
+  background: var(--k) 0 0 / 100% 100%, var(--c0); display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+  font-family: "EB Garamond", Georgia, serif; box-shadow: 0 16px 24px -8px rgba(0,0,0,.7); text-shadow: none; transition: transform .25s; }
+.bb-meu-capa:hover { transform: translateY(-4px); }
+.bb-meu-capa b { font-size: 16px; line-height: 18px; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.bb-meu-capa span { font-size: 13px; line-height: 16px; font-weight: 500; }
+/* a capa pequena dos botões do alto (computador): só a imagem */
+.bb-mini { flex: none; width: 40px; height: 56px; border-radius: 2px 3px 3px 2px; background: var(--k) 0 0 / 100% 100%, var(--c0); box-shadow: 0 6px 12px -4px rgba(0,0,0,.7); }
+.bb-meu { --c0: #2f4a30; }
+.bb-temporada { --c0: #5b3a26; }
+
+/* ---------- o livro aberto ---------- */
+.bb-leitor { position: fixed; inset: 0; z-index: 45; background: rgba(12,7,10,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px); overflow: hidden; }
+.bb-leitor-cab, .bb-leitor-pe { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bb-leitor-cab .n-b[aria-pressed="true"] { border-color: var(--acc2); }
+.bb-leitor-pe .n-b:disabled { opacity: .4; }
+.bb-leitor-cab .n-b:first-child { margin-right: auto; }
+.bb-leitor-nome { width: 100%; max-width: 480px; padding: 16px; border-radius: 24px; border: 1px solid var(--n-vidro-bd); background: var(--n-flut-bg); }
+.bb-pos { font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); font-variant-numeric: tabular-nums; }
+.bb-livro { position: relative; flex: 1; align-self: flex-start; width: calc(100vw - 62px); margin-left: -2px; max-width: 430px; max-height: 680px;
+  perspective: 2400px; user-select: none; -webkit-user-select: none; touch-action: pan-y; --cl: -90px; }
+/* a foto do livro aberto: as páginas ocupam a caixa; capa e folhas sobram em volta */
+.bb-livro::before { content: ""; position: absolute; inset: -.8% -10.6% -1.1% -111%; background: var(--ab) 0 0 / 100% 100%, var(--c0); border-radius: 5px;
+  box-shadow: 0 32px 64px rgba(0,0,0,.6); clip-path: inset(-60px -90px -90px var(--cl)); }
+.bb-livro.abrindo::before { animation: bb-clip 1s .42s cubic-bezier(.65,0,.35,1) both; }
+@keyframes bb-clip { 0%, 50% { clip-path: inset(-60px -90px -90px 50%); } 100% { clip-path: inset(-60px -90px -90px 0%); } }
+.bb-fol { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+.bb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--pd) 0 0 / 100% 100%, #EFE6D2;
+  color: #1D1C1A; padding: 36px 20px 40px 32px; overflow: hidden; text-shadow: none; }
+.bb-face.e, .bb-face.tras { background-image: var(--pe); }
+.bb-face.e { padding: 36px 40px 40px 28px; }
+.bb-face.tras { transform: rotateY(180deg); }
+.bb-face::after { content: ""; position: absolute; inset: 1.2% 0; background: linear-gradient(90deg, rgba(0,0,0,.42), transparent 60%); opacity: 0; pointer-events: none; }
+.bb-face.tras::after { background: linear-gradient(270deg, rgba(0,0,0,.42), transparent 60%); }
+/* a capa que se abre: a frente é a capa, o verso é a metade esquerda da mesma foto */
+.bb-fol.bb-tampa { inset: -.8% -10.6% -1.1% 0; animation: bb-abre 1s .42s cubic-bezier(.65,0,.35,1) both; }
+.bb-tampa .bb-face { padding: 0; border-radius: 4px 8px 8px 4px; background: var(--k) 0 0 / 100% 100%, var(--c0); }
+.bb-tampa .bb-face.tras { background: var(--ab) 0 0 / 199.6% 100%, var(--c0); }
+.bb-tampa .bb-face::after { animation: bb-sombra 1s .42s cubic-bezier(.65,0,.35,1) both; }
+@keyframes bb-abre { to { transform: rotateY(-180deg); } }
+@keyframes bb-sombra { 50% { opacity: .7; } }
+.bb-tit { height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-align: center; padding: 16% 12% 13% 17%; color: #F2DDA0;
+  font: 600 32px/36px "EB Garamond", Georgia, serif; text-wrap: balance; overflow-wrap: anywhere; }
+.bb-tit span { font-size: 20px; line-height: 24px; font-weight: 500; }
+/* a folha que vira (0,62 s); no celular ela some depois do meio */
+.bb-gira.ida, .bb-gira.volta { animation: bb-gira .62s ease-in-out both; }
+.bb-gira.um { animation-name: bb-gira-um; }
+.bb-gira.volta { animation-direction: reverse; }
+.bb-gira .bb-face::after { animation: bb-sombra-v .62s ease-in-out both; }
+@keyframes bb-gira { 0% { transform: rotateY(0); } 50% { transform: rotateY(-90deg) skewY(-2.4deg); } 100% { transform: rotateY(-180deg); } }
+@keyframes bb-gira-um { 0% { transform: rotateY(0); opacity: 1; } 50% { transform: rotateY(-90deg) skewY(-2.4deg); opacity: 1; } 83% { opacity: 0; } 100% { transform: rotateY(-180deg); opacity: 0; } }
+@keyframes bb-sombra-v { 50% { opacity: .8; } }
+/* o que vai nas folhas: o diário em Special Elite, o volume em EB Garamond */
+.bb-corpo { height: 100%; overflow: hidden; }
+.bb-corpo p { margin: 0; }
+.bb-txt { font: 400 16px/28px "Special Elite", "Courier New", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bb-dt { font: 400 13px/16px "Special Elite", "Courier New", monospace; text-align: right; margin-bottom: 24px !important; color: #4d463b; }
+.bb-n { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font: 400 13px/16px "EB Garamond", Georgia, serif; color: #4d463b; }
+.bb-imp { font-family: "EB Garamond", Georgia, serif; font-size: 18px; line-height: 28px; }
+.bb-imp h3 { font: 600 28px/32px "EB Garamond", Georgia, serif; margin: 0 0 16px; }
+.bb-corpo.bb-imp p { margin-bottom: 12px; overflow-wrap: anywhere; }
+.bb-imp b { font-weight: 600; }
+.bb-nota { font-style: italic; color: #4d463b; }
+.bb-imp dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: baseline; margin: 0; }
+.bb-imp dt { font: 600 28px/32px "EB Garamond", Georgia, serif; text-align: right; font-variant-numeric: tabular-nums; }
+.bb-imp dd { margin: 0; }
+.bb-rosto { height: 100%; display: grid; place-content: center; text-align: center; gap: 16px; }
+.bb-rosto h3 { font: 600 28px/32px "EB Garamond", Georgia, serif; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.bb-rosto p { margin: 0; }
+.bb-selo { font: italic 400 16px/20px "EB Garamond", Georgia, serif; color: #6b3b1f; }
+.bb-ir { justify-self: center; display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #1D1C1A; color: #1D1C1A;
+  text-decoration: none; font: 600 16px/20px "EB Garamond", Georgia, serif; }
+.bb-ir:focus-visible { outline: 2px solid #1D1C1A; outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .bb-livro { align-self: center; margin: 12px 0; width: min(960px, calc((100vh - 200px) * 1.545)); max-width: none; max-height: 622px; }
+  .bb-livro::before { inset: -.8% -5.3% -1.1% -5.5%; }
+  .bb-fol { left: 50%; }
+  .bb-fol.bb-tampa { left: 50%; right: -5.3%; }
+  .bb-fixe { position: absolute; inset: 0 50% 0 0; }
+}

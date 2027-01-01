@@ -7,6 +7,7 @@ import {
   chaveConquistaLivro, comecarLivro, escolherModelo, paginaValida, somarPaginas, terminarLivro,
   type Livro, type ModeloLivro,
 } from "../../jogo/livros";
+import { gravarTitulo } from "../../jogo/escritos";
 
 export async function porNaEstante(sync: Sync, livros: readonly Livro[], novo: { titulo: string; autor: string; paginas: number | null }) {
   const ordem = [...livros].sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
@@ -56,3 +57,11 @@ export const tirar = (sync: Sync, livro: Livro) => sync.apagar("livros", livro.i
 
 export const definirMeta = (sync: Sync, ano: number, livros: number) =>
   sync.gravar("metas_leitura", { id: idDe(sync.userId, "meta-leitura", String(ano)), ano, livros: Math.max(1, Math.min(365, Math.round(livros))) });
+
+// ---------- Escritos por mim ----------
+
+/** "Pôr no livro" / "Vai para o livro ✓": só a marca da página; o texto não muda. */
+export const porNoLivro = (sync: Sync, paginaId: string, sim: boolean) => sync.gravar("paginas", { id: paginaId, no_livro: sim });
+
+/** O nome do livro dele, em preferencias.livro_titulo (vazio volta ao padrão). */
+export const nomearLivro = (sync: Sync, titulo: string) => sync.gravar("preferencias", { id: sync.userId, livro_titulo: gravarTitulo(titulo) });

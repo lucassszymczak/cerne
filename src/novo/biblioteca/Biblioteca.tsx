@@ -23,6 +23,7 @@ import { Capa, Lombada, Pilhas } from "./Livros3D";
 import { criarBusca, ESPERA_DIGITAR_MS, MIN_LETRAS, type Sugestao } from "./busca";
 import { comecar, definirMeta, editar, lerAte, mais, porNaEstante, terminar, tirar } from "./acoes";
 import { tocarSom } from "./sons";
+import { EscritosPorMim } from "./Escritos";
 
 const buscarLivros = criarBusca();
 const fmt = (n: number) => n.toLocaleString("pt-BR");
@@ -72,6 +73,7 @@ export default function Biblioteca({ jogo }: { jogo: Jogo }) {
         <b className="n-bib-g">{total}</b>
         <h1>{tituloLidos(total, ano)}</h1>
         <MetaDoAno sync={sync} ano={ano} meta={meta} total={total} />
+        {computador && <EscritosPorMim jogo={jogo} sync={sync} ligado={ligado} computador={computador} lugar="topo" />}
       </section>
       <div className="n-bib-esq">
         <LendoAgora livro={lendo} sync={sync} hoje={jogo.hoje} ligado={ligado} avisar={avisar} editar={(l) => setAberto({ id: l.id, editar: true })}
@@ -80,6 +82,7 @@ export default function Biblioteca({ jogo }: { jogo: Jogo }) {
       </div>
       <div className="n-bib-dir">
         <Estante alvo={estante} quero={quero} lidos={lidos} entrou={entrou} computador={computador} abrir={(l) => { tocarSom("tirar"); setAberto({ id: l.id }); }} />
+        {!computador && <EscritosPorMim jogo={jogo} sync={sync} ligado={ligado} computador={computador} lugar="cartao" />}
       </div>
       {livroAberto && sync && (
         <Ficha key={livroAberto.id} livro={livroAberto} livros={livros} sync={sync} hoje={jogo.hoje} editando={!!aberto?.editar} avisar={avisar}

@@ -106,6 +106,22 @@ describe("telas abertas e menu", () => {
     expect(container.querySelectorAll(".t-cab .passos > span.feito").length).toBe(1);
     expect(container.querySelector(".t-cab .t-num")).toBeTruthy();
   });
+  it("no Novo, o Mural é uma tela própria, com Voltar e sem as abas da agenda antiga", async () => {
+    await versao("novo", "nova");
+    const { container, getByRole } = abrir("/agenda/mural");
+    await waitFor(() => expect(getByRole("heading", { level: 1, name: "Mural" })).toBeTruthy());
+    expect(container.querySelector(".abas-agenda")).toBeNull();
+    expect(container.querySelector(".n-voltar")).toBeTruthy();
+    await act(async () => { container.querySelector<HTMLButtonElement>(".mural-cab .botao-principal")!.click(); });
+    await waitFor(() => expect(getByRole("dialog")).toBeTruthy());
+  });
+  it("no Antigo, o Mural continua como aba da Agenda", async () => {
+    await versao("antigo", "antiga");
+    const { container, getByRole } = abrir("/agenda/mural");
+    await waitFor(() => expect(getByRole("heading", { level: 1, name: "Agenda" })).toBeTruthy());
+    expect(container.querySelectorAll(".abas-agenda a").length).toBe(3);
+    expect(container.querySelector(".mural-cab")).toBeNull();
+  });
   it("no Antigo, o número grande não aparece", async () => {
     await versao("antigo", "antiga");
     const { container } = abrir("/ritual/abertura");

@@ -30,7 +30,7 @@ export function Temporada({ jogo, aba }: { jogo: Jogo; aba: "temporada" | "loja"
   const abrirAnotar = useAnotar();
   const sub = `${diaMes(t.inicio)} a ${diaMes(t.fim)} · ${jogo.rodada ? `rodada ${jogo.rodada} de ${jogo.rodadasTotal} · ${estacao}` : "pré-temporada"}`;
   return (
-    <main className={`conteudo temporada${aba === "temporada" ? " com-cena" : ""}`} aria-labelledby="t-temporada">
+    <main className={`conteudo temporada${aba === "temporada" ? " com-cena" : " t-loja"}`} aria-labelledby="t-temporada">
       {aba === "temporada" && (
         <Floresta className="tp-cena" arvores={jogo.arvores} luz={luz} estacao={jogo.estacao} alvoHorizonte={0.36}
           descricao={descreverFloresta(jogo.arvores, estacao, nomeLuz)} />

@@ -8,6 +8,7 @@ import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-ro
 import { IconBell, IconChevronLeft, IconChevronRight, IconPlus, IconTable, IconTrendingUp, IconX, IconLayoutGrid } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
+import { useVersoes } from "../app/versao";
 import type { Jogo } from "../app/dados";
 import { concluirMissao, criarMissaoNoDia } from "../app/acoes";
 import {
@@ -52,10 +53,14 @@ export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia
   const [escolha, setEscolha] = useState(false);
   const [bilhete, setBilhete] = useState<{ dia: Dia | null } | null>(null);
   const { dia: diaAberto } = useParams();
+  // no Novo Cerne, o Mural é uma tela própria: sem as abas Mês e Semana da agenda antiga
+  const { app } = useVersoes();
+  const soMural = aba === "mural" && app === "novo";
+  const naParede = soMural ? notasDe(jogo).filter((n) => !n.arquivada).length : 0;
   const diaDoMais = aba === "dia" && diaAberto ? diaAberto : jogo.hoje;
   return (
-    <main className="conteudo agenda" aria-labelledby="t-agenda">
-      <div className="agenda-topo">
+    <main className={`conteudo agenda${soMural ? " t-mural" : ""}`} aria-labelledby="t-agenda">
+      {!soMural && <div className="agenda-topo">
         <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
           <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />
         </button>
@@ -63,8 +68,16 @@ export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia
           onClick={() => (aba === "mural" ? setBilhete({ dia: null }) : setEscolha(true))}>
           <IconPlus size={22} stroke={1.8} aria-hidden="true" />
         </button>
-      </div>
-      <div>
+      </div>}
+      {soMural ? (
+        <div className="mural-cab">
+          <div>
+            <h1 id="t-agenda">Mural</h1>
+            <span className="apoio">{naParede === 0 ? "Nenhum bilhete na parede." : naParede === 1 ? "1 bilhete na parede" : `${naParede} bilhetes na parede`}</span>
+          </div>
+          <button type="button" className="botao botao-principal" onClick={() => setBilhete({ dia: null })}><IconPlus size={20} stroke={2} aria-hidden="true" />Novo bilhete</button>
+        </div>
+      ) : <><div>
         <h1 id="t-agenda">Agenda</h1>
         <span className="apoio">{dataLonga(jogo.hoje)}</span>
       </div>
@@ -72,7 +85,7 @@ export function Agenda({ jogo, aba }: { jogo: Jogo; aba: "mes" | "semana" | "dia
         <NavLink to="/agenda" end aria-current={aba === "mes" ? "page" : undefined}>Mês</NavLink>
         <NavLink to="/agenda/semana" aria-current={aba === "semana" ? "page" : undefined}>Semana</NavLink>
         <NavLink to="/agenda/mural" aria-current={aba === "mural" ? "page" : undefined}>Mural</NavLink>
-      </nav>
+      </nav></>}
       {aba === "mes" && <Mes jogo={jogo} />}
       {aba === "semana" && <Semana jogo={jogo} novo={setNovo} />}
       {aba === "dia" && <TelaDia jogo={jogo} />}

@@ -165,7 +165,7 @@ export function TelaCartoes({ jogo }: { jogo: Jogo }) {
     el?.focus({ preventScroll: true });
   }, [id]);
   return (
-    <main className="conteudo estreito" aria-labelledby="t-tela-cartoes">
+    <main className="conteudo estreito t-cartoes" aria-labelledby="t-tela-cartoes">
       <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
         <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />
       </button>

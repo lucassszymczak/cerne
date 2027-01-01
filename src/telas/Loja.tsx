@@ -81,7 +81,7 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
         </section>
       )}
 
-      <section className="cartao" aria-labelledby="t-recomp">
+      <section className="cartao t-recomp" aria-labelledby="t-recomp">
         <h2 id="t-recomp">Recompensas</h2>
         {itens.length === 0 && <span className="apoio">Nenhuma recompensa. Toque em Editar loja para criar.</span>}
         <div className="lista">
@@ -104,7 +104,7 @@ export default function Loja({ jogo }: { jogo: Jogo }) {
         </div>
       </section>
 
-      <section className="cartao" aria-labelledby="t-hist">
+      <section className="cartao t-hist" aria-labelledby="t-hist">
         <h2 id="t-hist">Histórico</h2>
         {historico.length === 0 && <span className="apoio">Seus resgates aparecem aqui.</span>}
         <div className="lista">

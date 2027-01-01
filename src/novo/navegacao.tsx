@@ -10,8 +10,9 @@ const ABAS = [
   { para: "/ano", nome: "", Icone: IconTargetArrow }, // o nome é o ano atual
 ] as const;
 
+// o Mural é uma tela do menu "Mais", com "Voltar", e não uma aba da agenda nova
 export const abaDe = (caminho: string) =>
-  caminho === "/" ? "/" : caminho.startsWith("/agenda") ? "/agenda" : caminho === "/vida" ? "/vida" : caminho === "/ano" ? "/ano" : null;
+  caminho === "/" ? "/" : caminho.startsWith("/agenda") && !caminho.startsWith("/agenda/mural") ? "/agenda" : caminho === "/vida" ? "/vida" : caminho === "/ano" ? "/ano" : null;
 
 /** Abre a folha do "…" (versões, aparência, outras telas). */
 export const CtxMais = createContext<() => void>(() => {});

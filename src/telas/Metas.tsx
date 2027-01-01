@@ -112,7 +112,7 @@ export function Metas({ jogo }: { jogo: Jogo }) {
   const media = metas.length ? metas.reduce((s, m) => s + pct(m), 0) / metas.length : 0;
   const focoMetas = metas.filter((m) => foco.has(m.id));
   return (
-    <main className="conteudo estreito" aria-labelledby="t-metas">
+    <main className="conteudo estreito t-metas" aria-labelledby="t-metas">
       <div className="metas-topo">
         <button type="button" className="redondo" aria-label="Voltar" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}>
           <IconChevronLeft size={22} stroke={1.8} aria-hidden="true" />

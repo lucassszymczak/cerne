@@ -227,3 +227,64 @@ body[data-foco="sim"] .n-velha .n-nav { display: none; }
 /* Temporada: a paisagem sem moldura, de borda a borda, sumindo em cima e embaixo */
 .n-velha .tp-cena { left: calc(50% - 50vw); right: calc(50% - 50vw); -webkit-mask-image: linear-gradient(180deg, transparent, #000 96px, #000 72%, transparent); mask-image: linear-gradient(180deg, transparent, #000 96px, #000 72%, transparent); }
 .n-velha input[type="checkbox"] { color-scheme: dark; }
+
+/* ---------- Acabamento (01/01/2027): Mural, Metas, Loja, Cartões e Ajustes ---------- */
+/* um "Voltar" só: o do alto */
+.n-velha .conteudo > button.redondo[aria-label="Voltar"], .n-velha .conteudo.estreito > .agenda-topo, .n-velha .metas-topo, .n-velha .conteudo > .topo:first-child:has(> a.botao:only-child), .n-velha .voltar-link { display: none !important; } /* o Voltar de Missões e Projetos tem display no próprio elemento */
+/* o foco vai para o título só para o leitor de tela: sem moldura */
+.n-velha h1[tabindex="-1"]:focus, .n-velha h2[tabindex="-1"]:focus { outline: none; }
+.n-velha .aberto-num .num, .n-velha .contas-total b { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); font-variant-numeric: normal; }
+.n-velha .interno.meta .botoes { gap: 8px; }
+.n-velha .interno.meta .manual .campo { width: 80px; flex: none; text-align: center; }
+
+/* Mural */
+.n-velha .mural-cab { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.n-velha .mural-cab > div { display: flex; flex-direction: column; gap: 8px; }
+.n-velha .t-mural .mural-tela { display: flex; flex-direction: column; gap: 16px; max-width: none; margin: 0; width: 100%; }
+.n-velha .t-mural .mural { border-radius: 24px; }
+.n-velha .t-mural .mural-escolha { min-height: 48px; }
+.n-velha .t-mural .cortica { border-radius: 16px; }
+
+@media (min-width: 1024px) {
+  .n-velha { --n-tela-h: calc(100dvh - var(--safe-top) - 16px - 64px - 24px); }
+  .n-velha .n-tela .conteudo:is(.t-mural, .t-loja, .ajustes-grade) { max-width: none; margin: 0; height: var(--n-tela-h); min-height: 480px; padding-bottom: 0; }
+  .n-velha .n-tela .conteudo:is(.t-metas, .t-cartoes) { max-width: none; margin: 0; padding-bottom: 32px; }
+
+  /* Mural: a cortiça ocupa a tela; muitos bilhetes rolam dentro dela */
+  .n-velha .t-mural { display: flex; flex-direction: column; gap: 16px; }
+  .n-velha .t-mural .mural-tela { flex: 1; min-height: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .n-velha .t-mural .mural-tela > .chips-quebra + .chips-quebra { justify-content: flex-end; }
+  .n-velha .t-mural .mural, .n-velha .t-mural .mural-tela > .cartao { grid-column: 1 / -1; }
+  .n-velha .t-mural .mural { min-height: 0; display: flex; }
+  .n-velha .t-mural .cortica { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .n-velha .t-mural .mural-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+  .n-velha .t-mural .mural-tela > .cartao { flex-direction: row; align-items: baseline; gap: 16px; }
+  .n-velha .t-mural .mural-tela > .cartao h2 { flex: none; }
+
+  /* Metas e Cartões: três colunas */
+  .n-velha .n-tela .conteudo:is(.t-metas, .t-cartoes) { display: block; columns: 3; column-gap: 16px; position: relative; }
+  .n-velha :is(.t-metas, .t-cartoes) > * { break-inside: avoid; margin-bottom: 16px; }
+  .n-velha :is(.t-metas, .t-cartoes) > :not(.cartao) { column-span: all; }
+  .n-velha .t-metas > .botao-principal { position: absolute; top: 0; right: 0; margin: 0; }
+
+  /* Loja: o saldo e o prêmio, as recompensas e o histórico */
+  .n-velha .t-loja { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto minmax(0, 1fr); gap: 16px; align-items: start; }
+  .n-velha .t-loja > .cartao { grid-column: 1; }
+  .n-velha .t-loja > .tp-cab { grid-column: 1; }
+  .n-velha .t-loja > :not(.cartao):not(.tp-cab) { grid-column: 2 / 4; grid-row: 1; justify-self: end; width: 296px; }
+  .n-velha .t-loja > .t-recomp { grid-column: 2; grid-row: 2 / 12; }
+  .n-velha .t-loja > .t-hist { grid-column: 3; grid-row: 2 / 12; }
+  .n-velha .t-loja > :is(.t-recomp, .t-hist) { max-height: 100%; overflow: auto; scrollbar-width: thin; }
+
+  /* Ajustes: a lista e o painel rolam cada um no seu lugar */
+  .n-velha .n-tela .conteudo.ajustes-grade { grid-template-columns: 296px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .n-velha .ajustes-grade .ajustes-lista { position: static; overflow: auto; scrollbar-width: thin; padding-right: 8px; }
+  .n-velha .ajustes-painel { max-width: none; overflow: auto; scrollbar-width: thin; padding: 0 8px 24px 0; }
+  .n-velha .ajustes-painel > * { max-width: 760px; }
+}
+.n-velha .titulo-subtela { font-size: var(--n-fs-28); line-height: var(--n-lh-28); font-weight: 600; letter-spacing: var(--n-ls-28); }
+.n-velha .t-metas > .legenda { display: block; }
+@media (min-width: 1024px) {
+  /* formulários e detalhes: uma coluna de leitura no meio da tela */
+  .n-velha .n-tela .conteudo.estreito:not(.t-aberta, .t-duas, .t-metas, .t-cartoes) { max-width: 760px; margin: 0 auto; }
+}

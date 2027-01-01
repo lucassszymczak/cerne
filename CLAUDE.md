@@ -66,9 +66,10 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
   - Duet (só leitura);
   - widgets na Tela de Início (Hoje e bloco de foco);
   - álbum de conquistas (as conquistas já são registradas desde o MVP);
-  - Biblioteca;
   - PDF datilografado e "Levar ao mentor de escrita";
   - **loja de sementes**: espécies novas por 150 ouro cada, à medida que a arte delas fica pronta.
+
+  A **Biblioteca** saiu da Janela 2: foi entregue no Novo Cerne em 31/12 e 01/01 (veja Novo Cerne › Biblioteca).
 - **Arte das estações:** entregue em 18/12, antes da obra: as 4 estações nas 5 luzes e a araucária com pinhas. Já vale para todas as temporadas. As outras 5 espécies, adiadas, entram como arquivo quando ficarem prontas.
 - **Fim da T1 (01/05):** balanceador, brasão e retrospectiva.
 - **Ideias novas não viram código:** vão para `docs/proxima-temporada.md`. Ela já contém:
@@ -237,7 +238,8 @@ O Cerne tem duas camadas. O **planner** está sempre ligado. O **jogo** tem um i
 
 ## Floresta (regras, decididas em 18/12)
 
-- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada, em 03/01; na pré-temporada não se planta.
+- **Uma árvore por rodada.** A espécie é escolhida no fim de rodada (passo 5) ou na abertura de domingo. Sem escolha até a abertura de domingo, nasce de novo a última espécie plantada. A primeira árvore é escolhida na abertura da temporada; na pré-temporada não se planta.
+  - **Abertura sem depender do domingo (02/01/2027):** enquanto a temporada não tem nenhuma árvore (nenhum plantio com rodada a partir do início da temporada), a abertura pergunta a árvore em qualquer dia da rodada, e o plantio fica gravado no domingo que abre a rodada. Com o jogo desligado, a araucária nasce sozinha na mesma condição. O título "Abertura da temporada" e o Foco da temporada vêm na primeira abertura da rodada 1, em qualquer dia (nenhum ritual `abertura` com chave a partir do início da temporada). Barra de passos: árvore, foco, triagem, Top 3.
 - **Fase da árvore** (calculada pelos dias vencidos da rodada; nunca guardada):
 
   | Dias vencidos | Fase | Semana leve (meta 3) |
@@ -350,9 +352,12 @@ Todo registro tem `user_id` e RLS "só o dono lê e grava", também no banco. O 
 - `avisos_enviados` (só o servidor grava) e `tokens_agenda` (só o hash do token), fora do aparelho.
 - `codigos_aparelho` (31/12, migração `20261231120000_codigos_aparelho.sql`, SQL aprovado pelo Lucas): só o hash do código, o dono, a validade (5 min) e os erros. RLS ligado e sem política: só a função `parear` (service role) lê e grava, pelas funções `guardar_codigo_aparelho` e `usar_codigo_aparelho`. Fica fora da sincronização (`FORA_DO_APP` em `tests/rls.test.ts`).
 
+**Tabelas da Biblioteca** (31/12, migração `20261231180000_biblioteca.sql`, SQL aprovado pelo Lucas):
+- `livros`: título (1 a 200), autor, páginas (pode ficar vazio), página atual, status (`quero`, `lendo`, `lido`), modelo (um dos 12 de lombada e capa, escolhido quando o livro entra), começado em, terminado em (só e sempre no `lido`);
+- `metas_leitura`: ano e número de livros, uma por ano (`idDe(userId, "meta-leitura", ano)`);
+- `paginas.no_livro` (a página entra no "livro que estou escrevendo") e `preferencias.livro_titulo` (até 80 caracteres; vazio = "O livro que estou escrevendo").
+
 **Tabelas da Janela 2:**
-- `livros`: título, autor, páginas, status (`lendo`, `lido`, `quero`), página atual, terminado em, ano;
-- `metas_leitura`: ano, livros;
 - `especies_liberadas` (loja de sementes): espécie, preço pago, liberada em.
 
 **Outras regras:**
@@ -775,12 +780,6 @@ Na interface, o brilho é fixo: nada pisca nem pulsa sozinho. Na Floresta e nos 
 - **Agenda no iPhone:** a função `agenda` entrega um .ics por link com token (só o hash fica guardado), com blocos de foco e missões com hora.
 
 **Janela 2**
-- **Biblioteca:**
-  - lista com "Lendo agora", "Lidos" e "Quero ler";
-  - meta de livros do ano;
-  - a rotina Leitura (unidade `paginas`) avança a página atual do livro em leitura;
-  - terminar um livro move para "Lidos" e dispara o aviso de conquista;
-  - sem estante desenhada.
 - **PDF datilografado e "Levar ao mentor de escrita":** veja a máquina de escrever.
 - Leitura pelo Duet: papel do Postgres somente leitura e uma visão `resumo_hoje`, sem escrita.
 - Endpoint JSON do resumo do dia para os widgets do Claude (Hoje e bloco de foco).
@@ -847,7 +846,23 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 - Entra por um cartão no Hoje, que é só atalho: não conta no anel. As opções ficam em `preferencias.escrever_efeitos.novo`.
 - A máquina de escrever do Antigo não muda.
 
-**Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo.
+**Telas numa página só (31/12; detalhes em `docs/novo-cerne-telas.md`)**
+- No computador, a partir de 1180 × 730, cabem na janela sem rolar: Agenda (Dia, Semana e Mês), Vida, 2027, Abertura, Fechamento, Fim de rodada, Missões, Foco, Dinheiro e Revisão do mês. Listas compridas rolam dentro do próprio cartão. Continuam compridas: Temporada, Metas do ano e Ajustes.
+- No Hoje, Escrever e Biblioteca ficam lado a lado; os dois cartões são só atalho e não contam no anel.
+
+**Menu "Mais" (o "…")**
+- Folha com o título "Mais": primeiro a lista de telas (Aparelhos, Missões, Foco, Escrever, Biblioteca, Mural, Dinheiro e Revisão do mês); embaixo, a escolha de versões e a de aparência.
+
+**Biblioteca (31/12 e 01/01; `docs/novo-cerne-biblioteca.md`)**
+- Estante de nogueira com "Quero ler" e "Lidos", livros a mais em pilhas na mesa, "Lendo agora" com a página atual, meta de livros do ano e o campo "Pôr na estante" (busca na Open Library ou livro digitado à mão).
+- O hábito Leitura (unidade `paginas`) avança o livro em leitura, por um lugar só (`marcarRotina` e `somarQuantidade`); o registro do dia guarda em `detalhe.livros` quanto cada livro andou, e desfazer devolve ao livro certo. No Hoje, a linha Leitura mostra o título do livro.
+- Terminar um livro é sempre o Lucas quem decide ("Terminei"); vira conquista, sem XP e sem ouro.
+- **Escritos por mim:** o livro que ele escreve (as páginas do diário marcadas com "Pôr no livro", por data, nome editável) e o volume da temporada, montado na hora, sem dado próprio (números, o que funcionou, o que travou e a primeira frase de cada página; cada rodada vencida conta uma árvore adulta). O livro abre com a capa girando; uma página no celular, duas no computador; o contador usa o número impresso na folha.
+- No computador, a Biblioteca cabe numa tela enquanto não houver pilhas na mesa, com os dois livros de "Escritos por mim" no alto, à direita do título; no celular, num cartão abaixo da estante.
+- O texto do diário nunca sai do app nem vai para log.
+- **Open Library** (`openlibrary.org/search.json`) é a única consulta externa do app (fora o Supabase) e só recebe o texto digitado na busca.
+
+**Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo, Biblioteca, Quero ler, Lendo agora, Lidos, Pôr na estante, Escritos por mim, Pôr no livro.
 
 ## O que não fazer
 
@@ -865,3 +880,4 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 - Não registrar em log o conteúdo do Lucas, principalmente as páginas escritas.
 - Não fazer commit ou push sem o Lucas pedir. Trabalhe em branch.
 - No Novo Cerne: não mudar o Antigo, não ligar com calendário externo e não esconder nada atrás de rolagem lateral.
+- Não consultar serviço externo além do Supabase e da Open Library, e não mandar à Open Library nada além do texto digitado na busca.

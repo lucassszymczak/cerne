@@ -40,6 +40,8 @@ async function semear() {
   await sync.gravar("rotinas_registro", { id: await idDe(USER, "registro", id(1), HOJE), rotina_id: id(1), data: HOJE, versao: "completa" });
   await sync.gravar("missoes", { id: id(31), titulo: "Fechar o relatório", area: "trabalho", status: "aberta", data_planejada: HOJE, posicao_top3: 1, origem: "manual" });
   await sync.gravar("missoes", { id: id(32), titulo: "Ideia solta", status: "entrada", origem: "manual" });
+  // a árvore da rodada já plantada: sem ela, a abertura começa pela árvore
+  await sync.gravar("plantios", { id: id(200), temporada_id: id(100), rodada: "2027-01-17", especie: "araucaria", variacao: 1 });
 }
 
 function abrir(rota: string) {

@@ -123,14 +123,19 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const entrada = jogo.missoes.filter((m) => m.status === "entrada").sort((a, b) => (a.criado_em ?? "").localeCompare(b.criado_em ?? ""));
   const ligado = useModoJogo();
   const domingo = jogo.rodada ? jogo.resultados[jogo.rodada - 1].domingo : null;
-  // no domingo, sem espécie escolhida para a rodada, a abertura começa pela árvore
-  // (com o jogo desligado, não pergunta: na abertura da temporada nasce a araucária)
-  const semArvore = domingo === jogo.hoje && !jogo.plantios.some((p) => p.rodada === domingo);
+  // sem nenhuma árvore na temporada (abrir só na segunda ou na terça não deixa a rodada 1 sem árvore)
+  const semNenhuma = !!domingo && !jogo.plantios.some((p) => p.rodada >= jogo.temporada.inicio);
+  // no domingo (ou sem nenhuma árvore), sem espécie escolhida para a rodada, a abertura começa pela árvore;
+  // o plantio fica gravado no domingo que abre a rodada
+  // (com o jogo desligado, não pergunta: sem nenhuma árvore, nasce a araucária)
+  const semArvore = !!domingo && !jogo.plantios.some((p) => p.rodada === domingo) && (domingo === jogo.hoje || semNenhuma);
   const [precisaArvore] = useState(() => ligado && semArvore);
+  // primeira abertura da rodada 1, em qualquer dia: título da temporada e Foco da temporada (calculado ao abrir a tela)
+  const [primeira] = useState(() => jogo.rodada === 1 && !jogo.rituais.some((x) => x.tipo === "abertura" && x.chave >= jogo.temporada.inicio));
   const [especie, setEspecie] = useState(() => especieDaRodada(jogo.plantios, jogo.hoje) ?? ESPECIE_PADRAO);
   const [passo, setPasso] = useState(precisaArvore ? 0 : entrada.length > 0 ? 1 : 2);
-  // no primeiro dia da temporada, com ou sem o jogo: escolher de 1 a 3 metas de foco
-  const [precisaFoco] = useState(() => jogo.hoje === jogo.temporada.inicio && !!jogo.temporadaId
+  // na primeira abertura da temporada, com ou sem o jogo: escolher de 1 a 3 metas de foco
+  const [precisaFoco] = useState(() => primeira && !!jogo.temporadaId
     && !jogo.metasTemporada.some((x) => x.temporada_id === jogo.temporadaId));
   const [focoFeito, setFocoFeito] = useState(false);
   const noFoco = precisaFoco && !focoFeito && passo !== 0;
@@ -142,14 +147,15 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
   const livre = posicaoLivre(jogo.missoes, jogo.hoje);
   return (
     <main className={`conteudo estreito t-aberta t-ritual t-abertura t-p${noFoco ? "f" : passo}`} aria-label="Abertura">
-      <Cabeca titulo={jogo.hoje === jogo.temporada.inicio ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`} passo={noFoco ? Number(precisaArvore) : passo + Number(precisaArvore) + Number(precisaFoco)} total={2 + Number(precisaArvore) + Number(precisaFoco)}
+      <Cabeca titulo={primeira ? "Abertura da temporada" : "Abertura"} sub={`${dataCurta(jogo.hoje)} · 2 minutos`}
+        passo={passo === 0 ? 1 : noFoco ? Number(precisaArvore) + 1 : passo + Number(precisaArvore) + Number(precisaFoco)} total={2 + Number(precisaArvore) + Number(precisaFoco)}
         {...(noFoco || passo === 0 ? {} : passo === 1 ? { num: entrada.length, leg: "para triar" } : { num: `${noTop.size}/3`, leg: "missões de hoje" })} />
       {noFoco ? (
         <FocoDaTemporada jogo={jogo} seguir={() => setFocoFeito(true)} />
       ) : passo === 0 ? (
         <>
           <h2>Árvore da rodada {jogo.rodada}</h2>
-          <span className="apoio">{jogo.hoje === jogo.temporada.inicio ? "A primeira árvore da temporada. " : ""}Ela nasce hoje e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
+          <span className="apoio">{semNenhuma ? "A primeira árvore da temporada. " : ""}Ela nasce hoje e cresce a cada dia vencido. Rodada que não vence vira muda: nada morre.</span>
           <ArvoreDaRodada jogo={jogo} rodada={jogo.rodada ?? 1} escolha={especie} onEscolher={setEspecie} />
           <button type="button" className="botao botao-principal" onClick={async () => {
             if (sync && domingo) await plantar(sync, jogo.temporadaId, domingo, especie);
@@ -195,7 +201,7 @@ export function Abertura({ jogo }: { jogo: Jogo }) {
             {entrada.length > 0 && <button type="button" className="botao" onClick={() => setPasso(1)}>Voltar</button>}
             <button type="button" className="botao botao-principal crescer" disabled={!t1} onClick={async () => {
               if (!sync) return;
-              if (!ligado && semArvore && domingo && jogo.hoje === jogo.temporada.inicio) await plantar(sync, jogo.temporadaId, domingo, ESPECIE_PADRAO);
+              if (!ligado && semNenhuma && domingo) await plantar(sync, jogo.temporadaId, domingo, ESPECIE_PADRAO);
               await concluirRitual(sync, "abertura", jogo.hoje);
               navegar("/");
             }}>{t1 ? "Concluir abertura" : "Escolha a missão principal"}</button>

@@ -129,10 +129,10 @@
   .n-velha .t-rodada:not(.t-arvore) .t-cab { grid-template-columns: auto minmax(0, 1fr) 232px; }
   .n-velha .t-arvore > .t-cab, .n-velha .t-arvore > .apoio, .n-velha .t-arvore > .legenda, .n-velha .t-arvore > .botoes { grid-column: 1 / -1; }
   .n-velha .t-arvore { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
-  .n-velha .t-arvore > .cartao:has(.ar-previa) { display: grid; grid-template-columns: 192px minmax(0, 1fr); align-content: start; gap: 8px 24px; }
-  .n-velha .t-arvore .ar-previa { grid-row: 1 / 5; height: 192px; }
-  .n-velha .t-arvore .ar-previa ~ :is(.ar-fases-cab, .ar-fases, .legenda) { grid-column: 1 / -1; }
-  .n-velha .t-arvore .ar-mini { height: 72px; }
+  .n-velha .t-arvore > .cartao:has(.ar-previa), .n-velha .t-p0 > .cartao:has(.ar-previa) { display: grid; grid-template-columns: 192px minmax(0, 1fr); align-content: start; gap: 8px 24px; }
+  .n-velha .t-arvore .ar-previa, .n-velha .t-p0 .ar-previa { grid-row: 1 / 5; height: 192px; }
+  .n-velha .t-arvore .ar-previa ~ :is(.ar-fases-cab, .ar-fases, .legenda), .n-velha .t-p0 .ar-previa ~ :is(.ar-fases-cab, .ar-fases, .legenda) { grid-column: 1 / -1; }
+  .n-velha .t-arvore .ar-mini, .n-velha .t-p0 .ar-mini { height: 72px; }
   .n-velha .t-rodada:not(.t-arvore) > .cartao:has(.barra-xp) { gap: 8px; }
 
   /* Missões */
@@ -223,3 +223,7 @@ body[data-foco="sim"] .n-velha .n-nav { display: none; }
   .n-velha .t-revisao > section:has(.rev-campo) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
   .n-velha .t-revisao > section > .legenda, .n-velha .t-revisao > section > .apoio { grid-column: 1 / -1; }
 }
+
+/* Temporada: a paisagem sem moldura, de borda a borda, sumindo em cima e embaixo */
+.n-velha .tp-cena { left: calc(50% - 50vw); right: calc(50% - 50vw); -webkit-mask-image: linear-gradient(180deg, transparent, #000 96px, #000 72%, transparent); mask-image: linear-gradient(180deg, transparent, #000 96px, #000 72%, transparent); }
+.n-velha input[type="checkbox"] { color-scheme: dark; }

@@ -27,3 +27,5 @@ export * from "./vida";
 export * from "./fundos";
 export * from "./frase";
 export * from "./compromissos";
+export * from "./explica";
+export * from "./diario";

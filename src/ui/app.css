@@ -114,6 +114,7 @@ button.pilula:disabled { opacity: .5; cursor: default; }
 .status { display: flex; flex-direction: column; gap: 10px; }
 .status-linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .status-linha > div { display: flex; align-items: center; gap: 10px; }
+.lista-dia { display: flex; flex-direction: column; gap: 8px; }
 .status-linha .lado { font-size: 13px; color: var(--tx3); }
 .bolinha {
   width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.35); color: var(--ink);

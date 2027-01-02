@@ -15,6 +15,7 @@ import {
   versaoFeita, ehSono, horasDoSono, type Area, type Dia,
 } from "../jogo";
 import { ESPECIES, NOME_FASE, especiePorSlug } from "../floresta/especies";
+import { faltaParaVencer } from "../ui/ListaDoDia";
 import { Subtela } from "../ui/Subtela";
 import { NOME_AREA, dataCurta, dataLonga, nomeDoMes, numero } from "../ui/textos";
 import { Travado } from "./Detalhes";
@@ -36,7 +37,6 @@ export function faltasDoDia(jogo: Jogo, dia: Dia) {
   return faltas;
 }
 
-const juntar = (lista: string[]) => (lista.length <= 1 ? lista.join("") : `${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}`);
 
 /** "Dia vencido", "Coberto por coringa" ou "Dia não vencido · falta Leitura". */
 export function resumoDoDia(jogo: Jogo, dia: Dia, ligado = true) {
@@ -45,7 +45,7 @@ export function resumoDoDia(jogo: Jogo, dia: Dia, ligado = true) {
   if (!ligado) return feitosDoDia(s);
   if (s.vencidoPorMerito) return "Dia vencido";
   if (s.coringa) return "Coberto por coringa";
-  return `Dia não vencido · falta ${juntar(faltasDoDia(jogo, dia))}`;
+  return `Dia não vencido · ${faltaParaVencer(jogo, dia).toLowerCase()}`;
 }
 
 /** "Missão principal feita · 2 de 3 rotinas feitas" (modo jogo desligado). */
@@ -75,14 +75,13 @@ export function CorrigirDia({ jogo }: { jogo: Jogo }) {
     );
   }
   const s = statusDoDia(jogo.registros, dia);
-  const faltas = faltasDoDia(jogo, dia);
   const rodape = !ligado
     ? `${maiuscula(nomeDoDia(dia))}: ${feitosDoDia(s).toLowerCase()}.`
     : s.vencidoPorMerito
     ? `Com isso, ${nomeDoDia(dia)} fica vencido · +${OURO.diaVencido} ouro.`
     : s.coringa
       ? `${maiuscula(nomeDoDia(dia))} está coberto pelo coringa e conta como vencido · +${OURO.diaVencido} ouro.`
-      : `Para vencer ${nomeDoDia(dia)}, falta ${juntar(faltas)}.`;
+      : `${faltaParaVencer(jogo, dia, `para vencer ${nomeDoDia(dia)}`)}`;
   return (
     <Subtela titulo={titulo} apoio={FRASES_TRAVA.corrigirOntem}>
       <section className="cartao" aria-labelledby="t-cor-dia">

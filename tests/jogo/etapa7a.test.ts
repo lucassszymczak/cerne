@@ -6,7 +6,7 @@ import {
   rodadasVencidas, semanasLevesPermitidas, somarDias, statusDoDia, travaDaMissao, versaoDeHoje, versoesQueFaltam, xpDoDia,
   faseDaArvore, rotinaNaSemana, type Dia, type Registros, type Rotina, type VersaoRotina,
 } from "../../src/jogo";
-import { T1, as, marcar, missao, vazio, vencer, vencerDias } from "./dados";
+import { T1, as, marcar, missao, vazio, vencerDias } from "./dados";
 
 let n = 0;
 const novoId = () => `v${++n}`;
@@ -75,8 +75,8 @@ describe("versões das rotinas: o passado não muda", () => {
     editarRotina(r, "oracao", { conta_para_o_dia: false }, HOJE);
     editarRotina(r, "conversa", { conta_para_o_dia: true }, HOJE);
     expect(placarAntesDe(r, HOJE)).toEqual(antes);
-    vencer(r, HOJE);
-    expect(statusDoDia(r, HOJE).vencido).toBe(false);   // falta a conversa
+    for (const id of ["treino", "oracao", "leitura"]) marcar(r, id, HOJE);
+    expect(statusDoDia(r, HOJE).vencido).toBe(false);   // a oração saiu da lista
     marcar(r, "conversa", HOJE);
     expect(statusDoDia(r, HOJE).vencido).toBe(true);
   });
@@ -139,7 +139,7 @@ describe("prazo de correção", () => {
   it("7. a principal de ontem concluída hoje pelo prazo deixa ontem vencido e o XP entra em ontem, dentro do teto", () => {
     const r = historico();
     const ontem = "2027-01-20";
-    for (const id of ["treino", "oracao", "leitura"]) marcar(r, id, ontem);
+    for (const id of ["treino", "oracao"]) marcar(r, id, ontem);
     // ontem já tinha 36 XP de foco: a principal (+5) só cabe até o teto de 40
     r.blocos.push({ area: "trabalho", inicio: as(ontem, "08:00"), termino_previsto: as(ontem, "14:00"), concluido: true, minutos_validos: 330, atualizado_em: as(ontem, "14:00") });
     const m = missao(r, { area: "trabalho", data_planejada: ontem, posicao_top3: 1 });

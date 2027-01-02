@@ -2,7 +2,7 @@
 // escritas à mão. Mudar um peso em src/jogo/ muda este texto sozinho.
 import {
   CORINGAS_POR_MES, OURO, OURO_DO_MARCO, OURO_DO_PREMIO, RODADAS_POR_TEMPORADA, TETO_XP_DIA, XP,
-  custoDoNivel, faseDaArvore, marcosDoPasse, metaDaRodada, rodadasPremioCompleto, type FaseArvore,
+  custoDoNivel, custoDoNivelDaArea, ITENS_PARA_VENCER, NIVEL_DA_AREA, faseDaArvore, marcosDoPasse, metaDaRodada, rodadasPremioCompleto, type FaseArvore,
 } from "../jogo";
 import { MARCOS_PADRAO } from "./padroes";
 
@@ -26,8 +26,8 @@ function faixasDasFases(leve: boolean, meta: number) {
 }
 
 /** Custo dos primeiros níveis: "do 1 para o 2: 120 XP; do 2 para o 3: 140 XP…" */
-export function custosDosNiveis(quantos = 5) {
-  return Array.from({ length: quantos }, (_, i) => `do ${i + 1} para o ${i + 2}: ${custoDoNivel(i + 1)} XP`).join("; ");
+export function custosDosNiveis(quantos = 5, custo = custoDoNivel) {
+  return Array.from({ length: quantos }, (_, i) => `do ${i + 1} para o ${i + 2}: ${custo(i + 1)} XP`).join("; ");
 }
 
 export function regrasDoJogo(total = RODADAS_POR_TEMPORADA): BlocoRegra[] {
@@ -51,7 +51,8 @@ export function regrasDoJogo(total = RODADAS_POR_TEMPORADA): BlocoRegra[] {
     {
       id: "dia", titulo: "Dia vencido",
       itens: [
-        "Um dia é vencido com a missão principal concluída e as rotinas que contam para o dia feitas (de 1 a 3).",
+        `Um dia é vencido com ${ITENS_PARA_VENCER} itens da sua lista, quaisquer que sejam.`,
+        "A lista tem a missão principal e as rotinas que você marcar, quantas quiser. Você muda em Ajustes › O que vence o dia.",
         "A versão mínima de uma rotina vale o mesmo que a completa para vencer o dia.",
       ],
     },
@@ -77,7 +78,8 @@ export function regrasDoJogo(total = RODADAS_POR_TEMPORADA): BlocoRegra[] {
       id: "niveis", titulo: "Níveis",
       itens: [
         `Custo de cada nível: ${custosDosNiveis()}. Depois, +${passo} XP a cada nível.`,
-        "O nível geral soma o XP da temporada; cada área tem o seu nível, com a mesma conta.",
+        "O nível geral soma o XP da temporada.",
+        `Cada área tem o seu nível: ${custosDosNiveis(4, custoDoNivelDaArea)}. Depois, +${NIVEL_DA_AREA.aMais} XP a cada nível.`,
       ],
     },
     {

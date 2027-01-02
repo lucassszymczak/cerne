@@ -14,6 +14,7 @@ import { estadoDosAparelhos } from "../telas/Aparelhos";
 import { dataLonga } from "../ui/textos";
 import type { Jogo } from "../app/dados";
 import { Paisagem } from "./Paisagem";
+import { InfoDaTela } from "./info/BotaoInfo";
 import { abaDe, BotaoMais, CtxMais, NavNova } from "./navegacao";
 import "./novo.css";
 import "./telas.css";
@@ -85,7 +86,7 @@ function CascaComDados({ jogo, children }: { jogo: Jogo; children: ReactNode }) 
               <IconArrowLeft size={20} stroke={1.8} aria-hidden="true" /> Voltar
             </button>
           )}
-          <div className="n-dir">{nav}{botaoMais}</div>
+          <div className="n-dir">{nav}<InfoDaTela jogo={jogo} caminho={pathname} />{botaoMais}</div>
         </header>
         <div key={pathname} className="n-tela">{children}</div>
       </div>
@@ -110,7 +111,8 @@ function FolhaMais({ jogo, fechar }: { jogo: Jogo; fechar: () => void }) {
     { para: "/ajustes/aparelhos", nome: "Aparelhos", sub: estado ? `${estadoDosAparelhos(estado).titulo} · conectar outro aparelho` : "conectar outro aparelho" },
     { para: "/missoes", nome: "Missões", sub: caixa ? `${caixa} na Caixa de entrada` : "projetos e fila" },
     { para: "/foco", nome: "Foco", sub: "bloco de 45 ou 90 min" },
-    { para: "/escrever", nome: "Escrever", sub: "a página do dia" },
+    { para: "/diario", nome: "Diário", sub: "o que você anotou em cada dia" },
+    { para: "/escrever", nome: "Escrever", sub: "textos e o seu livro" },
     { para: "/biblioteca", nome: "Biblioteca", sub: jogo.livros.find((l) => l.status === "lendo")?.titulo ?? "sua estante" },
     { para: "/agenda/mural", nome: "Mural", sub: "bilhetes" },
     { para: "/dinheiro", nome: "Dinheiro", sub: "guardar no ano e contas do mês" },

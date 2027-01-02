@@ -2,7 +2,7 @@
 // Computador: tudo numa tela a partir de 1180 × 730.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconArrowUpRight, IconCheck, IconPlus } from "@tabler/icons-react";
+import { IconArrowUpRight, IconCheck, IconInfoCircle, IconPlus } from "@tabler/icons-react";
 import { useSessao } from "../app/sessao";
 import { useModoJogo } from "../app/modoJogo";
 import { concluirMissao, gravarSono, marcarRotina, somarQuantidade } from "../app/acoes";
@@ -27,6 +27,7 @@ import { CaixaFrase } from "./agenda/CaixaFrase";
 import { itensDoDia, type ItemAg } from "./agenda/itens";
 import { pilulasDoTopo } from "./pilulas";
 import { CartaoEscrever } from "./maquina/CartaoEscrever";
+import { BotaoInfo, FolhaInfo } from "./info/BotaoInfo";
 import { CartaoBiblioteca } from "./biblioteca/CartaoBiblioteca";
 
 const R = 90, VOLTA = 2 * Math.PI * R;
@@ -80,7 +81,8 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
   const leitura = useMemo(() => leituraDoHoje(doHoje, todos, dados, jogo.hoje), [doHoje, todos, dados, jogo.hoje]);
   const vida = notaDeVida(jogo.avaliacoesVida, jogo.hoje);
   const { avisar, el: aviso } = useAvisoNovo();
-  const pilulas = pilulasDoTopo(jogo, useModoJogo());
+  const ligado = useModoJogo();
+  const pilulas = pilulasDoTopo(jogo, ligado);
   const [editor, setEditor] = useState<AbrirEditor | null>(null);
 
   // os três objetos e o resto, que vai para Hábitos
@@ -102,6 +104,7 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
         <Anel pct={anel.pct} />
         <h1 aria-live="polite">{tituloDoAnel(anel)}</h1>
         {anel.total > 0 && <p className="n-falta">{faltamNoDia(anel)}</p>}
+        {ligado && <VencerODia jogo={jogo} />}
         {leitura !== FRASE_POUCOS_DADOS && <p className="n-ins">{leitura}</p>}
         <div className="n-pilulas">
           {pilulas.map((p) => <Link key={p.para} to={p.para} className="n-pilula">{p.nome}</Link>)}
@@ -133,6 +136,24 @@ export default function HojeNovo({ jogo }: { jogo: Jogo }) {
   );
 }
 
+/** "2 de 3 para vencer o dia": o progresso da lista, que abre a explicação com o que falta. */
+function VencerODia({ jogo }: { jogo: Jogo }) {
+  const [aberta, setAberta] = useState(false);
+  const botao = useRef<HTMLButtonElement>(null);
+  const { lista, vencido, vencidoPorMerito } = jogo.status;
+  const n = Math.min(lista.feitos, lista.precisa);
+  const texto = vencidoPorMerito ? "Dia vencido" : vencido ? "Dia vencido com coringa" : `${n} de ${lista.precisa} para vencer o dia`;
+  return (
+    <>
+      <button ref={botao} type="button" className={`n-vencer${vencido ? " ok" : ""}`} aria-haspopup="dialog" onClick={() => setAberta(true)}>
+        <span className="n-vencer-bolas" aria-hidden="true">{Array.from({ length: lista.precisa }, (_, i) => <i key={i} className={i < n || vencido ? "on" : undefined} />)}</span>
+        {texto}<IconInfoCircle size={18} stroke={1.8} aria-hidden="true" /><span className="so-leitor">. Ver como funciona</span>
+      </button>
+      {aberta && <FolhaInfo jogo={jogo} alvo={{ tema: "dia" }} fechar={() => { setAberta(false); botao.current?.focus(); }} />}
+    </>
+  );
+}
+
 // ---------- Objetos ----------
 function ObjetoAgua({ jogo, c }: { jogo: Jogo; c: Cartao }) {
   const { sync } = useSessao();
@@ -140,7 +161,7 @@ function ObjetoAgua({ jogo, c }: { jogo: Jogo; c: Cartao }) {
   const reg = registroDoDia(jogo.registros.registros, rot.id, jogo.hoje);
   const q = reg?.quantidade ?? 0;
   return (
-    <CartaAgua para={`/cartoes/${rot.id}`} quantidade={q} meta={rot.quantidade_completa ?? 8}
+    <CartaAgua info={<BotaoInfo jogo={jogo} tema="rotina" rotina={rot as RotinaApp} nome={rot.nome} />} para={`/cartoes/${rot.id}`} quantidade={q} meta={rot.quantidade_completa ?? 8}
       mais={() => sync && somarQuantidade(sync, rot, jogo.hoje, reg, 1)}
       menos={() => sync && somarQuantidade(sync, rot, jogo.hoje, reg, -1)} />
   );
@@ -155,7 +176,7 @@ function ObjetoSono({ jogo, c }: { jogo: Jogo; c: Cartao }) {
     .sort((a, b) => b.data.localeCompare(a.data))[0] as { detalhe?: { acordou?: string } } | undefined;
   const acordou = reg?.detalhe?.acordou ?? ultimo?.detalhe?.acordou ?? "06:00";
   return (
-    <CartaSono para={`/cartoes/${rot.id}`} minutos={reg?.quantidade ?? 0} metaMin={rot.quantidade_completa ?? 420}
+    <CartaSono info={<BotaoInfo jogo={jogo} tema="rotina" rotina={rot as RotinaApp} nome={rot.nome} />} para={`/cartoes/${rot.id}`} minutos={reg?.quantidade ?? 0} metaMin={rot.quantidade_completa ?? 420}
       deitou={reg?.detalhe?.deitou ?? null} acordou={acordou}
       soltar={(min) => sync && gravarSono(sync, rot, jogo.hoje, deitarPelasHoras(acordou, min), acordou)}
       gravarHoras={(d, a) => sync && gravarSono(sync, rot, jogo.hoje, d, a)} />
@@ -169,7 +190,7 @@ function ObjetoTreino({ jogo, c, dificil }: { jogo: Jogo; c: Cartao; dificil: bo
   const v = valorNoDia(c, dados, jogo.hoje);
   const semana = semanaDoCartao(c, dados, jogo.hoje).filter((d) => d.feito).length;
   return (
-    <CartaTreino para={`/cartoes/${rot.id}`} titulo={rot.nome} texto={dificil ? rot.versao_minima : rot.versao_completa}
+    <CartaTreino info={<BotaoInfo jogo={jogo} tema="rotina" rotina={rot} nome={rot.nome} />} para={`/cartoes/${rot.id}`} titulo={rot.nome} texto={dificil ? rot.versao_minima : rot.versao_completa}
       semana={semana} feito={!!v.feito}
       mudar={(f) => sync && marcarRotina(sync, rot, jogo.hoje, f ? (dificil ? "minima" : "completa") : null)} />
   );
@@ -185,7 +206,7 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
   const feitosHab = valores.filter((x) => x.v.feito).length;
   return (
     <section className="n-v n-lista" aria-labelledby="n-t-top3">
-      <div className="n-cab"><h2 id="n-t-top3">Top 3</h2><Numero valor={feitosTop} comp="de 3" /></div>
+      <div className="n-cab"><div className="n-tl"><h2 id="n-t-top3">Top 3</h2><BotaoInfo jogo={jogo} tema="top3" nome="Top 3" /></div><Numero valor={feitosTop} comp="de 3" /></div>
       <ul>
         {lugares.map((m, i) => (
           <li key={m?.id ?? `vazio-${i}`}>
@@ -207,7 +228,7 @@ function Top3EHabitos({ jogo, habitos, dificil, frase }: { jogo: Jogo; habitos: 
       {valores.length > 0 && (
         <>
           <div className="n-hr" />
-          <div className="n-cab"><h2 id="n-t-hab">Hábitos</h2><Numero valor={feitosHab} comp={`de ${valores.length}`} /></div>
+          <div className="n-cab"><div className="n-tl"><h2 id="n-t-hab">Hábitos</h2><BotaoInfo jogo={jogo} tema="habitos" nome="Hábitos" rotinas={habitos.map((c) => c.rotina).filter(Boolean) as RotinaApp[]} /></div><Numero valor={feitosHab} comp={`de ${valores.length}`} /></div>
           <ul aria-labelledby="n-t-hab">
             {valores.map(({ c, v }) => {
               // Biblioteca (Etapa 4b): o hábito em páginas mostra o livro em leitura, numa linha só
@@ -259,13 +280,13 @@ function CartaFloresta({ jogo, avisar }: { jogo: Jogo; avisar: (t: string) => vo
 
   if (jogo.preTemporada || !r || !res) {
     return (
-      <Link to="/temporada" className="n-v n-flor">
+      <div className="n-flor-cx"><Link to="/temporada" className="n-v n-flor">
         <CenaDaRodada fundo={fundo} cena={cena} passo={0} estacao={jogo.estacao} />
         <span className="n-flor-txt">
           <span className="n-flor-t">Pré-temporada</span>
           <span className="n-grande">A primeira rodada começa em {jogo.temporada.inicio.slice(8, 10)}/{jogo.temporada.inicio.slice(5, 7)}.</span>
         </span>
-      </Link>
+      </Link><BotaoInfo jogo={jogo} tema="rodada" nome="Rodada" /></div>
     );
   }
   // sem espécie escolhida, a árvore da rodada aparece como araucária, na fase dos dias vencidos
@@ -276,7 +297,7 @@ function CartaFloresta({ jogo, avisar }: { jogo: Jogo; avisar: (t: string) => vo
   // nos campos, a linha de cima é a espécie da rodada
   const linha = fundo === "campos" ? `Rodada ${r} · ${especiePorSlug(atual.especie).nome.toLowerCase()}` : t.linha;
   return (
-    <Link to="/floresta" className="n-v n-flor" aria-describedby="n-flor-ir">
+    <div className="n-flor-cx"><Link to="/floresta" className="n-v n-flor" aria-describedby="n-flor-ir">
       <CenaDaRodada fundo={fundo} cena={cena} passo={passoDaCena(res.diasVencidos, res.meta)} estacao={jogo.estacao}
         arvores={{ atual: { especie: atual.especie, fase: atual.fase }, adultas }} />
       <span className="n-flor-txt">
@@ -286,7 +307,7 @@ function CartaFloresta({ jogo, avisar }: { jogo: Jogo; avisar: (t: string) => vo
         <span className="n-segs" aria-hidden="true">{Array.from({ length: res.meta }, (_, i) => <i key={i} className={i < n ? "on" : undefined} />)}</span>
         <span id="n-flor-ir" className="so-leitor">Abrir a Floresta</span>
       </span>
-    </Link>
+    </Link><BotaoInfo jogo={jogo} tema="rodada" nome="Rodada" /></div>
   );
 }
 
@@ -335,7 +356,7 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   };
   return (
     <section className="n-v n-dia" aria-labelledby="n-t-agenda">
-      <div className="n-cab"><h2 id="n-t-agenda">A seguir</h2>
+      <div className="n-cab"><div className="n-tl"><h2 id="n-t-agenda">A seguir</h2><BotaoInfo jogo={jogo} tema="agenda" nome="A seguir" /></div>
         <span className="n-cab-acoes">
           <button type="button" className="n-b n-q n-so-pc-flex" aria-label="Novo compromisso" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={20} stroke={1.8} aria-hidden="true" /></button>
           <Link to="/agenda" className="n-b n-q n-so-pc-flex" aria-label="Abrir a agenda"><IconArrowUpRight size={20} stroke={1.8} aria-hidden="true" /></Link>
@@ -384,7 +405,7 @@ function BarraDoAno({ jogo }: { jogo: Jogo }) {
   return (
     <section className="n-v n-ano" aria-labelledby="n-t-ano">
       <h2 id="n-t-ano" className="so-leitor">{ano}</h2>
-      <Numero valor={faltam} comp={`${faltam === 1 ? "dia" : "dias"} em ${ano}`} />
+      <div className="n-tl"><Numero valor={faltam} comp={`${faltam === 1 ? "dia" : "dias"} em ${ano}`} /><BotaoInfo jogo={jogo} tema="ano" nome={`O ano de ${ano}`} /></div>
       <div className="n-g">
         <div className="n-ms">{MESES.map((m) => (
           <span key={m}><span className="n-ms-ini" aria-hidden="true">{m[0].toUpperCase()}</span><span className="n-ms-ab" aria-hidden="true">{m.slice(0, 3)}</span><span className="so-leitor">{m}</span></span>

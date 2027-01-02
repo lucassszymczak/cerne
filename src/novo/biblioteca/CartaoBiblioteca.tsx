@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { Jogo } from "../../app/dados";
+import { BotaoInfo } from "../info/BotaoInfo";
 import { Numero } from "../objetos/Objetos";
 
 type LivroApp = { id: string; titulo: string; autor?: string; paginas?: number | null; pagina_atual?: number; status: string; modelo: string; atualizado_em?: string };
@@ -15,7 +16,7 @@ export function CartaoBiblioteca({ jogo }: { jogo: Jogo }) {
   const naFila = livros.filter((l) => l.status === "quero").length;
   return (
     <section className="n-v n-atalho-bib" aria-labelledby="n-t-atalho-bib">
-      <h2 id="n-t-atalho-bib" className="n-carta-t"><Link to="/biblioteca">Biblioteca</Link></h2>
+      <div className="n-tl"><h2 id="n-t-atalho-bib" className="n-carta-t"><Link to="/biblioteca">Biblioteca</Link></h2><BotaoInfo jogo={jogo} tema="biblioteca" nome="Biblioteca" /></div>
       {atual ? <Numero valor={atual.pagina_atual ?? 0} comp={atual.paginas ? `de ${atual.paginas} páginas` : "páginas lidas"} />
         : <Numero valor={naFila} comp={naFila === 1 ? "livro para ler" : "livros para ler"} />}
       {atual && (

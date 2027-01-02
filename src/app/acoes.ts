@@ -267,6 +267,10 @@ export const idRitual = (sync: Sync, tipo: string, chave: string) => idDe(sync.u
 export const concluirRitual = (sync: Sync, tipo: "abertura" | "fechamento" | "rodada" | "temporada", chave: string, notas?: unknown) =>
   sync.gravar("rituais", { id: idRitual(sync, tipo, chave), tipo, chave, concluido_em: agoraIso(), ...(notas !== undefined ? { notas } : {}) });
 
+/** O diário do dia, nas notas do fechamento. Não conclui o ritual: isso só o "Concluir fechamento" faz. */
+export const gravarDiario = (sync: Sync, dia: Dia, notas: unknown) =>
+  sync.gravar("rituais", { id: idRitual(sync, "fechamento", dia), tipo: "fechamento", chave: dia, notas });
+
 export const gravarCheckin = (sync: Sync, dia: Dia, dados: { humor?: number | null; energia?: number | null }) =>
   sync.gravar("checkins", { id: idDe(sync.userId, "checkin", dia), data: dia, ...dados });
 

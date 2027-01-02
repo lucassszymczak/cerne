@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import type { Jogo } from "../../app/dados";
 import { contarPalavras, META_PADRAO } from "../../ui/maquina";
+import { BotaoInfo } from "../info/BotaoInfo";
 import { Numero } from "../objetos/Objetos";
 import { COR_PAPEL, corDaTinta, FAMILIA, opcoesDe } from "./opcoes";
 import { carregarLetra } from "./papel";
@@ -27,7 +28,7 @@ export function CartaoEscrever({ jogo }: { jogo: Jogo }) {
   useEffect(() => { if (fim) void carregarLetra(o.letra); }, [o.letra, fim]);
   return (
     <section className="n-v n-escr" aria-labelledby="n-t-escr">
-      <h2 id="n-t-escr" className="n-carta-t"><Link to="/escrever">Escrever</Link></h2>
+      <div className="n-tl"><h2 id="n-t-escr" className="n-carta-t"><Link to="/escrever">Escrever</Link></h2><BotaoInfo jogo={jogo} tema="escrever" nome="Escrever" /></div>
       <Numero valor={palavras} comp={`de ${meta} palavras`} />
       {fim && (
         <p className="n-escr-tira" style={{ background: COR_PAPEL[o.papel], color: corDaTinta(o), fontFamily: `${FAMILIA[o.letra]},"Courier New",monospace` }}>

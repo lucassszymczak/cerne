@@ -28,6 +28,7 @@ import { EditarRotina } from "./EditarRotina";
 import { AjustesCartoes, AjustesNumeros, useCartoes } from "./Cartoes";
 import { numerosEscolhidos, opcoesDeNumeros } from "./numeros";
 import {
+  ITENS_PARA_VENCER,
   CORINGAS_POR_MES, FRASES_TRAVA, OURO_DO_MARCO, RODADAS_MAXIMAS, RODADAS_MINIMAS, estacaoDaRodada, fimDaTemporada, levesPadrao, podeMudarFim, podeMudarInicio,
   coringasDisponiveis, mesDe, podeCorrigir, proporcional, rodadasDaTemporada, rodadasPremioCompleto, sabadoDaRodada, semanaJaComecou,
   semanasLevesPermitidas, somarDias, horasEMinutos,
@@ -92,7 +93,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
   const jogoLinhas: Linha[] = !ligado ? [] : [
     { para: "temporada", titulo: "Temporada e prêmios", icone: IconCalendarEvent,
       resumo: [`T${t.numero}`, `${ddmm(t.inicio)} a ${ddmm(t.fim)}`, premio].filter(Boolean).join(" · ") },
-    { para: "rotinas", titulo: "Rotina mínima e combos", icone: IconRepeat,
+    { para: "rotinas", titulo: "O que vence o dia e combos", icone: IconRepeat,
       resumo: `${contam} ${contam === 1 ? "conta" : "contam"} para o dia · ${plural(jogo.combos.length, "combo", "combos")}` },
     { para: "coringas", titulo: "Coringas", icone: IconCards, resumo: `${usados} de ${CORINGAS_POR_MES} usados em ${nomeDoMes(hoje)}` },
   ];
@@ -112,7 +113,7 @@ function useGrupos(jogo: Jogo): Array<{ nome: string; linhas: Linha[] }> {
           resumo: `${m.filter((x) => x.status === "entrada").length} na caixa · ${m.filter((x) => x.status === "aberta").length} abertas · ${m.filter((x) => x.status === "feita").length} feitas` },
         { para: "/missoes?ver=projetos", titulo: "Projetos", icone: IconFolder,
           resumo: `${plural(p.filter((x) => x.status === "ativo").length, "ativo", "ativos")} · ${p.filter((x) => x.status === "fila").length} na fila` },
-        { para: "/escrever", titulo: "Páginas do diário", icone: IconNotebook, resumo: plural(paginas, "página", "páginas") },
+        { para: "/escrever", titulo: "Páginas escritas", icone: IconNotebook, resumo: plural(paginas, "página", "páginas") },
       ],
     },
     {
@@ -218,7 +219,7 @@ export default function Ajustes({ jogo }: { jogo: Jogo }) {
       <Route path="cartoes" element={<Subtela titulo="Cartões do seu dia" apoio="O que aparece no Hoje, e em que ordem."><AjustesCartoes jogo={jogo} /></Subtela>} />
       <Route path="numeros" element={<Subtela titulo="Números do Hoje" apoio="Dois números ao lado de feitos hoje e dia do ano."><AjustesNumeros jogo={jogo} titulo={false} /></Subtela>} />
       <Route path="temporada" element={doJogo(<SubTemporada jogo={jogo} />)} />
-      <Route path="rotinas" element={<Subtela titulo="Rotinas e combos" apoio="Os campos que contam no placar valem a partir do dia em que mudam."><Rotinas jogo={jogo} /></Subtela>} />
+      <Route path="rotinas" element={<Subtela titulo="O que vence o dia e combos" apoio="Os campos que contam no placar valem a partir do dia em que mudam."><Rotinas jogo={jogo} /></Subtela>} />
       <Route path="corrigir/:dia" element={<CorrigirDia key={pathname} jogo={jogo} />} />
       <Route path="coringas" element={doJogo(<AjustesCoringas jogo={jogo} />)} />
       <Route path="arvore" element={doJogo(<AjustesArvore jogo={jogo} />)} />
@@ -299,6 +300,19 @@ function Rotinas({ jogo }: { jogo: Jogo }) {
   );
   return (
     <>
+      {ligado && (
+        <section className="cartao" aria-labelledby="t-vence">
+          <h2 id="t-vence">O que vence o dia</h2>
+          <span className="apoio">Quaisquer {ITENS_PARA_VENCER} itens ligados aqui vencem o dia. Ligue quantas rotinas quiser; as desligadas continuam dando XP.</span>
+          <div className="linha-interruptor"><div><span>Missão principal</span><span className="legenda">A número 1 do Top 3. Sempre está na lista.</span></div><span className="legenda">sempre</span></div>
+          {todas.filter((r) => r.ativa).map((r) => {
+            const unica = r.conta_para_o_dia && todas.filter((x) => x.ativa && x.conta_para_o_dia).length === 1;
+            return <Interruptor key={r.id} rotulo={r.nome} descricao={unica ? "É a única rotina da lista. Ligue outra antes." : NOME_AREA[r.area]} ligado={r.conta_para_o_dia} desabilitado={unica}
+              mudar={(v) => { if (sync) { void gravarRotina(sync, todas, versoes, { id: r.id, conta_para_o_dia: v }, jogo.hoje); setAviso(true); } }} />;
+          })}
+          {aviso && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
+        </section>
+      )}
       <section className="cartao" aria-labelledby="t-rot-lista">
         <h2 id="t-rot-lista">Rotinas</h2>
         {porCombo.map(({ combo, lista }) => (
@@ -311,7 +325,7 @@ function Rotinas({ jogo }: { jogo: Jogo }) {
         {soltas.length > 0 && <div className="grupo"><span className="legenda caixa">Sem combo</span><div className="lista">{soltas.map((r) => linha(r))}</div></div>}
         {aviso && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
         <button type="button" className="botao tracejado" onClick={() => setEditando("nova")}><IconPlus size={18} stroke={1.8} aria-hidden="true" /> Nova rotina</button>
-        <span className="legenda">{ligado ? "De 1 a 3 rotinas contam para o dia (a rotina mínima). Combo completo no dia vale +50% de XP." : "Rotinas que andam juntas formam um combo, da manhã ou da noite."}</span>
+        <span className="legenda">{ligado ? "Combo completo no dia vale +50% de XP." : "Rotinas que andam juntas formam um combo, da manhã ou da noite."}</span>
       </section>
       <Combos jogo={jogo} />
       {editando && <EditarRotina jogo={jogo} rotina={editando === "nova" ? null : editando} fechar={() => setEditando(null)} />}

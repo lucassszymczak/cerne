@@ -32,23 +32,46 @@ describe("Dia vencido", () => {
     expect(diaVencido(r, SEG)).toBe(true);
   });
 
-  it("não vence sem a missão principal", () => {
+  it("vence com quaisquer 3 itens da lista, mesmo sem a missão principal (01/01/2027)", () => {
     const r = vazio();
-    for (const id of ["treino", "oracao", "leitura"]) marcar(r, id, SEG);
+    marcar(r, "treino", SEG); marcar(r, "oracao", SEG);
+    // a missão 2 do Top 3 não está na lista
     missao(r, { area: "trabalho", data_planejada: SEG, posicao_top3: 2, status: "feita", feita_em: as(SEG) });
-    expect(statusDoDia(r, SEG)).toMatchObject({ principal: false, vencido: false });
+    expect(statusDoDia(r, SEG)).toMatchObject({ principal: false, vencido: false, lista: { feitos: 2, precisa: 3, faltam: 1, total: 4 } });
+    marcar(r, "leitura", SEG);
+    expect(statusDoDia(r, SEG)).toMatchObject({ principal: false, vencido: true, lista: { feitos: 3, faltam: 0 } });
   });
 
-  it("não vence com a rotina mínima incompleta (2 de 3)", () => {
+  it("uma lista maior continua pedindo 3; uma lista menor pede todos", () => {
+    const r = vazio();
+    for (const x of r.rotinas) x.conta_para_o_dia = true;
+    marcar(r, "conversa", SEG); marcar(r, "treino", SEG); marcar(r, "oracao", SEG);
+    expect(statusDoDia(r, SEG).lista.precisa).toBe(3);
+    expect(diaVencido(r, SEG)).toBe(true);
+    const p = vazio();
+    for (const x of p.rotinas) x.conta_para_o_dia = x.id === "treino";
+    marcar(p, "treino", SEG);
+    expect(statusDoDia(p, SEG)).toMatchObject({ vencido: false, lista: { precisa: 2, faltam: 1 } });
+  });
+
+  it("o passado não muda: antes de 02/01/2027 vale a regra antiga", () => {
+    const r = vazio();
+    for (const id of ["treino", "oracao", "leitura"]) { marcar(r, id, "2027-01-01"); marcar(r, id, "2027-01-02"); }
+    expect(diaVencido(r, "2027-01-01")).toBe(false);
+    expect(diaVencido(r, "2027-01-02")).toBe(true);
+  });
+
+  it("com a principal, bastam 2 rotinas da lista", () => {
     const r = vazio();
     vencer(r, SEG);
     r.registros = r.registros.filter((x) => x.rotina_id !== "oracao");
-    expect(statusDoDia(r, SEG)).toMatchObject({ rotinaMinima: { feitas: 2, total: 3 }, vencido: false });
+    expect(statusDoDia(r, SEG)).toMatchObject({ rotinaMinima: { feitas: 2, total: 3 }, vencido: true });
   });
 
   it("Leitura abaixo da mínima (1 página) não conta; 2 páginas contam", () => {
     const r = vazio();
     vencer(r, SEG);
+    r.registros = r.registros.filter((x) => x.rotina_id !== "oracao");
     marcar(r, "leitura", SEG, { versao: "minima", quantidade: 1 });
     expect(diaVencido(r, SEG)).toBe(false);
     marcar(r, "leitura", SEG, { versao: "minima", quantidade: 2 });

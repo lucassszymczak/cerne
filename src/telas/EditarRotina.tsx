@@ -76,10 +76,9 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
   const outrasQueContam = todas.filter((r) => r.id !== rotina?.id && r.ativa && r.conta_para_o_dia).length;
   const contaFinal = f.ativa && f.conta_para_o_dia;
   const problema =
-    tipo === "evitar" ? (!f.nome.trim() ? "Escreva o hábito: Dias sem ___." : contaFinal && outrasQueContam >= 3 ? "Já há 3 rotinas que contam para o dia. Tire uma antes." : null)
+    tipo === "evitar" ? (!f.nome.trim() ? "Escreva o hábito: Dias sem ___." : null)
       : !f.nome.trim() || !f.versao_completa.trim() || !f.versao_minima.trim() ? "Preencha o nome e as duas versões."
-      : contaFinal && outrasQueContam >= 3 ? "Já há 3 rotinas que contam para o dia. Tire uma antes."
-        : !contaFinal && outrasQueContam === 0 ? "Pelo menos 1 rotina precisa contar para o dia."
+      : !contaFinal && outrasQueContam === 0 ? "Pelo menos 1 rotina precisa contar para o dia."
           : f.unidade && !(Number(f.quantidade_completa) > 0 && Number(f.quantidade_minima) > 0) ? "Com número, informe a completa e a mínima."
             : null;
   const salvar = async (e: FormEvent) => {
@@ -176,7 +175,7 @@ export function EditarRotina({ jogo, rotina, fechar, tipoNovo = "simnao" }: { jo
             <option value="">Sem combo</option>
             {jogo.combos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select></div>
-        <Interruptor rotulo="Conta para o dia" descricao="Entra na rotina mínima (de 1 a 3)." ligado={f.conta_para_o_dia} mudar={(v) => set("conta_para_o_dia", v)} />
+        <Interruptor rotulo="Conta para o dia" descricao="Entra na sua lista: 3 itens dela vencem o dia." ligado={f.conta_para_o_dia} mudar={(v) => set("conta_para_o_dia", v)} />
         {rotina && <Interruptor rotulo="Ativa" descricao={f.ativa ? "Em uso. Desligada, sai do Hoje a partir de hoje; os dias anteriores ficam como estão." : FRASES_TRAVA.desativarRotina} ligado={f.ativa} mudar={(v) => set("ativa", v)} />}
         {mudaPlacar && <span className="trava-frase" role="status">{FRASES_TRAVA.rotinaMudou}</span>}
         {problema && <span className="apoio" role="status">{problema}</span>}

@@ -12,10 +12,11 @@ import { ESPECIE_PADRAO, especiePorSlug } from "../floresta/especies";
 import { plantar, anexarNaPagina, concluirRitual, definirPrincipal, focoDaTemporada, gravarCheckin, LIMITE_FOCO_TEMPORADA, moverNoTop3, posicaoLivre, usarCoringa } from "../app/acoes";
 import type { Jogo, RotinaApp } from "../app/dados";
 import {
-  AREAS, OURO, janelaDaRevisao, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
+  AREAS, OURO, janelaDaRevisao, coringasDisponiveis, diasDaSemana, diasEntre, ehSemanaLeve, rotinaNoDia, especieDaRodada, estacaoDaRodada, estacaoMudaNaRodada, mesDe, notaDoRitual, notaDoTexto, textoDaNota, podeUsarCoringa, rotinaNaSemana, somarDias, statusDoDia, top3, xpDosDias, type Area,
 } from "../jogo";
 import { IconeBrilho, Moeda } from "../ui/Icones";
-import { Check } from "../ui/Jogo";
+import { useNotaDoDia } from "../novo/diario/guardar";
+import { ListaDoDia } from "../ui/ListaDoDia";
 import { NOME_AREA, dataCurta, horaLocal, nomeDoMes } from "../ui/textos";
 import { Triagem } from "./Missoes";
 import { efeitosDe, linhasDoFechamento, textoFechamentoInicial } from "../ui/maquina";
@@ -255,19 +256,19 @@ function FocoDaTemporada({ jogo, seguir }: { jogo: Jogo; seguir: () => void }) {
 }
 
 // ---------- Fechamento ----------
-const HUMORES = [
+export const HUMORES = [
   { nome: "Difícil", boca: <path d="M8.3 16.6c1.1-1.7 2.3-2.5 3.7-2.5s2.6.8 3.7 2.5" /> },
   { nome: "Baixo", boca: <path d="M8.8 15.8c1-0.9 2-1.3 3.2-1.3s2.2 0.4 3.2 1.3" /> },
   { nome: "Ok", boca: <path d="M8.8 15h6.4" /> },
   { nome: "Bem", boca: <path d="M8.6 14.2c1 1.3 2.1 1.9 3.4 1.9s2.4-0.6 3.4-1.9" /> },
   { nome: "Ótimo", boca: null },
 ];
-const ENERGIAS = ["Muito baixa", "Baixa", "Média", "Boa", "Alta"];
+export const ENERGIAS = ["Muito baixa", "Baixa", "Média", "Boa", "Alta"];
 
-function Carinha({ i }: { i: number }) {
+export function Carinha({ i, tamanho = 30 }: { i: number; tamanho?: number }) {
   const h = HUMORES[i];
   return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="9.5" />
       {h.boca ? (<><circle cx="9" cy="10" r="0.9" fill="currentColor" /><circle cx="15" cy="10" r="0.9" fill="currentColor" />{h.boca}</>) : (
         <><path d="M7.8 10.2c0.5-0.9 1.9-0.9 2.4 0M13.8 10.2c0.5-0.9 1.9-0.9 2.4 0" /><path d="M7.8 13.4h8.4c-0.4 2.4-2.1 3.8-4.2 3.8s-3.8-1.4-4.2-3.8z" fill="currentColor" /></>
@@ -281,10 +282,7 @@ export function StatusDoDia({ jogo, dia }: { jogo: Jogo; dia: string }) {
   const ligado = useModoJogo();
   return (
     <div className="status">
-      <div className="status-linha"><div><span className={`bolinha${s.principal ? " ok" : ""}`}><Check /></span><span>Missão principal</span></div>
-        <span className="lado">{s.principal ? "feita" : "a fazer"}</span></div>
-      <div className="status-linha"><div><span className={`bolinha${s.rotinaMinima.total > 0 && s.rotinaMinima.feitas >= s.rotinaMinima.total ? " ok" : ""}`}><Check /></span><span>Rotina mínima</span></div>
-        <span className="lado">{s.rotinaMinima.feitas} de {s.rotinaMinima.total}</span></div>
+      <ListaDoDia jogo={jogo} dia={dia} />
       {ligado && s.vencido && <div className="aviso-ouro"><Moeda tamanho={30} /><div><b>Dia vencido · +10 ouro</b>{s.coringa && !s.vencidoPorMerito && <span className="apoio">Coberto pelo coringa.</span>}</div></div>}
     </div>
   );
@@ -296,7 +294,11 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
   const { hoje } = jogo;
   const anel = useAnel(jogo);
   const check = jogo.checkins.find((c) => c.data === hoje);
-  const [texto, setTexto] = useState(textoFechamentoInicial);
+  // no Novo Cerne as linhas vão para o Diário (notas do fechamento), sem área e fora do livro
+  const noDiario = useVersoes().app === "novo";
+  const guardada = jogo.rituais.find((r) => r.tipo === "fechamento" && r.chave === hoje)?.notas;
+  const [texto, setTexto] = useState(() => (noDiario ? textoDaNota(notaDoRitual(guardada)) : textoFechamentoInicial()));
+  const diario = useNotaDoDia(hoje);
   const linhas = linhasDoFechamento(texto);
   const [enviando, setEnviando] = useState(false);
   const ontem = somarDias(hoje, -1);
@@ -309,8 +311,13 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
   const concluir = async () => {
     if (!sync) return;
     setEnviando(true);
-    await anexarNaPagina(sync, hoje, linhas);
-    await concluirRitual(sync, "fechamento", hoje);
+    if (noDiario) {
+      diario.parar();
+      await concluirRitual(sync, "fechamento", hoje, notaDoTexto(texto));
+    } else {
+      await anexarNaPagina(sync, hoje, linhas);
+      await concluirRitual(sync, "fechamento", hoje);
+    }
     navegar("/");
   };
   return (
@@ -342,10 +349,10 @@ export function Fechamento({ jogo }: { jogo: Jogo }) {
       <section className="cartao t-linhas" aria-labelledby="t-linhas">
         <h2 id="t-linhas">3 · Três linhas</h2>
         <Suspense fallback={<div className="mq-espera" />}>
-          <MaquinaDeEscrever modo="fechamento" rotulo="Três linhas do fechamento" valor={texto} onChange={(t) => setTexto(t)}
+          <MaquinaDeEscrever modo="fechamento" rotulo="Três linhas do fechamento" valor={texto} onChange={(t) => { setTexto(t); if (noDiario) diario.guardar(notaDoTexto(t)); }}
             efeitos={efeitosDe(jogo.preferencias.escrever_efeitos)} />
         </Suspense>
-        <span className="legenda">Mesma máquina de escrever, com som e batida. As linhas entram na página de hoje.</span>
+        <span className="legenda">{noDiario ? "Escreva mais embaixo, se quiser. Fica no seu Diário, sem pedir área." : "Mesma máquina de escrever, com som e batida. As linhas entram na página de hoje."}</span>
       </section>
       <section className="cartao t-sd" aria-labelledby="t-sd">
         <h2 id="t-sd">4 · Seu dia</h2>

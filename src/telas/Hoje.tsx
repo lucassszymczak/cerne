@@ -14,6 +14,7 @@ import { NOME } from "../app/padroes";
 import type { Jogo } from "../app/dados";
 import { IconeBrilho, Moeda } from "../ui/Icones";
 import { NumeroQueSobe, useEntrou, voarMoeda } from "../ui/ouro";
+import { ListaDoDia, faltaParaVencer } from "../ui/ListaDoDia";
 import { Anel, Check, Deslizar, Explica, GradeConsistencia, Medidor, type EstadoQuadrado } from "../ui/Jogo";
 import { dataCurta, dataLonga, diaDaSemanaCurto, diaMes, numero, plural, saudacao } from "../ui/textos";
 import { NOME_AREA } from "../ui/textos";
@@ -256,11 +257,6 @@ function Horarios({ jogo }: { jogo: Jogo }) {
 function SeuDia({ jogo }: { jogo: Jogo }) {
   const { status, xpHoje, hoje } = jogo;
   const entrou = useEntrou(status.vencido);
-  const principal = top3(jogo.missoes, hoje)[0];
-  const rm = status.rotinaMinima;
-  const faltas: string[] = [];
-  if (!status.principal) faltas.push("a missão principal");
-  if (rm.feitas < rm.total) faltas.push(rm.total - rm.feitas === 1 ? "1 rotina mínima" : `${rm.total - rm.feitas} rotinas mínimas`);
   const rodada = jogo.rodada ? jogo.resultados[jogo.rodada - 1] : null;
   const fimDaSemana = rodada && rodada.faltam > 0 ? ` Faltam ${plural(rodada.faltam, "dia", "dias")} para vencer a rodada.` : rodada ? " A rodada já está vencida." : "";
   return (
@@ -272,14 +268,7 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
       </div>
       <Medidor xp={xpHoje.xp} />
       <div className="status">
-        <div className="status-linha">
-          <div><span className={`bolinha${status.principal ? " ok" : ""}`}><Check /></span><span>Missão principal</span></div>
-          <span className="lado">{status.principal ? "feita" : principal ? "a fazer" : "não escolhida"}</span>
-        </div>
-        <div className="status-linha">
-          <div><span className={`bolinha${rm.total > 0 && rm.feitas >= rm.total ? " ok" : ""}`}><Check /></span><span>Rotina mínima</span></div>
-          <span className="lado">{rm.total > 0 ? `${rm.feitas} de ${rm.total}` : "nenhuma ainda"}</span>
-        </div>
+        <ListaDoDia jogo={jogo} dia={hoje} />
       </div>
       {status.vencido ? (
         <div className="aviso-ouro" role="status">
@@ -290,7 +279,7 @@ function SeuDia({ jogo }: { jogo: Jogo }) {
           </div>
         </div>
       ) : (
-        <span className="apoio">Falta {juntar(faltas)} para vencer o dia.</span>
+        <span className="apoio">{faltaParaVencer(jogo, hoje, "para vencer o dia")}</span>
       )}
       <Explica termo="diaVencido" />
     </section>
@@ -402,4 +391,3 @@ function diaDaSemanaLongo(dia: string) {
   return SEMANA_LONGA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
 }
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const juntar = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);

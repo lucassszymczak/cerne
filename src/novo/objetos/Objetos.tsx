@@ -15,10 +15,10 @@ export function Numero({ valor, comp, className = "" }: { valor: ReactNode; comp
 }
 
 /** Cartão do Hoje (30/12): título, o número, o objeto e o botão no pé. */
-function Carta({ id, titulo, para, valor, comp, children, className = "" }: { id: string; titulo: string; para: string; valor?: ReactNode; comp?: ReactNode; children: ReactNode; className?: string }) {
+function Carta({ id, titulo, para, valor, comp, children, className = "", info }: { id: string; titulo: string; para: string; valor?: ReactNode; comp?: ReactNode; children: ReactNode; className?: string; info?: ReactNode }) {
   return (
     <section className={`n-v n-carta ${className}`} aria-labelledby={id}>
-      <h2 id={id} className="n-carta-t"><Link to={para}>{titulo}</Link></h2>
+      <div className="n-tl"><h2 id={id} className="n-carta-t"><Link to={para}>{titulo}</Link></h2>{info}</div>
       {valor != null && <Numero valor={valor} comp={comp} />}
       {children}
     </section>
@@ -27,7 +27,7 @@ function Carta({ id, titulo, para, valor, comp, children, className = "" }: { id
 
 // ---------- Copo ----------
 
-export function CartaAgua({ para, quantidade, meta, mais, menos }: { para: string; quantidade: number; meta: number; mais: () => void; menos: () => void }) {
+export function CartaAgua({ para, quantidade, meta, mais, menos, info }: { info?: ReactNode; para: string; quantidade: number; meta: number; mais: () => void; menos: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const alvo = meta > 0 ? quantidade / meta : 0;
   const copo = useRef<EstadoCopo>({ nivel: alvo, vel: 0, onda: 0, jato: 0, t: 0 });
@@ -61,7 +61,7 @@ export function CartaAgua({ para, quantidade, meta, mais, menos }: { para: strin
     return () => ro?.disconnect();
   }, []);
   return (
-    <Carta id="n-t-agua" titulo="Água" para={para} valor={quantidade} comp={`de ${meta} ${meta === 1 ? "copo" : "copos"}`} className="n-agua">
+    <Carta id="n-t-agua" titulo="Água" para={para} valor={quantidade} comp={`de ${meta} ${meta === 1 ? "copo" : "copos"}`} className="n-agua" info={info}>
       <div className="n-palco" onClick={() => mexer(.6)}><canvas ref={ref} aria-hidden="true" /></div>
       <div className="n-lin">
         <button type="button" className="n-b n-q" aria-label="Tirar 1 copo" disabled={quantidade <= 0} onClick={menos}><IconMinus size={20} stroke={1.8} aria-hidden="true" /></button>
@@ -73,7 +73,7 @@ export function CartaAgua({ para, quantidade, meta, mais, menos }: { para: strin
 
 // ---------- Lua ----------
 
-export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gravarHoras }: {
+export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gravarHoras, info }: { info?: ReactNode;
   para: string; minutos: number; metaMin: number; deitou: string | null; acordou: string;
   soltar: (min: number) => void; gravarHoras: (deitou: string, acordou: string) => void;
 }) {
@@ -110,7 +110,7 @@ export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gra
     if (d && ac) { gravarHoras(d, ac); setCampos(false); }
   };
   return (
-    <Carta id="n-t-sono" titulo="Sono" para={para} valor={horasDoSono(min)} comp={`de ${horasDoSono(metaMin)}`} className="n-sono">
+    <Carta id="n-t-sono" titulo="Sono" para={para} valor={horasDoSono(min)} comp={`de ${horasDoSono(metaMin)}`} className="n-sono" info={info}>
       <div className="n-palco">
         <canvas ref={canvas} aria-hidden="true" />
         <svg ref={svg} viewBox="0 0 200 170">
@@ -150,7 +150,7 @@ export function CartaSono({ para, minutos, metaMin, deitou, acordou, soltar, gra
 
 // ---------- Tênis ----------
 
-export function CartaTreino({ para, titulo, texto, semana, feito, mudar }: { para: string; titulo: string; texto: string; semana: number | null; feito: boolean; mudar: (f: boolean) => void }) {
+export function CartaTreino({ para, titulo, texto, semana, feito, mudar, info }: { info?: ReactNode; para: string; titulo: string; texto: string; semana: number | null; feito: boolean; mudar: (f: boolean) => void }) {
   const trilho = useRef<HTMLButtonElement>(null);
   const [p, setP] = useState<number | null>(null);
   const x0 = useRef<number | null>(null);
@@ -158,7 +158,7 @@ export function CartaTreino({ para, titulo, texto, semana, feito, mudar }: { par
   const [passo, setPasso] = useState(0);
   const concluir = (f: boolean) => { if (f) setPasso((n) => n + 1); mudar(f); };
   return (
-    <Carta id="n-t-treino" titulo={titulo} para={para} valor={semana ?? undefined} comp="na semana" className={`n-treino${passo ? " n-deu-passo" : ""}`}>
+    <Carta id="n-t-treino" titulo={titulo} para={para} valor={semana ?? undefined} comp="na semana" className={`n-treino${passo ? " n-deu-passo" : ""}`} info={info}>
       <div className="n-palco"><Tenis key={passo} /></div>
       <p className="n-val-treino">{texto}</p>
       <button ref={trilho} type="button" className={`n-trilho${p == null ? " solto" : ""}`} aria-pressed={feito}

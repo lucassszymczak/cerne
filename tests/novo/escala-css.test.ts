@@ -29,6 +29,7 @@ const NUMERO_72: Record<string, string> = {
   ".n-anel b": "Hoje",
   ".n-vida-nota": "Vida",
   ".n-ano-dias": "2027",
+  ".n-diario-dias": "Diário",
   ".n-bib-g": "Biblioteca",
   ".n-velha .t-num b": "Abertura, Fechamento e Fim de rodada",
   ".n-velha .t-foco-corre .foco-tempo .dot": "Foco correndo",

@@ -39,6 +39,7 @@ App pessoal do Lucas que transforma trabalho e vida pessoal em **temporadas de 1
   - **28 e 29/12: Novo Cerne** (`docs/novo-cerne.md`): painel em vidro com objetos que reagem, anel do dia, paisagem que clareia, Vida com notas e agenda nova, ao lado do app atual. Um botão alterna entre **Antigo Cerne** e **Novo Cerne**, e outro entre a agenda antiga e a nova, até o Lucas escolher. **A agenda no iPhone (.ics) sai de uso:** o Cerne não traz nem manda compromissos para o calendário do iPhone; quem avisa é o próprio Cerne.
   - **29/12 (tarde e noite): estreia antecipada para terça, 05/01/2027, e a T1 passou a ter 17 rodadas, de 03/01 a 01/05/2027** (decisão do Lucas, em Ajustes › Temporada e prêmios). Entraram os 5 fundos do lote 2 e o tênis em imagem. Onde uma linha antiga deste arquivo ainda citar 10/01 como estreia, vale 05/01.
   - **01/01/2027: acabamento das telas secundárias do Novo Cerne** (`docs/novo-cerne-acabamento.md`, feito pelo estúdio e aprovado pelo Lucas): Mural como tela própria do menu "Mais"; Metas do ano e Cartões do seu dia em três colunas no computador; Loja sem rolar; Ajustes com lista e painel rolando cada um no seu lugar; um "Voltar" só; formulários e detalhes numa coluna de 760. O Antigo, as regras e os dados não mudam.
+  - **01/01/2027 (noite):** dia vencido com 3 itens da lista do dia, níveis das áreas a 10, 15, 20… XP, Diário separado do Escrever e botões de informação. Instruções em `docs/novo-cerne-dia-diario.md`.
 
 Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolvedor: explique cada decisão técnica em uma linha, sem jargão.
 
@@ -118,9 +119,11 @@ Fale com o Lucas em português do Brasil, de forma curta. Ele não é desenvolve
 
 Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras em `src/jogo/`, com um teste para cada uma. **Placar, XP, níveis e ouro são calculados a partir dos registros**: nunca são digitados nem guardados em duplicidade.
 
-- **Dia vencido:** a missão principal do dia está concluída **e** toda a rotina mínima do dia foi feita (versão completa ou mínima).
-  - **Rotina mínima:** de 1 a 3 rotinas marcadas como "contam para o dia".
-  - **Missão principal:** a posição 1 do **Top 3 de hoje**, escolhida na abertura. As posições 2 e 3 são opcionais e não contam para o dia vencido.
+- **Dia vencido (regra nova, decisão do Lucas, 01/01/2027; vale de 02/01/2027 em diante):** quaisquer **3 itens da lista do dia** feitos (versão completa ou mínima).
+  - **Lista do dia:** a missão principal (sempre) e as rotinas ligadas em Ajustes › O que vence o dia, **quantas ele quiser**. Continuam bastando 3; numa lista com menos de 3 itens, vencem todos.
+  - Lista da T1: missão principal, Exercício Físico, Santo Terço, Leitura, Brincar com os filhos e Momento com atenção. Água, Sono e Dias sem Refrigerante ficam fora, mas dão XP.
+  - **Missão principal:** a posição 1 do **Top 3 de hoje**. As posições 2 e 3 não entram na lista.
+  - Antes de 02/01/2027 vale a regra antiga (principal e todas as marcadas), para o passado não mudar: `LISTA_DO_DIA_DESDE` e `ITENS_PARA_VENCER` em `src/jogo/dia.ts`.
 - **Coringa:** 2 por mês civil. Transforma um dia não vencido em vencido (doença, viagem, plantão). Pode ser usado no próprio dia ou no seguinte. Não dá XP, mas conta para a rodada e dá o ouro do dia vencido.
 - **Rodada:** semana de **domingo a sábado** (decisão de 18/12). Vencida com **5 dias vencidos** ou mais; nas **semanas leves**, com 3. Numa temporada de 12, as semanas leves são a 4 e a 8; na T1, de 17, são a 6 e a 11.
 - **Temporada:** de 4 a 26 rodadas, com início e fim escolhidos em Ajustes (decisão do Lucas, 22/12).
@@ -152,16 +155,16 @@ Estas regras são do Lucas e só mudam com o OK dele. Ficam em funções puras e
   - fase de projeto concluída: +10; projeto concluído: +25;
   - **teto de 40 XP por dia**: o excedente não conta, e o Hoje mostra "Teto do dia atingido".
 - **Áreas:** todo XP cai em uma das 8 áreas da roda e soma no total.
-- **Nível:** subir do nível n para o n+1 custa `100 + 20 × n` XP. Vale para o total e para cada área. Começa no nível 1.
+- **Nível:** o geral sobe do nível n para o n+1 com `100 + 20 × n` XP. **Cada área tem custo próprio (01/01/2027):** 10 XP para sair do nível 1, 15 no 2, 20 no 3 e assim por diante (`NIVEL_DA_AREA` em `src/jogo/nivel.ts`). Tudo começa no nível 1.
 - **Ouro:** +10 por dia vencido, +30 por rodada vencida, +50 por projeto concluído, +100 no marco da semana 4, +150 no da semana 8 e o que sair do baú. Gasto na Loja. O saldo nunca fica negativo, e o resgate só pode ser desfeito em até 24 h (desfazer devolve também o cupom usado).
-- **Rotina mínima da T1** ("base saudável", definida em 18/12; editável em Ajustes): 3 rotinas que contam para o dia.
+- **Rotina mínima da T1** ("base saudável", definida em 18/12; editável em Ajustes): a lista atual está em Dia vencido, acima. As versões:
   - Treino (Corpo): completa, o treino; mínima, 15 min de caminhada ou alongamento.
   - Oração (Fé): completa, a oração; mínima, 5 minutos de oração ou silêncio.
   - Leitura (Conhecimento): completa, 20 páginas; mínima, 2 páginas (unidade `paginas`).
   - A porcentagem de compromissos feitos aparece só como informação (fim de rodada e Agenda › Semana), nunca como condição do dia vencido: pela porcentagem, anotar menos seria o jeito mais fácil de vencer.
 - **Combos da T1:** dão constância; o avanço numa área específica fica com projetos e missões.
   - Manhã: Treino → Oração → Leitura (as 3 da rotina mínima).
-  - Noite: Conversa sem tela (Marido; completa 30 min, mínima 10 min) e Brincar com os filhos (Pai; completa 30 min, mínima 10 min). Não contam para o dia vencido.
+  - Noite: Conversa sem tela (Marido; completa 30 min, mínima 10 min) e Brincar com os filhos (Pai; completa 30 min, mínima 10 min). Desde 01/01/2027 podem entrar na lista do dia.
 - **Loja inicial da T1** (editável pelo Lucas): Café especial 50 · 1 hora de videogame 80 · Livro novo 200 · Acessório de treino 300 · Tarde livre 400 · Jogo novo 500.
 - **Projetos:** no máximo **3 ativos**.
   - Um projeto só nasce pelo **ritual de largada**: objetivo, data de fim, entrega mínima, primeira ação de até 2 minutos e área.
@@ -558,7 +561,7 @@ O tema é um atributo na raiz (`<html data-tema="brasa">`) que troca as variáve
   - trilho de 58 px de altura com puxador branco e seta;
   - ao concluir, o trilho se enche no degradê e o texto vira "Missão feita. Boa!";
   - funciona por arraste, toque e teclado: é um `button` com `aria-pressed`, e tocar de novo desfaz.
-- **Status do dia:** "Missão principal" e "Rotina mínima (N de 3)", com círculos que viram check; abaixo, o que falta, por escrito. Ao vencer, aparece o aviso dourado "Dia vencido · +10 ouro", com a moeda.
+- **Status do dia:** 3 círculos que viram check e "N de 3 da sua lista"; abaixo, o que foi feito e o que ainda pode ser feito, por escrito. Ao vencer, aparece o aviso dourado "Dia vencido · +10 ouro", com a moeda.
 - **Rotina com quantidade (Leitura):**
   - ícone, nome e pílula "4 de 7 na semana";
   - número em Doto `--acc2`, "de 20 páginas" e uma barra de 20 segmentos que acendem em `--acc2`;
@@ -862,6 +865,15 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 - No computador, a Biblioteca cabe numa tela enquanto não houver pilhas na mesa, com os dois livros de "Escritos por mim" no alto, à direita do título; no celular, num cartão abaixo da estante.
 - O texto do diário nunca sai do app nem vai para log.
 - **Open Library** (`openlibrary.org/search.json`) é a única consulta externa do app (fora o Supabase) e só recebe o texto digitado na busca.
+
+**Diário (01/01/2027)**
+- Rota `/diario`, no menu "Mais". As linhas do fechamento e o texto livre do dia ficam em `rituais.notas` do ritual `fechamento` (`funcionou`, `travou`, `amanha`, `livre`), sem tabela nova. Mostra também humor, energia, missões e hábitos feitos, por mês.
+- Não pede área, não dá XP e não entra no livro. No Novo, o fechamento não escreve mais na página do Escrever (no Antigo, continua). Salva sozinho; só "Concluir fechamento" conclui o ritual.
+- Escrever fica para a escrita literária: área, XP e "Pôr no livro".
+
+**Botões de informação (01/01/2027)**
+- Um "i" em cada cartão do Hoje e no alto das telas. Abre uma folha com o que é, quanto vale, se vence o dia e quanto falta para o próximo nível da área. Os textos saem de `src/jogo/explica.ts`, das constantes do motor, nunca escritos à mão na tela. Com o modo jogo desligado, não falam de XP, ouro, nível nem dia vencido.
+- "N de 3 para vencer o dia", abaixo do anel, abre a lista de hoje.
 
 **Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo, Biblioteca, Quero ler, Lendo agora, Lidos, Pôr na estante, Escritos por mim, Pôr no livro.
 

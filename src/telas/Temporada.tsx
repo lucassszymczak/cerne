@@ -8,7 +8,7 @@ import { useSessao } from "../app/sessao";
 import { useAnotar } from "../app/Casca";
 import { usarCoringa } from "../app/acoes";
 import { useAparencia } from "../app/tema";
-import { AREAS, OURO, coringasDisponiveis, mesDe, nivel, podeUsarCoringa, somarDias, versaoDoPremio, rodadasPremioCompleto } from "../jogo";
+import { AREAS, OURO, coringasDisponiveis, mesDe, nivelDaArea, podeUsarCoringa, somarDias, versaoDoPremio, rodadasPremioCompleto } from "../jogo";
 import { Floresta, GotasNoCartao, descreverFloresta } from "../floresta/Floresta";
 import { NOME_FASE, especiePorSlug } from "../floresta/especies";
 import { TEMAS, luzDoTema } from "../floresta/cena";
@@ -250,7 +250,7 @@ export function RodaDaVida({ jogo }: { jogo: Jogo }) {
       <table className="tabela">
         <thead><tr><th scope="col">Área</th><th scope="col">XP</th><th scope="col">Nível</th></tr></thead>
         <tbody>
-          {tabela.map((a) => <tr key={a}><th scope="row">{NOME_AREA[a]}</th><td>{numero(xp[a])}</td><td>nv {nivel(xp[a]).nivel}</td></tr>)}
+          {tabela.map((a) => <tr key={a}><th scope="row">{NOME_AREA[a]}</th><td>{numero(xp[a])}</td><td>nv {nivelDaArea(xp[a]).nivel}</td></tr>)}
         </tbody>
       </table>
     </section>

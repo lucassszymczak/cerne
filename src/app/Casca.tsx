@@ -8,7 +8,7 @@ import { Marca } from "../ui/Marca";
 import { IndicadorSync } from "../ui/IndicadorSync";
 import { useEstadoSync, useSessao } from "./sessao";
 import { anotar } from "./acoes";
-import { AREAS, janelaDaRevisao, nivel } from "../jogo";
+import { AREAS, janelaDaRevisao, nivelDaArea } from "../jogo";
 import { NOME_AREA, nomeDoMes, numero } from "../ui/textos";
 import type { Jogo } from "./dados";
 
@@ -99,7 +99,7 @@ export function Casca({ jogo, children }: { jogo: Jogo | null; children: ReactNo
               <span className="legenda" style={{ padding: "0 14px" }}>Áreas da vida</span>
               <div className="areas">
                 {AREAS.map((a) => (
-                  <div key={a}><span>{NOME_AREA[a]}</span><span>nv {nivel(porArea?.[a] ?? 0).nivel}</span></div>
+                  <div key={a}><span>{NOME_AREA[a]}</span><span>nv {nivelDaArea(porArea?.[a] ?? 0).nivel}</span></div>
                 ))}
               </div>
             </div>

@@ -154,7 +154,7 @@ export const Check = ({ tamanho = 15 }: { tamanho?: number }) => (
 // ---------- Explicação de termos (primeira vez) ----------
 export const TERMOS = {
   top3: ["Top 3", "as 3 missões do dia. A 1 é a missão principal."],
-  diaVencido: ["Dia vencido", "missão principal feita e rotina mínima cumprida."],
+  diaVencido: ["Dia vencido", "3 itens da sua lista feitos: a missão principal e as rotinas que você marcou."],
   rodada: ["Rodada", "a semana. Você vence com 5 dias vencidos."],
   passe: ["Passe", "as rodadas da temporada, com 3 marcos: a um terço, a dois terços e no fim (em 12 rodadas, semanas 4, 8 e 12)."],
   coringa: ["Coringa", "cobre um dia não vencido. São 2 por mês."],

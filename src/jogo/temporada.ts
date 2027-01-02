@@ -41,7 +41,8 @@ export function diaDaTemporada(t: Temporada, dia: Dia) {
 export const ehSemanaLeve = (t: Temporada, rodada: number) => t.semanas_leves.includes(rodada);
 
 /** Meta da rodada: 5 dias vencidos; 3 nas semanas leves. */
-export const metaDaRodada = (t: Temporada, rodada: number) => (ehSemanaLeve(t, rodada) ? 3 : 5);
+export const META_NORMAL = 5, META_LEVE = 3;
+export const metaDaRodada = (t: Temporada, rodada: number) => (ehSemanaLeve(t, rodada) ? META_LEVE : META_NORMAL);
 
 export type Estacao = "verao" | "outono" | "inverno" | "primavera";
 

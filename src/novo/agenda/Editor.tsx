@@ -13,6 +13,7 @@ import { NOME_AREA } from "../../ui/textos";
 import type { Jogo } from "../../app/dados";
 import { corDaArea } from "../areas";
 import { itensDoDia, type MissaoAg } from "./itens";
+import { CampoAnotacao } from "./Anotacao";
 
 export interface AbrirEditor { missao?: MissaoAg; dia?: Dia; hora?: string }
 const AVISOS: { v: number | null; nome: string }[] = [{ v: 0, nome: "Na hora" }, { v: 10, nome: "10 min" }, { v: 30, nome: "30 min" }, { v: 60, nome: "1 h" }, { v: null, nome: "Não avisar" }];
@@ -30,6 +31,8 @@ export function EditorCompromisso({ jogo, abrir, fechar, avisar }: {
     return { titulo: m?.titulo ?? "", dia: m?.data_planejada ?? abrir.dia ?? jogo.hoje, comeco, fim: comeco ? emHora(emMin(comeco) + duracao) : "", duracao };
   });
   const [area, setArea] = useState<Area | null>(m?.area ?? null);
+  // a mesma coluna da tela de Missões: o que se escreve aqui aparece lá, e o contrário também
+  const [notas, setNotas] = useState(m?.notas ?? "");
   const [antes, setAntes] = useState<number | null>(editando ? (m!.antecedencia_min ?? null) : padrao);
   const [erro, setErro] = useState<string | null>(null);
   const [avisosAqui, setAvisosAqui] = useState<boolean | null>(null);
@@ -52,10 +55,17 @@ export function EditorCompromisso({ jogo, abrir, fechar, avisar }: {
 
   const salvar = (e: FormEvent) => {
     e.preventDefault();
+    const anot = notas.trim() ? notas.trim() : null; // vazio grava nulo
+    if (soVer) {
+      // feito e fora do prazo de correção: só as anotações mudam (a mesma regra da tela de Missões)
+      if (sync && m && anot !== (m.notas?.trim() || null)) { void sync.gravar("missoes", { id: m.id, notas: anot }); avisar("Anotações salvas."); }
+      fechar();
+      return;
+    }
     const er = erroDoCompromisso(f);
     setErro(er);
-    if (er || !sync || soVer) return;
-    const dados = { titulo: f.titulo.trim(), data_planejada: f.dia, hora: f.comeco, duracao_min: f.duracao, area, antecedencia_min: antes };
+    if (er || !sync) return;
+    const dados = { titulo: f.titulo.trim(), data_planejada: f.dia, hora: f.comeco, duracao_min: f.duracao, area, antecedencia_min: antes, notas: anot };
     if (m) void sync.gravar("missoes", { id: m.id, ...dados, ...(m.status === "entrada" ? { status: "aberta" } : {}) });
     else void sync.gravar("missoes", { id: novoId(), ...dados, status: "aberta", origem: "manual" });
     avisar(editando ? "Compromisso salvo." : "Compromisso marcado.");
@@ -100,6 +110,9 @@ export function EditorCompromisso({ jogo, abrir, fechar, avisar }: {
             <label className="n-campo">Começa<input type="time" step={300} name="comeco" value={f.comeco} onChange={(e) => setF(mudarComeco(f, e.target.value))} /></label>
             <label className="n-campo">Termina<input type="time" step={300} name="fim" value={f.fim} onChange={(e) => setF(mudarFim(f, e.target.value))} /></label>
           </div>
+        </fieldset>
+        <CampoAnotacao valor={notas} mudar={setNotas} />
+        <fieldset disabled={soVer} className="n-campos">
           <div className="n-campo">
             <span id="n-t-dur">Duração</span>
             <div className="n-chips" role="radiogroup" aria-labelledby="n-t-dur">
@@ -130,7 +143,7 @@ export function EditorCompromisso({ jogo, abrir, fechar, avisar }: {
             <button type="button" className="n-b" onClick={excluir}>Excluir</button>
           </div>
         )}
-        {!soVer && (
+        {(
           <div className="n-salvar">
             {erro && <span className="n-erro" role="alert">{erro}</span>}
             <button type="submit" className="n-b n-principal">Salvar</button>

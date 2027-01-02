@@ -29,3 +29,4 @@ export * from "./frase";
 export * from "./compromissos";
 export * from "./explica";
 export * from "./diario";
+export * from "./links";

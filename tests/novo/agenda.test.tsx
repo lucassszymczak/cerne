@@ -214,7 +214,8 @@ describe("agenda nova", () => {
     abrir("/agenda/dia/2027-01-15");
     fireEvent.click(await screen.findByRole("button", { name: /09:00 às 09:30, Consulta antiga, sem área, feito/ }));
     const d = await screen.findByRole("dialog", { name: "Compromisso feito" });
-    expect(within(d).queryByRole("button", { name: "Salvar" })).toBeNull();
+    expect(within(d).getByLabelText("O que é").matches(":disabled")).toBe(true); // só as anotações mudam
+    expect(within(d).getByRole("button", { name: "Salvar" })).toBeTruthy();
     expect(within(d).queryByRole("button", { name: "Excluir" })).toBeNull();
     cleanup();
     abrir("/");
@@ -240,3 +241,96 @@ describe("agenda nova", () => {
     aplicarModoJogo(true);
   });
 });
+
+describe("anotações e links do compromisso", () => {
+  const TEXTO = "Sala 3, 2º andar.\nReunião: https://meet.google.com/abc-defg-hij.\nPauta (www.exemplo.com.br/pauta), e javascript:alert(1)";
+  const links = (d: HTMLElement) => within(d).queryAllByRole("link").filter((a) => a.getAttribute("target") === "_blank");
+
+  it("cria com texto e dois links; reabre com tudo; cada link abre o site certo, fora do app; javascript: não vira botão", async () => {
+    aplicarModoJogo(true);
+    await versao("novo", "nova");
+    abrir(`/agenda/dia/${HOJE}`);
+    fireEvent.click((await screen.findAllByRole("button", { name: /^Compromisso$/ }))[0]);
+    let d = await screen.findByRole("dialog", { name: "Novo compromisso" });
+    const campo = within(d).getByLabelText("Anotações e links") as HTMLTextAreaElement;
+    expect(campo.getAttribute("placeholder")).toBe("Endereço, pauta, link da reunião…");
+    expect(campo.maxLength).toBe(2000);
+    expect(campo.rows).toBe(3);
+    digitar(within(d).getByLabelText("O que é"), "Reunião do projeto");
+    digitar(within(d).getByLabelText("Começa"), "15:00");
+    digitar(campo, TEXTO);
+    const l = links(d);
+    expect(l.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("rel")])).toEqual([
+      ["Abrir meet.google.com", "https://meet.google.com/abc-defg-hij", "noopener noreferrer"],
+      ["Abrir exemplo.com.br", "https://www.exemplo.com.br/pauta", "noopener noreferrer"],
+    ]);
+    fireEvent.click(within(d).getByRole("button", { name: "Salvar" }));
+    await waitFor(async () => expect((await porTitulo("Reunião do projeto"))?.notas).toBe(TEXTO));
+    // de novo, pela agenda: o rótulo conta que há anotação
+    fireEvent.click(await screen.findByRole("button", { name: /15:00 às 16:00, Reunião do projeto, com anotação, sem área/ }));
+    d = await screen.findByRole("dialog", { name: "Editar compromisso" });
+    expect((within(d).getByLabelText("Anotações e links") as HTMLTextAreaElement).value).toBe(TEXTO);
+    expect(links(d)).toHaveLength(2);
+  });
+
+  it("a mesma anotação aparece na tela de Missões; mudar lá muda na agenda; apagar grava nulo", async () => {
+    const m = (await porTitulo("Reunião do projeto"))!;
+    abrir(`/missoes/${m.id}`);
+    const notas = await screen.findByLabelText("Notas") as HTMLTextAreaElement;
+    expect(notas.value).toBe(TEXTO);
+    digitar(notas, "Levar o contrato. https://drive.google.com/x");
+    fireEvent.blur(notas);
+    await waitFor(async () => expect((await missao(0) ?? await porTitulo("Reunião do projeto"))!.notas).toBe("Levar o contrato. https://drive.google.com/x"));
+    cleanup();
+    abrir(`/agenda/dia/${HOJE}`);
+    fireEvent.click(await screen.findByRole("button", { name: /Reunião do projeto, com anotação/ }));
+    const d = await screen.findByRole("dialog", { name: "Editar compromisso" });
+    expect((within(d).getByLabelText("Anotações e links") as HTMLTextAreaElement).value).toBe("Levar o contrato. https://drive.google.com/x");
+    digitar(within(d).getByLabelText("Anotações e links"), "   \n ");
+    fireEvent.click(within(d).getByRole("button", { name: "Salvar" }));
+    await waitFor(async () => expect((await porTitulo("Reunião do projeto"))!.notas).toBeNull());
+    expect(await screen.findByRole("button", { name: /15:00 às 16:00, Reunião do projeto, sem área/ })).toBeTruthy();
+  });
+
+  it("Tirar o horário, Excluir e Desfazer não apagam a anotação; Definir horário traz a anotação da missão", async () => {
+    await sync.gravar("missoes", { id: id(70), titulo: "Visita técnica", status: "aberta", data_planejada: HOJE, hora: "17:00", duracao_min: 60, notas: "Rua A, 10", origem: "manual" });
+    abrir(`/agenda/dia/${HOJE}`);
+    fireEvent.click(await screen.findByRole("button", { name: /Visita técnica, com anotação/ }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Tirar o horário" }));
+    await waitFor(async () => expect((await missao(70))!.hora).toBeNull());
+    expect((await missao(70))!.notas).toBe("Rua A, 10");
+    // sem horário: "Definir horário" abre o editor com a anotação
+    fireEvent.click(await screen.findByRole("button", { name: "Definir horário de Visita técnica" }));
+    let d = await screen.findByRole("dialog", { name: "Definir horário" });
+    expect((within(d).getByLabelText("Anotações e links") as HTMLTextAreaElement).value).toBe("Rua A, 10");
+    fireEvent.click(within(d).getByRole("button", { name: "Fechar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+    await waitFor(async () => expect((await missao(70))!.hora).toBe("17:00"));
+    fireEvent.click(await screen.findByRole("button", { name: /Visita técnica, com anotação/ }));
+    d = await screen.findByRole("dialog");
+    fireEvent.click(within(d).getByRole("button", { name: "Excluir" }));
+    await waitFor(async () => expect((await missao(70))!.status).toBe("arquivada"));
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+    await waitFor(async () => expect((await missao(70))!.status).toBe("aberta"));
+    expect((await missao(70))!.notas).toBe("Rua A, 10");
+  });
+
+  it("feito e fora do prazo: só as anotações mudam, e o Salvar grava só elas; sem internet, fica na fila do aparelho", async () => {
+    await sync.gravar("missoes", { id: id(71), titulo: "Consulta de dezembro", status: "feita", feita_em: as("2027-01-14", "10:00"), data_planejada: "2027-01-14", hora: "09:00", duracao_min: 30, area: "corpo", origem: "manual" });
+    abrir("/agenda/dia/2027-01-14");
+    fireEvent.click(await screen.findByRole("button", { name: /Consulta de dezembro/ }));
+    const d = await screen.findByRole("dialog", { name: "Compromisso feito" });
+    const campo = within(d).getByLabelText("Anotações e links") as HTMLTextAreaElement;
+    expect(campo.matches(":disabled")).toBe(false);
+    expect(within(d).getByLabelText("Começa").matches(":disabled")).toBe(true);
+    digitar(campo, "Receita em www.receita.exemplo.com");
+    expect(links(d).map((a) => a.getAttribute("href"))).toEqual(["https://www.receita.exemplo.com/"]);
+    fireEvent.click(within(d).getByRole("button", { name: "Salvar" }));
+    await waitFor(async () => expect((await missao(71))!.notas).toBe("Receita em www.receita.exemplo.com"));
+    expect(await missao(71)).toMatchObject({ status: "feita", hora: "09:00", duracao_min: 30, area: "corpo", titulo: "Consulta de dezembro" });
+    // o servidor está fora do ar neste teste: a gravação espera na fila, para subir depois
+    const fila = (await (sync as any).db.getAll("fila")) as { tabela: string; id: string }[];
+    expect(fila.some((x) => x.tabela === "missoes" && x.id === id(71))).toBe(true);
+  });
+});
+

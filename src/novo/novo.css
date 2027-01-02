@@ -454,7 +454,7 @@
 .n-sh-sub { margin: 16px 0 0; font-size: var(--n-fs-16); line-height: var(--n-lh-16); font-weight: 600; color: var(--n-tx2); }
 
 /* editor */
-.n-editor { gap: 16px; }
+.n-editor { gap: 16px; scroll-padding-bottom: 104px; } /* o campo focado para inteiro acima da barra do Salvar */
 .n-campos { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .n-campo { display: flex; flex-direction: column; gap: 8px; font-size: var(--n-fs-13); line-height: var(--n-lh-13); color: var(--n-tx2); }
 .n-campo input { font: inherit; font-size: var(--n-fs-16); line-height: var(--n-lh-16); min-height: 48px; border-radius: 16px; border: 1px solid rgba(255,255,255,.3); background: rgba(8,6,14,.6); color: var(--n-tx); padding: 0 16px; width: 100%; color-scheme: dark; }
@@ -465,11 +465,23 @@
 .n-chips i { width: 8px; height: 8px; border-radius: 50%; }
 .n-chips [aria-checked="true"] { background: #F2EFF7; color: #1b1622; border-color: transparent; }
 .n-acoes-sec { display: flex; flex-wrap: wrap; gap: 8px; }
-.n-salvar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; position: sticky; bottom: -20px; padding: 8px 0 0; background: rgba(24,17,32,.97); }
+/* a barra do Salvar: opaca, de borda a borda e até o pé da folha, com os cantos de baixo dela */
+.n-salvar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; position: sticky; bottom: -24px; z-index: 1;
+  margin: 0 -24px -24px; padding: 16px 24px 24px; background: rgb(24,17,32); border-top: 1px solid rgba(255,255,255,.12); border-radius: 0 0 23px 23px; }
 .n-salvar .n-principal { min-width: 140px; }
 .n-erro { color: #FFB4A8; font-weight: 500; }
 .n-link-in { color: var(--n-tx); font-weight: 600; }
 .n-campos:disabled { opacity: .75; }
+/* Anotações e links do compromisso: 3 linhas, cresce até 240 e rola dentro; letra de 16 (o iPhone não dá zoom) */
+.n-anot textarea { font: inherit; font-size: var(--n-fs-16); line-height: var(--n-lh-16); min-height: 96px; max-height: 240px; border-radius: 16px; border: 1px solid rgba(255,255,255,.3);
+  background: rgba(8,6,14,.6); color: var(--n-tx); padding: 8px 16px; width: 100%; resize: none; color-scheme: dark; overflow-wrap: anywhere; }
+.n-anot textarea::placeholder { color: var(--n-tx2); }
+.n-links-anot { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.n-links-anot a { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 48px; width: 100%; min-width: 0; text-decoration: none; color: var(--n-tx); font-size: var(--n-fs-16); line-height: var(--n-lh-16); }
+.n-links-anot a svg { flex: none; }
+.n-links-anot a span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* o sinal de anotação ao lado do nome, na agenda e em "A seguir" */
+.n-nota-ic { display: inline-block; vertical-align: -3px; margin-left: 8px; opacity: .9; flex: none; }
 
 /* No Novo Cerne, os filtros (Missões) quebram linha: nada rola para o lado. */
 .novo .chips { flex-wrap: wrap; overflow-x: visible; margin: 0; padding: 0; }

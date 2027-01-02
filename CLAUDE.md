@@ -875,6 +875,9 @@ Prompt em `docs/novo-cerne.md`; telas e protótipo em `design/novo-cerne/`. **Tu
 - Um "i" em cada cartão do Hoje e no alto das telas. Abre uma folha com o que é, quanto vale, se vence o dia e quanto falta para o próximo nível da área. Os textos saem de `src/jogo/explica.ts`, das constantes do motor, nunca escritos à mão na tela. Com o modo jogo desligado, não falam de XP, ouro, nível nem dia vencido.
 - "N de 3 para vencer o dia", abaixo do anel, abre a lista de hoje.
 
+**Anotações e links nos compromissos (02/01/2027)**
+- O editor da agenda nova tem o campo "Anotações e links", logo abaixo de Começa e Termina, na mesma coluna `missoes.notas` da tela de Missões (até 2.000 caracteres; vazio grava nulo). Os links do texto (http://, https:// e www., que vira https) viram botões "Abrir site", que abrem fora do app com `rel="noopener noreferrer"`; nada se busca antes do toque (`src/jogo/links.ts`). Compromisso feito fora do prazo de correção: só as anotações mudam. Um ícone de anotação aparece no Dia, na Semana e em "A seguir" quando cabe sem cortar o nome (no Mês, não), e o leitor de tela ouve "com anotação". Na Semana do computador, o bloco baixo mostra só o nome. A barra do Salvar é opaca, de borda a borda, e o campo focado para acima dela. As anotações não vão para os avisos nem para log.
+
 **Termos:** Novo Cerne, Antigo Cerne, Agenda nova, Agenda antiga, Compromisso, Definir horário, Sem horário, Nota de vida, Dia difícil, Dia completo, Biblioteca, Quero ler, Lendo agora, Lidos, Pôr na estante, Escritos por mim, Pôr no livro.
 
 ## O que não fazer

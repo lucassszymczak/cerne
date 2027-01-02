@@ -1,6 +1,6 @@
 // O que aparece na agenda nova: compromissos (missões com dia e hora) e, só para ver,
 // blocos de foco e bilhetes com hora. Tudo vem dos dados que já existem.
-import { diaLocal, duracaoDe, emMin, type Area, type Dia } from "../../jogo";
+import { diaLocal, duracaoDe, emMin, temAnotacao, type Area, type Dia } from "../../jogo";
 import type { Jogo } from "../../app/dados";
 
 export type MissaoAg = Jogo["missoes"][number] & { hora?: string | null; duracao_min?: number | null; antecedencia_min?: number | null };
@@ -36,5 +36,8 @@ export function itensDosDias(jogo: Jogo, dias: readonly Dia[]): Map<Dia, ItemAg[
   for (const l of r.values()) l.sort((a, b) => a.ini - b.ini);
   return r;
 }
+
+/** Compromisso com anotação: ganha o ícone na agenda e "com anotação" para o leitor de tela. */
+export const comNota = (e: ItemAg) => e.tipo === "missao" && temAnotacao(e.missao?.notas);
 
 export const itensDoDia = (jogo: Jogo, dia: Dia) => itensDosDias(jogo, [dia]).get(dia)!;

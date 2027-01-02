@@ -24,7 +24,8 @@ import { CartaAgua, CartaSono, CartaTreino, Numero } from "./objetos/Objetos";
 import { useAvisoNovo } from "./Aviso";
 import { EditorCompromisso, type AbrirEditor } from "./agenda/Editor";
 import { CaixaFrase } from "./agenda/CaixaFrase";
-import { itensDoDia, type ItemAg } from "./agenda/itens";
+import { comNota, itensDoDia, type ItemAg } from "./agenda/itens";
+import { NomeComNota } from "./agenda/Anotacao";
 import { pilulasDoTopo } from "./pilulas";
 import { CartaoEscrever } from "./maquina/CartaoEscrever";
 import { BotaoInfo, FolhaInfo } from "./info/BotaoInfo";
@@ -346,7 +347,7 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
   const faixas = dividirLargura(itens);
   const alturaDe = (e: { col: number; cols: number }) => [e.col / e.cols, (e.col + 1) / e.cols];
   const mesmaAltura = (a: { col: number; cols: number }, b: { col: number; cols: number }) => { const [a0, a1] = alturaDe(a), [b0, b1] = alturaDe(b); return a0 < b1 && b0 < a1; };
-  const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
+  const rotulo = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}${comNota(e) ? ", com anotação" : ""}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
   const item = (e: ItemAg, estilo: React.CSSProperties, corpo: React.ReactNode, extra = "") => {
     const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${extra}`;
     const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as React.CSSProperties;
@@ -382,11 +383,11 @@ function AgendaDeHoje({ jogo, abrir }: { jogo: Jogo; abrir: (a: AbrirEditor) => 
           const livre = Math.max(0, prox - x(e.fim));
           const faixa = e.cols > 1 ? { top: `calc(5px + ${e.col} * (100% - 10px) / ${e.cols})`, height: `calc((100% - 10px) / ${e.cols} - 2px)`, bottom: "auto" } : {};
           return item(e, { left: `${x(e.ini)}%`, width: `calc(${larg}% - 3px)`, ["--livre" as string]: `${(livre / Math.max(larg, .1)) * 100}%`, ...faixa },
-            <span title={e.titulo}>{e.titulo}</span>, (curto ? (livre >= 4 ? " curto" : " mudo") : "") + (e.cols > 1 ? " meia" : ""));
+            <span title={e.titulo}><NomeComNota titulo={e.titulo} nota={comNota(e)} /></span>, (curto ? (livre >= 4 ? " curto" : " mudo") : "") + (e.cols > 1 ? " meia" : ""));
         })}
       </div>
       {falta.length > 0 && <div className="n-prox n-so-cel">
-        {falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span>{e.titulo}</span></>))}
+        {falta.map((e) => item(e, {}, <><time>{emHora(e.ini)}</time><span><NomeComNota titulo={e.titulo} nota={comNota(e)} /></span></>))}
       </div>}
       <button type="button" className="n-b n-so-cel n-mais-comp" onClick={() => abrir({ dia: jogo.hoje })}><IconPlus size={20} stroke={1.8} aria-hidden="true" />Compromisso</button>
     </section>

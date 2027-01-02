@@ -16,7 +16,8 @@ import { ehDiaDificil } from "../useAnel";
 import { useAvisoNovo } from "../Aviso";
 import { EditorCompromisso, type AbrirEditor } from "./Editor";
 import { CaixaFrase } from "./CaixaFrase";
-import { itensDosDias, type ItemAg, type MissaoAg } from "./itens";
+import { comNota, itensDosDias, type ItemAg, type MissaoAg } from "./itens";
+import { NomeComNota } from "./Anotacao";
 import "../novo.css";
 
 export type Visao = "dia" | "semana" | "mes";
@@ -34,7 +35,7 @@ const nMes = (d: Dia) => +d.slice(5, 7) - 1;
 /** Hora curta para os quadradinhos do mês: 8h, 10h30. */
 const horaCurta = (min: number) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, "0") : ""}`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const rotuloItem = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
+const rotuloItem = (e: ItemAg) => `${emHora(e.ini)} às ${emHora(e.fim)}, ${e.titulo}${comNota(e) ? ", com anotação" : ""}, ${e.area ? NOME_AREA[e.area] : "sem área"}${e.feito ? ", feito" : ""}`;
 
 function useComputador() {
   const q = "(min-width: 1024px)";
@@ -132,16 +133,19 @@ export default function AgendaNova({ jogo, visao: visaoRota }: { jogo: Jogo; vis
 }
 
 // ---------- Item (compromisso, bloco ou bilhete) ----------
-function Item({ e, abrir, estilo, compacto, medio, ...arrastar }: {
+function Item({ e, abrir, estilo, compacto, medio, soNome, ...arrastar }: {
   e: ItemAg; abrir: (a: AbrirEditor) => void; estilo?: CSSProperties; compacto?: boolean; medio?: boolean;
+  /** Bloco baixo na Semana do computador: só o nome (a área fica na cor, no rótulo e no editor). */
+  soNome?: boolean;
   onPointerDown?: (ev: PE<HTMLElement>) => void; onPointerMove?: (ev: PE<HTMLElement>) => void; onPointerUp?: (ev: PE<HTMLElement>) => void;
 }) {
   const classe = `n-ev${e.feito ? " ok" : ""}${e.tipo !== "missao" ? " so" : ""}${compacto ? " n-ev-c" : medio ? " n-ev-m" : ""}`;
   const st = { ["--c" as string]: corDaArea(e.area), ...estilo } as CSSProperties;
   const area = e.area ? NOME_AREA[e.area] : "Sem área";
+  const nome = <NomeComNota titulo={e.titulo} nota={comNota(e)} />;
   const corpo = compacto
-    ? <><time>{emHora(e.ini)}</time><span>{e.titulo}<small> · {area}</small></span></>
-    : <><time>{emHora(e.ini)}</time><span>{e.titulo}</span>{!medio && <small>{area}</small>}</>;
+    ? <><time>{emHora(e.ini)}</time><span>{nome}{!soNome && <small> · {area}</small>}</span></>
+    : <><time>{emHora(e.ini)}</time><span>{nome}</span>{!medio && <small>{area}</small>}</>;
   if (e.tipo !== "missao") return <Link to={e.para!} className={classe} style={st} aria-label={rotuloItem(e)}>{corpo}</Link>;
   return <button type="button" className={classe} style={st} aria-label={rotuloItem(e)} onClick={() => abrir({ missao: e.missao })} {...arrastar}>{corpo}</button>;
 }
@@ -225,7 +229,7 @@ function Grade({ jogo, dias, abrir, avisar, pc }: { jogo: Jogo; dias: Dia[]; abr
                 {itens.map((e) => {
                   const f = fantasma?.id === e.id ? fantasma : null;
                   return (
-                    <Item key={e.id} e={e} abrir={abrir} compacto={alturaDe(e) < 40} medio={alturaDe(e) < 64} {...props(e, col)}
+                    <Item key={e.id} e={e} abrir={abrir} compacto={alturaDe(e) < 40} medio={alturaDe(e) < 64} soNome={dias.length > 1} {...props(e, col)}
                       estilo={{ top: y(e.ini) + 1, height: alturaDe(e), left: `calc(${(e.col / e.cols) * 100}% + 2px)`, width: `calc(${100 / e.cols}% - 4px)`,
                         ...(f ? { transform: `translate(${f.dCol * f.w}px, ${(Math.round(f.dMin / 15) * 15 / 60) * pxHora}px)`, zIndex: 5, opacity: .85 } : {}) }} />
                   );
